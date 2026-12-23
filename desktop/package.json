@@ -1,7 +1,7 @@
 {
   "name": "openteamhq-desktop",
   "productName": "OpenTeamHQ",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "A local PR workspace for FIRST Robotics Competition teams.",
   "private": true,
   "author": "Inanc Mechatronics Club (IMC 4191)",

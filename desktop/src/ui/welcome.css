@@ -20,12 +20,12 @@
 .first-run > aside::after {
   position: absolute;
   content: '';
-  width: 126%;
+  width: min(52%, 24vh, calc(100% - 175px));
   aspect-ratio: 1;
-  left: -28%;
-  bottom: -24%;
+  right: 2%;
+  bottom: 1.6%;
   background: url('./icon.svg') center / contain no-repeat;
-  opacity: 0.085;
+  opacity: 0.14;
   z-index: -1;
 }
 .start-brand {

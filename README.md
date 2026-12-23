@@ -1,4 +1,4 @@
-# OpenTeamHQ, by IMC 4191
+# <img src="desktop/assets/icon.svg" alt="" width="40" height="40" align="absmiddle"> OpenTeamHQ, by IMC 4191
 
 An open-source AI workspace for *FIRST*® Robotics Competition teams, built around PR, sponsorships, outreach, *FIRST* Impact documentation, and multi-season team memory across every subteam.
 
@@ -14,7 +14,9 @@ Read [Data privacy](PRIVACY.md) and the [User agreement](USER_AGREEMENT.md) befo
 
 ## OpenTeamHQ Desktop
 
-**[Download for Windows x64 (EXE)](https://github.com/oonacitarhan/OpenTeamHQ/releases/download/v0.2.0-preview/OpenTeamHQ-Setup-0.2.0-x64.exe)** · [Release notes and checksum](https://github.com/oonacitarhan/OpenTeamHQ/releases/tag/v0.2.0-preview) · [English guide](desktop/README.md) · [Türkçe rehber](desktop/KURULUM.md)
+**[Download for Windows x64 (EXE)](https://github.com/oonacitarhan/OpenTeamHQ/releases/download/v0.2.1-preview/OpenTeamHQ-Setup-0.2.1-x64.exe)** · [Release notes and checksum](https://github.com/oonacitarhan/OpenTeamHQ/releases/tag/v0.2.1-preview) · [English guide](desktop/README.md) · [Türkçe rehber](desktop/KURULUM.md)
+
+The desktop app is optional. You can also [install with one prompt or use the terminal](#install-with-one-prompt).
 
 This unsigned preview runs in English and Turkish. To try it without registering a team, leave the number blank during setup and choose **Explore demo** when the app opens.
 

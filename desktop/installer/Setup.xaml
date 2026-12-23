@@ -75,10 +75,9 @@
   <Grid Width="852" Height="550" x:Name="CanvasRoot" Background="White">
    <Grid.ColumnDefinitions><ColumnDefinition Width="238"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
    <Grid Background="#722F37" ClipToBounds="True" TextElement.Foreground="White">
-    <Canvas IsHitTestVisible="False" Opacity=".085">
-     <Path Fill="#FFFFFF" Canvas.Left="-58" Canvas.Top="316" Width="354" Height="393" Stretch="Fill"
-      Data="M21 40 L62 17 A5 5 0 0 1 67 17 L107 40 91 49 64 34 37 49 37 79 64 94 91 79 91 66 64 81 49 72 107 40 107 86 A5 5 0 0 1 104.5 90.3 L66.5 111.3 A5 5 0 0 1 61.5 111.3 L23.5 90.3 A5 5 0 0 1 21 86 Z"/>
-    </Canvas>
+    <Image Source="{Binding ElementName=Logo, Path=Source}" Width="134" Height="134"
+     HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,78"
+     IsHitTestVisible="False" Opacity=".14" RenderOptions.BitmapScalingMode="HighQuality"/>
     <StackPanel Margin="25,31,18,12">
      <StackPanel Orientation="Horizontal">
       <Image x:Name="Logo" Width="43" Height="43" Margin="-5,0,7,0" RenderOptions.BitmapScalingMode="HighQuality"/>

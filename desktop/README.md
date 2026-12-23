@@ -6,7 +6,7 @@ OpenTeamHQ Desktop is a PR workspace for *FIRST* Robotics Competition teams. Cre
 
 ## Try the Windows preview
 
-1. Run **OpenTeamHQ-Setup-0.2.0-x64.exe** on Windows x64. Choose **English** or **Türkçe**. Read **Data privacy** and **User agreement**, then continue if you agree. Both documents work offline.
+1. Run **OpenTeamHQ-Setup-0.2.1-x64.exe** on Windows x64. Choose **English** or **Türkçe**. Read **Data privacy** and **User agreement**, then continue if you agree. Both documents work offline.
 2. Enter your optional FRC number. Setup shows the team name from a local directory. Choose **No, keep my team number private** to skip public registration. Confirm the folder and the sharing summary before installing. You can leave the number blank to choose later.
 3. Launch OpenTeamHQ. Create a PR workspace in a private location or use **Open existing folder** to select the folder containing `team-hq.yaml`. Keep team files separate from the application folder. Back up an existing workspace before the first edit.
 4. For a trial, select **Explore demo**. In Northstar Robotics, compare the highlighted 142 students with the activity log’s 124. Select **Sources** to check the record, then **Apply**. Check the sponsor benefit separately. **History** lets you compare and restore an earlier version.

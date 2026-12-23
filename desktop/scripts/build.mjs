@@ -49,13 +49,20 @@ fs.writeFileSync('build/dev-binary.txt', outputFormatPath())
 for (const file of ['index.html', 'print.css'])
   fs.copyFileSync('src/ui/' + file, path.join(output, file))
 fs.cpSync('assets/brand', output, { recursive: true })
-fs.copyFileSync('assets/icon.svg', output + '/icon.svg')
-await sharp('assets/icon.svg', { density: 720 }).resize(1024).png().toFile('build/icon.png')
-await sharp('build/icon.png')
-  .resize(256)
-  .png()
-  .toFile(output + '/icon.png')
-fs.writeFileSync('build/icon.ico', await ico(output + '/icon.png'))
+for (const name of ['icon.svg', 'icon-small.svg', 'icon-tiny.svg']) {
+  fs.copyFileSync('assets/' + name, output + '/' + name)
+}
+// The smaller drawings keep the eyes and chat bubble legible at taskbar sizes.
+const iconPng = (size) => {
+  const name = size < 24 ? 'icon-tiny' : size <= 32 ? 'icon-small' : 'icon'
+  return sharp('assets/' + name + '.svg', { density: 144 }).resize(size).png()
+}
+await iconPng(1024).toFile('build/icon.png')
+await iconPng(256).toFile(output + '/icon.png')
+const frames = await Promise.all(
+  [16, 20, 24, 32, 40, 48, 64, 96, 128, 256].map((size) => iconPng(size).toBuffer()),
+)
+fs.writeFileSync('build/icon.ico', await ico(frames))
 fs.copyFileSync('node_modules/pdfjs-dist/build/pdf.worker.min.mjs', output + '/pdf.worker.mjs')
 for (const dir of ['cmaps', 'standard_fonts'])
   fs.cpSync('node_modules/pdfjs-dist/' + dir, output + '/' + dir, { recursive: true })

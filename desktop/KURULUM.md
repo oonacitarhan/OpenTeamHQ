@@ -6,7 +6,7 @@ OpenTeamHQ, FRC takımlarının sponsor yazışmaları, Impact kanıtları ve ta
 
 ## Windows’ta kurulum
 
-1. **OpenTeamHQ-Setup-0.2.0-x64.exe** dosyasını açın. Sağ üstten **Türkçe** seçeneğine geçin. Veri gizliliği ve kullanıcı sözleşmesi metinlerini çevrimdışı okuyabilirsiniz. Kabul ediyorsanız devam edin.
+1. **OpenTeamHQ-Setup-0.2.1-x64.exe** dosyasını açın. Sağ üstten **Türkçe** seçeneğine geçin. Veri gizliliği ve kullanıcı sözleşmesi metinlerini çevrimdışı okuyabilirsiniz. Kabul ediyorsanız devam edin.
 2. İsterseniz FRC takım numaranızı yazın. Uygulama takım adını cihazdaki dizinde arar. Daha sonra karar vermek isterseniz numarayı boş bırakın.
 3. **Yalnızca FRC takım numaranız 4191 numaralı takımla paylaşılacak ve GitHub’daki herkese açık OpenTeamHQ Adopters listesine eklenecek. Paylaşmak istemiyorsanız Hayır’ı seçin.** İki seçenekte de bütün özellikleri kullanabilirsiniz.
 4. Uygulama klasörünü ve paylaşım tercihinizi kontrol edip **OpenTeamHQ’yu kur** düğmesine basın. Uygulamayı açtığınızda takım dosyaları için ayrı ve erişimi sınırlı bir klasör seçin. Daha önce oluşturduğunuz bir çalışma alanı varsa **Mevcut klasörü aç** ile `team-hq.yaml` dosyasının bulunduğu klasörü seçin.

@@ -46,7 +46,7 @@ function Sidebar() {
       aria-label={uiText('Workspace navigation')}
     >
       <div className="brand">
-        <img src="./icon.svg" alt="" />
+        <img src="./icon-small.svg" alt="" />
         OpenTeamHQ
       </div>
       <div className="side-body">

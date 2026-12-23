@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="512" height="512" role="img">
+  <title>OpenTeamHQ · IMC red</title>
+  <rect width="128" height="128" rx="29" fill="#722F37"/>
+  <path d="M19 80C13 71 11 63 14 52C17 36 33 26 53 26C73 26 89 42 89 62C89 67 88 70 86 74C94 79 100 76 100 68C100 58 108 54 113 61C120 71 114 92 95 94C93 94 91 94 89 93C91 106 76 112 68 101C66 116 51 116 48 100C45 116 30 115 29 100C15 110 3 88 19 80Z" fill="#810201" stroke="#FFF8EC" stroke-width="3.55" stroke-linejoin="round"/>
+  <g transform="translate(32.8 56.6)">
+    <circle cx="0" cy="0" r="12.05" fill="#FCF2EF"/>
+    <circle cx="2.7956" cy="-2.41" r="8.435" fill="#120C10"/>
+  </g>
+  <g transform="translate(67.5 57.45)">
+    <circle cx="0" cy="0" r="12.5320" fill="#FCF2EF"/>
+    <circle cx="2.9074" cy="-2.5064" r="8.7724" fill="#120C10"/>
+  </g>
+  <path d="M43 66Q46 70.8 50 67.5Q54 70.8 57 66" fill="none" stroke="#FFF8EC" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M83 11H101A15.5 15.5 0 0 1 101 42H96L85 50L86 42H83A15.5 15.5 0 0 1 83 11Z" fill="#FFA687" stroke="#FFF8EC" stroke-width="4.5" stroke-linejoin="round"/>
+  <circle cx="80.5" cy="26.5" r="3.65" fill="#722F37"/>
+  <circle cx="92" cy="26.5" r="3.65" fill="#722F37"/>
+  <circle cx="103.5" cy="26.5" r="3.65" fill="#722F37"/>
+</svg>

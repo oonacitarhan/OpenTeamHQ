@@ -29,6 +29,7 @@ function Get-ResourceDigest([string]$Id) {
 $checks = @{
     'Application.exe' = $payload
     'Setup.xaml' = Join-Path $desktop 'installer\Setup.xaml'
+    'Logo.png' = Join-Path $desktop 'build\ui\icon.png'
     'Privacy.en' = Join-Path $desktop '..\PRIVACY.md'
     'Privacy.tr' = Join-Path $desktop '..\PRIVACY.tr.md'
     'Terms.en' = Join-Path $desktop '..\USER_AGREEMENT.md'
