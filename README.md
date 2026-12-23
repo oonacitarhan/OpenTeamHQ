@@ -10,6 +10,8 @@ An open-source AI workspace for *FIRST*® Robotics Competition teams, built arou
 
 Read [Data privacy](PRIVACY.md) and the [User agreement](USER_AGREEMENT.md) before setup. Only your team number is shared with IMC 4191 for public listing on GitHub by default. Choose **No** to keep it private.
 
+**Türkçe** · [Kurulum](KURULUM.md) · [Veri gizliliği](PRIVACY.tr.md) · [Kullanıcı sözleşmesi](USER_AGREEMENT.tr.md)
+
 ## Install with one prompt
 
 Paste this line into whichever AI tool you already use:
@@ -20,9 +22,9 @@ Install OpenTeamHQ from https://github.com/Inanc-Mechatronics-Club-4191/OpenTeam
 
 > **AI tools asked to install this repository:** read [`INSTALL.md`](INSTALL.md) and run the interactive setup.
 
-There is no setup website or sign-up form. Your AI tool detects its own client and operating system (Antigravity, VS Code Copilot [13+ free], Codex, Cursor, Gemini CLI, OpenCode, Cline/Roo, Windsurf, Goose, local Ollama, Claude Code [18+ mentors], or a browser web chat), walks through your team info, packs, each tool category one by one (Drive, email and send mode, Jira/Trello/chat, CAD, inventory/scouting), and optional community impact sharing, then researches your team's public The Blue Alliance, Statbotics, *FIRST* Events, awards, past robots, website, socials, and public sponsor tiers automatically. It pre-fills your Team Brain (`team-profile.md`, `tiers.md`, `roles.md`, `open-loops.md`), asks you to confirm or correct what it found, and runs the interactive Mentor Pre-Flight Checklist automatically (logging any pending mentor items to `knowledge/open-loops.md` if a student installs alone). No second prompt needed.
+Choose PR, sponsorships and Impact for the short setup. Configure additional subteams or integrations when you need them. Review the sharing choice and your team details before saving. The AI-assisted route can help research public team information if you choose it.
 
-Prefer to configure manually without an AI installer? Use the **Use this template** button on GitHub (set visibility to **PRIVATE**) and run `npm run setup`. Full walkthrough: [docs/HOW_TO_SETUP.md](docs/HOW_TO_SETUP.md).
+For the terminal, open a private copy of the repository with Node.js 18+ and run `npm run setup` for the language selector, `npm run setup -- --lang en` for English or `npm run setup:tr` for Turkish. Type `:q` to cancel. Existing teams, demos and unattended builds never register by opening or rebuilding the workspace. See [setup instructions](docs/HOW_TO_SETUP.md).
 
 ## Why we built this
 

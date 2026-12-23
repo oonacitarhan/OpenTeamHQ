@@ -9,10 +9,11 @@
   },
   "scripts": {
     "setup": "node scripts/setup.mjs",
+    "setup:tr": "node scripts/setup.mjs --lang tr",
     "build": "node scripts/build-hq.mjs",
     "verify": "node scripts/verify-hq.mjs",
     "impact:dossier": "node scripts/export-impact-dossier.mjs",
-    "test:registry": "node --test registry/*.test.mjs",
+    "test:registry": "node --test registry/choices.test.mjs registry/registry.test.mjs registry/workflows.test.mjs registry/terminal.test.mjs",
     "test": "node scripts/build-hq.mjs && node scripts/verify-hq.mjs && npm run test:registry"
   },
   "keywords": [

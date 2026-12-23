@@ -15,7 +15,7 @@ We rebuilt it as OpenTeamHQ (MIT License) with no setup website or server. Paste
 Install OpenTeamHQ from https://github.com/Inanc-Mechatronics-Club-4191/OpenTeamHQ
 ```
 
-Your AI reads `INSTALL.md`, detects its client and OS, walks through your team, packs, each tool category (Drive, Email + send mode, Jira/Trello/Chat, CAD, Inventory), and optional impact sharing, researches your public TBA/*FIRST* history, awards, robots, site, and sponsor tiers, pre-fills your workspace, and confirms before running the Mentor Pre-Flight Checklist.
+Your AI reads `INSTALL.md` and walks you through privacy, your team and your preferred tools. Start with PR or choose more subteams. You can also run `npm run setup` in English or Turkish.
 
 ### How we use it every week
 

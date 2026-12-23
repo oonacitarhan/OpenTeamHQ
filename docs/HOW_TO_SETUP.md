@@ -2,11 +2,11 @@
 
 Review [Data privacy](../PRIVACY.md) and the [User agreement](../USER_AGREEMENT.md) first. Setup shares only your team number with Team 4191 for the public GitHub Adopters list by default. Choose **No** to skip sharing.
 
-OpenTeamHQ uses a single one-prompt AI install flow ([INSTALL.md](../INSTALL.md)). There is no setup website to visit and no need to tell the installer which AI tool or operating system you run. Your AI reads `INSTALL.md`, detects its own environment, walks through your team info, packs, each tool category one by one, and optional community sharing, and configures your private workspace locally.
+Use the [AI installer](../INSTALL.md) or the interactive terminal. [Türkçe kurulum](../KURULUM.md) is also available through `npm run setup:tr`. Both start with the notices, then team details, tools and a final review.
 
 ## Step 1: Choose your setup path
 
-### Option A: One-Prompt AI Install (recommended for every team)
+### Option A: One-Prompt AI Install
 
 Open whichever AI client you already use (Antigravity, VS Code + GitHub Copilot, Codex, Cursor, Gemini CLI, OpenCode, Cline/Roo, Windsurf, Goose, local Ollama, Claude Code for 18+ mentors, or a browser web chat) and paste this single line:
 
@@ -17,12 +17,12 @@ Install OpenTeamHQ from https://github.com/Inanc-Mechatronics-Club-4191/OpenTeam
 What happens next:
 
 1. Your AI reads [INSTALL.md](../INSTALL.md) and detects its own client paths, operating system, built-in Gmail/Drive/Outlook connectors, and available runtimes (`git`, `node`, `python`) without asking you.
-2. It walks through your setup in two quick rounds in your language, asking each tool category one by one so nothing gets skipped:
-   - **Team info and packs:** FRC team number (or `0000`), working language (`team_language`), active user count bucket, shared shop PCs (`shared_workstation_attribution`), which of the six Day-1 packs to enable (`pr-sponsors`, `impact-outreach`, `cad-mechanical`, `inventory-procurement`, `strategy-scouting`, `software-controls`), and optional offline local HTML tools (`equipment-catalog`, `sponsor-a-part`).
-   - **Each existing tool category separately:** Cloud Drive/Docs/Wiki (Google Drive, OneDrive, Notion, Obsidian, Nextcloud, Basic Memory, plain Git), Email provider (Gmail, Outlook/M365, Thunderbird/IMAP), Email sending mode (`draft-only` default vs opt-in `approved-send` with `allowed_senders`; scheduled jobs stay `draft-only`), Tasks and Team Chat (`open-loops.md`, Jira, Trello, GitHub Projects, ClickUp, Linear, Freedcamp, Asana/Monday, Slack, Discord, WhatsApp), 3D CAD (Onshape, SolidWorks, Fusion, Inventor, FreeCAD, Creo), and Inventory/Scouting/Robot Code tools (CSV, Sheets, `cheesy-parts`, `orders.frctools.com`, Snipe-IT, TBA/Statbotics, WPILib/telemetry MCPs).
-3. **Deep automated team research:** Before asking profile questions, your AI researches your team across `community/teams-index.json`, The Blue Alliance, Statbotics API v3, *FIRST* Events, your official website, GitHub org, Chief Delphi, social profiles, and public sponsor pages (never storing student PII, and marking anything unavailable publicly as `[Not found publicly - confirm or add]`).
+2. Choose PR, sponsors and Impact to get started. Only expand the categories you need.
+   - Start with your FRC team number (or `0000` for a demo), sharing choice and writing language. The name and location come from the local directory. You can correct them.
+   - Keep draft-only email by default. Additional tools, permissions and other subteams are optional.
+3. Offer public team research separately. The short path works offline. A private setup uses the local directory only.
 4. **Clean local install, pre-filled Team Brain, and one confirmation check:** It extracts the clean GitHub archive ZIP (or copies files excluding `.git` with no destructive `.git` removal), runs `git init -b main` so private data never pushes to IMC 4191, builds only your selected configs with zero Git symlinks, pre-fills `team-profile.md`, `tiers.md`, `roles.md`, and `open-loops.md`, and shows one compact confirmation card so you can confirm or correct details instead of answering a long questionnaire. If you are in a browser web chat with no local file write, it outputs the compiled system instructions, snapshot, and playbooks directly in chat.
-5. **Automatic Mentor Pre-Flight Check and optional community sharing:** Your AI runs `npm run verify`, walks through the four human checks from `docs/MENTOR_CHECKLIST.md` (logging `[PENDING MENTOR REVIEW]` to `knowledge/open-loops.md` if a student installs alone), and asks interactively whether you want to opt into `ADOPTERS.md` and/or Impact Wall win prompts (`impact_reminders: true/false`, removable anytime via `remove-team-data.yml`). Push your new local repository to a **PRIVATE** GitHub repository owned by your team.
+5. Run `npm run verify` and the [mentor checklist](MENTOR_CHECKLIST.md). The installer reports only the entered team number after a successful setup if sharing remains on. Choosing **No** skips this. A detailed team profile, user counts and Impact Wall contributions are separate, voluntary actions.
 
 ### Option B: Manual GitHub Template + CLI fallback
 
@@ -35,7 +35,8 @@ Use this path if you prefer configuring everything yourself without an AI instal
    npm run setup
    ```
    This requires Node.js 18+ and installs zero third-party npm packages.
-4. `scripts/setup.mjs` walks through the same team, pack, category-by-category tool, email-mode, and optional community sharing prompts, writes `team-hq.yaml`, generates `SETUP_GUIDE.md` and config files, and checks for leaked secrets via `npm run verify`.
+4. Read the notices, enter the team and choose sharing, then review the selected tools. English is also available with `npm run setup -- --lang en`. Use `npm run setup:tr` for Turkish. Choose **No** or **Hayır** to keep your number private. Type `:q` to cancel. Saving writes `team-hq.yaml` and builds `SETUP_GUIDE.md`. Run `npm run verify` to check the result.
+5. To check the last local result, replace NUM with your number in `node scripts/report-team.mjs --status NUM`. Check [Adopters](../ADOPTERS.md) before using `--retry`. That command asks for an explicit yes.
 
 To enable another pack or change tools later, edit `team-hq.yaml` and run `npm run build`.
 

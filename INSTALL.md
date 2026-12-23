@@ -32,23 +32,28 @@ Before replying to the user, inspect your own runtime environment silently. **Ne
 
 ---
 
-## Step 1: Two-Round Interactive Interview (Ask Every Tool Category One by One)
+## Step 1: Language, privacy and workspace
 
-Run Step 1 in two crisp rounds in the language the user wrote to you. Do not interrogate the user about team history, awards, website, robots, or sponsor tiers yet; you will research those automatically in Step 2.
+Use the user's language. If unclear, offer English and Türkçe. Keep each screen short and make it easy to go back or cancel. Start with privacy, then the team, then tools, then a review. The terminal also supports `npm run setup:tr` or `npm run setup -- --lang en`. Never run a second reporting path after the CLI has handled the choice.
 
 ### Step 1A: Team and Subteam Packs
 Before asking for a number, show [Data privacy](PRIVACY.md) and the [User agreement](USER_AGREEMENT.md). Then present the choice below with the team number prompt in the user’s language.
 
 > Only your FRC team number will be shared with Team 4191 and added to the public OpenTeamHQ Adopters list on GitHub. Say No to keep it private. Setup works either way.
 
+For Turkish, use [Veri gizliliği](PRIVACY.tr.md), [Kullanıcı sözleşmesi](USER_AGREEMENT.tr.md) and [Kurulum](KURULUM.md). Say this before collecting the number.
+
+> Yalnızca FRC takım numaranız 4191 numaralı takımla paylaşılacak ve GitHub’daki herkese açık OpenTeamHQ Adopters listesine eklenecek. Paylaşmak istemiyorsanız Hayır’ı seçin. Her iki durumda da kuruluma devam edebilirsiniz.
+
 Keep sharing on by default for a number the user enters after seeing this notice. Respect any refusal or previous opt-out. Never infer agreement from silence, a prefilled number, imported team data, an unattended run or an incomplete installation. Do not create a public issue on the user’s account. Separate any public research in Step 2 from number reporting. If the user asks for a private or offline setup, use the local directory only.
 
 Ask these two questions first:
 1. **Team basics:** Your FRC team number (or `0000` to preview), preferred working language (for example English, Turkish, Spanish), and whether students share shop computers (so sessions ask for `[First Name / Subteam]` without sharing consumer logins).
-2. **Subteam packs and offline add-ons:** `core` is always included. Pick any of: `pr-sponsors` (flagship), `impact-outreach`, `cad-mechanical`, `inventory-procurement`, `strategy-scouting`, `software-controls`; whether to keep local offline HTML tools `addons/equipment-catalog/` or `addons/sponsor-a-part/`; and whether another subteam uses a second AI tool that needs config bridges too.
+2. **Workspace** — Start new teams with `core`, `pr-sponsors` and `impact-outreach`. Let them select all subteams or individual packs and add-ons. Preserve existing choices on upgrade. Keep account sign-in separate and never collect credentials in setup.
 
-### Step 1B: Existing Tools (MANDATORY: Ask EVERY Category One by One)
-**Critical rule for every AI agent:** Ask EVERY tool category below (Questions 3 through 8) as its **own separate question**, one by one or as distinct question cards. **NEVER lump multiple tool categories into one combined question, and NEVER skip Task Management/Chat, 3D CAD, or Inventory/Scouting.**
+### Step 1B: Optional tools
+
+Offer a short route using local files and draft-only email. Only expand the categories the team wants to customize. A PR team can finish without any robot questions. Preserve existing permissions. Always offer the three separate approval choices below if the team configures outgoing email.
 
 3. **Cloud Drive, Docs, or Wiki:** Google Drive, OneDrive/SharePoint, Notion, Obsidian, Nextcloud/Dropbox, Basic Memory, or Plain Git Markdown only.
 4. **Email Provider (with YPP two-deep mentor CC):** Gmail, Outlook/M365, Thunderbird/IMAP (`sponsors@teamXXXX.org`), or None / local draft cards only.
@@ -64,9 +69,9 @@ Ask these two questions first:
 
 ---
 
-## Step 2: Deep Automated Team Research (Run Immediately After Receiving Team Number)
+## Step 2: Check the local directory and offer public research
 
-Before asking any team-profile questions, research FRC Team `<NUM>` thoroughly across public sources (plus any read-only connected team Drive or GitHub workspace if already attached). Skip external lookup only when Team `<NUM>` is `0000`.
+Use `community/teams-index.json` to prefill the name and location offline. Offer additional public research separately. Skip external lookup for 0000, a private setup, a declined listing or a team that did not request research. If requested, check the following sources and show what you found for correction.
 
 1. **Official FRC competition records:**
    - Check `community/teams-index.json` first.
@@ -169,7 +174,7 @@ Ask the user to confirm the four items from `docs/MENTOR_CHECKLIST.md` that cann
 
 ## Step 5: Complete team setup
 
-Use the same team number the user entered after the privacy notice, only after the private workspace is successfully created. The sharing choice does not apply to Impact wins, user counts, team names or tools.
+Show a final review of the selected packs, tools, draft permissions and exactly which number, if any, would be shared. Wait for the user to finish setup. Use the same team number the user entered after the privacy notice, only after the private workspace is successfully created. If the terminal wizard already ran, show its result and skip both commands below. For Turkish output add `--lang tr` after the number. The sharing choice does not apply to Impact wins, user counts, team names or tools.
 
 - If the user chose **No**, record the choice locally using `node scripts/report-team.mjs --private <NUM>` and skip registration. The command performs no network requests.
 - If the default sharing choice stands, use `node scripts/report-team.mjs --list <NUM>` once. Honor any required authorization for public actions. For demo, existing, unattended, canceled, or incomplete setups, skip this command. Use only a validated 1–5 digit team number. Never include other fields.
