@@ -14,11 +14,20 @@ Read [Data privacy](PRIVACY.md) and the [User agreement](USER_AGREEMENT.md) befo
 
 ## OpenTeamHQ Desktop
 
-[Desktop preview and build instructions](desktop/README.md) · Windows x64
+**[Download for Windows x64 (EXE)](https://github.com/oonacitarhan/OpenTeamHQ/releases/download/v0.2.0-preview/OpenTeamHQ-Setup-0.2.0-x64.exe)** · [Release notes and checksum](https://github.com/oonacitarhan/OpenTeamHQ/releases/tag/v0.2.0-preview) · [English guide](desktop/README.md) · [Türkçe rehber](desktop/KURULUM.md)
 
-Choose English or Türkçe. Create a private PR workspace, open an existing `team-hq.yaml` folder or explore a fictional team. Review [Data privacy](PRIVACY.md) and the [User agreement](USER_AGREEMENT.md) before setup. Select **No** to keep your team number off the public GitHub Adopters list. Draft sponsor messages, review Impact evidence and return pinned comments in a single file. Drafts stay on your computer until you export or copy them. Local checks work offline. Optional AI reviews use your own ChatGPT, Codex or Gemini access after a prompt preview.
+This unsigned preview runs in English and Turkish. To try it without registering a team, leave the number blank during setup and choose **Explore demo** when the app opens.
 
-The desktop build includes core, PR and Impact workflows. All of the repository’s other packs remain available through the setup below.
+![OpenTeamHQ reviewing a fictional sponsor email and flagging a mismatch between 142 students in the draft and 124 participants in the activity record](desktop/screenshots/editor.png)
+
+Check sponsor commitments, compare Impact claims with activity records and share a draft with a mentor for comments. Local checks work offline. For optional AI review, preview the prompt and use your own ChatGPT, Codex or Gemini account.
+
+<details>
+<summary>See the installer in Turkish · Türkçe kurulum ekranı</summary>
+
+![Türkçe kurulumda veri gizliliği ve kullanıcı sözleşmesi, takım numarası sorulmadan önce gösterilir.](desktop/screenshots/wizard-privacy-tr.png)
+
+</details>
 
 ## Install with one prompt
 
