@@ -1,0 +1,49 @@
+@font-face {
+  font-family: Plex;
+  font-weight: 400;
+  src: url(/regular.woff);
+}
+@font-face {
+  font-family: Plex;
+  font-weight: 600;
+  src: url(/semibold.woff);
+}
+@page {
+  size: A4;
+  margin: 18mm 20mm;
+}
+body {
+  font: 11pt/1.5 Plex;
+  color: #303032;
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+header {
+  font-weight: 600;
+  color: #722f37;
+  border-bottom: 2pt solid;
+  padding-bottom: 8pt;
+  margin-bottom: 18pt;
+}
+h1,
+h2 {
+  font-weight: 600;
+  break-after: avoid;
+}
+h1 {
+  font-size: 21pt;
+  line-height: 1.22;
+  margin: 0 0 9pt;
+  letter-spacing: -0.025em;
+}
+h2 {
+  font-size: 14pt;
+  color: #722f37;
+  margin: 15pt 0 5pt;
+}
+div {
+  min-height: 9pt;
+  white-space: pre-wrap;
+  orphans: 3;
+  widows: 3;
+}

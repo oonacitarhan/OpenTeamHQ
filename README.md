@@ -12,6 +12,14 @@ Read [Data privacy](PRIVACY.md) and the [User agreement](USER_AGREEMENT.md) befo
 
 **Türkçe** · [Kurulum](KURULUM.md) · [Veri gizliliği](PRIVACY.tr.md) · [Kullanıcı sözleşmesi](USER_AGREEMENT.tr.md)
 
+## OpenTeamHQ Desktop
+
+[Desktop preview and build instructions](desktop/README.md) · Windows x64
+
+Choose English or Türkçe. Create a private PR workspace, open an existing `team-hq.yaml` folder or explore a fictional team. Review [Data privacy](PRIVACY.md) and the [User agreement](USER_AGREEMENT.md) before setup. Select **No** to keep your team number off the public GitHub Adopters list. Draft sponsor messages, review Impact evidence and return pinned comments in a single file. Drafts stay on your computer until you export or copy them. Local checks work offline. Optional AI reviews use your own ChatGPT, Codex or Gemini access after a prompt preview.
+
+The desktop build includes core, PR and Impact workflows. All of the repository’s other packs remain available through the setup below.
+
 ## Install with one prompt
 
 Paste this line into whichever AI tool you already use:

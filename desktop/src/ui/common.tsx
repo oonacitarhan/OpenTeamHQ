@@ -1,0 +1,345 @@
+import { t as uiText } from './i18n'
+import { locale } from './i18n'
+import {
+  cloneElement,
+  isValidElement,
+  useId,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type ButtonHTMLAttributes,
+  type ComponentType,
+} from 'react'
+import {
+  AlertCircle,
+  Check,
+  ChevronDown,
+  FileText,
+  HandHeart,
+  Mail,
+  MessagesSquare,
+  Newspaper,
+  Search,
+  X,
+  CalendarDays,
+  BookOpen,
+  NotebookPen,
+  Building2,
+  Coins,
+  FolderHeart,
+  PanelsTopLeft,
+  Settings2,
+  Unplug,
+  type LucideIcon,
+} from 'lucide-react'
+import { day, type Kind, type Table } from '../shared/model'
+import { describeError, type Page, useDesk } from './desk'
+export const icons: Record<Kind, LucideIcon> = {
+  sponsor: Mail,
+  social: MessagesSquare,
+  impact: HandHeart,
+  grant: FileText,
+  press: Newspaper,
+}
+export const pageIcons: Record<Page, LucideIcon> = {
+  drafts: NotebookPen,
+  week: CalendarDays,
+  sponsors: Building2,
+  events: HandHeart,
+  ledger: Coins,
+  grants: FolderHeart,
+  brief: BookOpen,
+  editor: PanelsTopLeft,
+  settings: Settings2,
+  ai: Unplug,
+}
+export const tableOrder: Table[] = ['sponsors', 'events', 'grants', 'ledger']
+export const pages: Record<Page, string> = {
+  week: 'This week',
+  drafts: 'Drafts',
+  sponsors: 'Sponsors',
+  events: 'Impact',
+  grants: 'Grants',
+  ledger: 'Funding',
+  brief: 'Team brief',
+  ai: 'AI connections',
+  settings: 'Settings',
+  editor: 'Drafts',
+}
+export function dateLabel(iso: string, full = false) {
+  if (!iso) return uiText('No date')
+  if (!full && iso === day()) return uiText('Today')
+  if (!full && iso === day(1)) return uiText('Tomorrow')
+  if (!full && iso === day(-1)) return uiText('Yesterday')
+  const d = new Date(iso.length === 10 ? iso + 'T12:00:00' : iso)
+  if (!Number.isFinite(d.valueOf())) return iso
+  return d.toLocaleDateString(locale(), {
+    day: 'numeric',
+    month: 'short',
+    year: full || iso.slice(0, 4) !== day().slice(0, 4) ? 'numeric' : undefined,
+  })
+}
+export function timeLabel(iso: string) {
+  return new Date(iso).toLocaleString(locale(), {
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  })
+}
+export function Button({
+  className = '',
+  skin = 'plain',
+  type = 'button',
+  ...props
+}: ButtonHTMLAttributes<HTMLButtonElement> & {
+  skin?: 'plain' | 'line' | 'primary' | 'quiet' | 'muted'
+}) {
+  return <button className={'btn ' + skin + ' ' + className} type={type} {...props} />
+}
+export function IconButton({
+  label,
+  children,
+  ...attrs
+}: ButtonHTMLAttributes<HTMLButtonElement> & { label: string }) {
+  return (
+    <button type="button" className="icon-btn" title={label} aria-label={label} {...attrs}>
+      {children}
+    </button>
+  )
+}
+export function Field({
+  label,
+  hint,
+  children,
+  wide = false,
+}: {
+  label: string
+  hint?: string
+  children: ReactNode
+  wide?: boolean
+}) {
+  const id = useId()
+  const input = isValidElement<Record<string, unknown>>(children)
+    ? cloneElement(children, {
+        'aria-labelledby': id,
+        'aria-describedby': hint ? id + '-hint' : undefined,
+      })
+    : children
+  return (
+    <label className={'field' + (wide ? ' wide' : '')}>
+      <span id={id}>{label}</span>
+      {input}
+      {hint && <small id={id + '-hint'}>{hint}</small>}
+    </label>
+  )
+}
+export function Toggle({
+  checked,
+  onChange,
+  children,
+  disabled,
+}: {
+  checked: boolean
+  onChange: (value: boolean) => void
+  children: ReactNode
+  disabled?: boolean
+}) {
+  return (
+    <label className="toggle">
+      <input
+        type="checkbox"
+        checked={checked}
+        disabled={disabled}
+        onChange={(e) => onChange(e.target.checked)}
+      />
+      <span>{children}</span>
+    </label>
+  )
+}
+export function Empty({
+  icon: Icon,
+  title,
+  children,
+  action,
+}: {
+  icon: ComponentType<{ size: number }>
+  title: string
+  children: ReactNode
+  action?: ReactNode
+}) {
+  return (
+    <div className="empty">
+      <Icon size={32} />
+      <h3>{title}</h3>
+      <p>{children}</p>
+      {action}
+    </div>
+  )
+}
+export function FilterBox({ label }: { label: string }) {
+  const { query, setQuery } = useDesk()
+  return (
+    <div className="filter-input">
+      <Search />
+      <input
+        value={query}
+        aria-label={label}
+        placeholder={label}
+        onChange={(e) => setQuery(e.target.value)}
+      />
+      {query && (
+        <IconButton label={uiText('Clear search')} onClick={() => setQuery('')}>
+          <X />
+        </IconButton>
+      )}
+    </div>
+  )
+}
+export function ActionMenu({
+  title,
+  children,
+  label = 'More actions',
+  className = '',
+}: {
+  title: ReactNode
+  children: ReactNode
+  label?: string
+  className?: string
+}) {
+  const [visible, setVisible] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const click = (e: MouseEvent) => {
+      if (!ref.current?.contains(e.target as Node)) setVisible(false)
+    }
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setVisible(false)
+    }
+    if (visible) {
+      window.addEventListener('mousedown', click)
+      window.addEventListener('keydown', key)
+    }
+    return () => {
+      window.removeEventListener('mousedown', click)
+      window.removeEventListener('keydown', key)
+    }
+  }, [visible])
+  return (
+    <div className={'menu-wrap ' + className} ref={ref}>
+      <Button aria-expanded={visible} aria-label={uiText(label)} onClick={() => setVisible(!visible)}>
+        {title}
+        <ChevronDown size={13} />
+      </Button>
+      {visible && (
+        <div className="menu" onClick={() => setVisible(false)}>
+          {children}
+        </div>
+      )}
+    </div>
+  )
+}
+export function Alert({ children }: { children: ReactNode }) {
+  return (
+    <div className="alert" role="alert">
+      <AlertCircle />
+      <div>{children}</div>
+    </div>
+  )
+}
+export function useTask() {
+  const [error, setError] = useState(''),
+    [busy, setBusy] = useState(false)
+  const run = async (action: () => unknown) => {
+    if (busy) return
+    setBusy(true)
+    setError('')
+    try {
+      await action()
+    } catch (e) {
+      setError(describeError(e))
+    } finally {
+      setBusy(false)
+    }
+  }
+  return { error, setError, busy, run }
+}
+export function Dialog({
+  title,
+  children,
+  width = 'medium',
+  close,
+  locked = false,
+}: {
+  title: string
+  children: ReactNode
+  width?: 'small' | 'medium' | 'large' | 'wide'
+  close?: () => void
+  locked?: boolean
+}) {
+  const { show } = useDesk()
+  const ref = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    const el = ref.current!
+    el.showModal()
+    return () => el.close()
+  }, [])
+  const dismiss = () => {
+    if (!locked) {
+      if (close) close()
+      else show(null)
+    }
+  }
+  return (
+    <dialog
+      className={'dialog ' + width}
+      ref={ref}
+      onCancel={(e) => {
+        e.preventDefault()
+        dismiss()
+      }}
+      aria-label={title}
+    >
+      <div className="dialog-head">
+        <h2>{title}</h2>
+        {!locked && (
+          <IconButton label={uiText('Close')} onClick={dismiss}>
+            <X />
+          </IconButton>
+        )}
+      </div>
+      {children}
+    </dialog>
+  )
+}
+export function Footer({ children, cancel }: { children: ReactNode; cancel?: () => void }) {
+  const { show } = useDesk()
+  return (
+    <div className="dialog-foot">
+      <Button onClick={cancel || (() => show(null))}>{uiText('Cancel')}</Button>
+      {children}
+    </div>
+  )
+}
+export function Feedback() {
+  const { error, setError, notice } = useDesk()
+  return (
+    <div className="toast-area" aria-live="polite">
+      {error ? (
+        <div className="toast error">
+          <AlertCircle />
+          <span>{error}</span>
+          <IconButton label={uiText('Dismiss error')} onClick={() => setError('')}>
+            <X />
+          </IconButton>
+        </div>
+      ) : notice ? (
+        <div className="toast">
+          <Check />
+          {notice}
+        </div>
+      ) : null}
+    </div>
+  )
+}

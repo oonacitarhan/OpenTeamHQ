@@ -1,0 +1,444 @@
+import { t as uiText } from './i18n'
+import { LanguageControl, Welcome } from './welcome'
+import { ListingSettings } from './sharing'
+import { useEffect, Component, type ReactNode } from 'react'
+import { createRoot } from 'react-dom/client'
+import {
+  AlertCircle,
+  ArrowLeft,
+  ArrowUpRight,
+  Check,
+  ChevronsUpDown,
+  ChevronRight,
+  Download,
+  FilePlus2,
+  FolderOpen,
+  FolderSync,
+  PanelLeft,
+  Plus,
+  Search,
+  Settings2,
+  Sparkles,
+  Unplug,
+} from 'lucide-react'
+import { DeskContext, useDesk, useModel, type Page } from './desk'
+import { Button, Feedback, IconButton, Alert, icons, pages, pageIcons } from './common'
+import { kinds, providerLabels } from '../shared/model'
+import { onHold } from '../shared/review'
+import { EditorScreen } from './editor'
+import { Records, Week, DraftList, TeamBrief } from './records'
+import { ConnectionsPage, AssistantDialog } from './ai'
+import { Popups } from './dialogs'
+import './style.css'
+import './layout.css'
+import './responsive.css'
+
+const links: Page[] = ['drafts', 'week', 'sponsors', 'events', 'grants', 'ledger', 'brief']
+function Sidebar() {
+  const { go, page, w, show, draft, sidebarHidden, operator, connections, provider } = useDesk()
+  const recent = w.drafts
+    .filter((d) => d.state !== 'archived')
+    .sort((a, b) => b.updated.localeCompare(a.updated))
+    .slice(0, 5)
+  return (
+    <aside
+      className={'sidebar' + (sidebarHidden ? ' hidden-nav' : '')}
+      aria-label={uiText('Workspace navigation')}
+    >
+      <div className="brand">
+        <img src="./icon.svg" alt="" />
+        OpenTeamHQ
+      </div>
+      <div className="side-body">
+        <button
+          className="team-chooser"
+          title={uiText('Switch workspace')}
+          aria-label={
+            uiText('Switch workspace,') +
+            ' ' +
+            w.team.name +
+            (w.demo ? uiText(', demo') : uiText(', team') + ' ' + w.team.number)
+          }
+          onClick={() => show({ type: 'workspace' })}
+        >
+          {w.team.number === '4191' ? (
+            <img className="team-emblem" src="./imc.svg" alt="IMC 4191" />
+          ) : (
+            <span className="team-symbol">{w.demo ? 'NR' : w.team.name.slice(0, 2).toUpperCase()}</span>
+          )}
+          <span className="two-lines">
+            <strong>{w.team.name}</strong>
+            <small>{w.demo ? uiText('Demo workspace') : uiText('FRC Team') + ' ' + w.team.number}</small>
+          </span>
+          <ChevronsUpDown size={16} />
+        </button>
+        <Button
+          skin="primary"
+          className="compose"
+          title={uiText('New draft (Ctrl N)')}
+          onClick={() => show({ type: 'new' })}
+        >
+          <Plus />
+          {uiText('New draft')}
+          <kbd>Ctrl N</kbd>
+        </Button>
+        <nav>
+          {links.map((p) => {
+            const Icon = pageIcons[p]
+            const selected = page === p || (p === 'drafts' && page === 'editor')
+            return (
+              <button
+                key={p}
+                title={uiText(pages[p])}
+                aria-label={uiText(pages[p])}
+                onClick={() => go(p)}
+                aria-current={selected ? 'page' : undefined}
+              >
+                <Icon />
+                {uiText(pages[p])}
+                {p === 'drafts' && (
+                  <span className="nav-count">
+                    {w.drafts.filter((d) => d.state !== 'archived').length}
+                  </span>
+                )}
+              </button>
+            )
+          })}
+        </nav>
+        {recent.length > 0 && (
+          <section className="recent">
+            <h2>{uiText('Recent drafts')}</h2>
+            {recent.map((d) => {
+              const Icon = icons[d.kind]
+              return (
+                <button
+                  key={d.id}
+                  className={d.id === draft?.id && page === 'editor' ? 'recent-on' : ''}
+                  onClick={() => go('editor', d.id)}
+                  title={d.title}
+                >
+                  <Icon />
+                  <span>{d.title || uiText('Untitled draft')}</span>
+                </button>
+              )
+            })}
+          </section>
+        )}
+      </div>
+      <div className="side-bottom">
+        {w.demo && (
+          <button
+            className="your-team"
+            title={uiText('Open your team')}
+            onClick={() => show({ type: 'workspace' })}
+          >
+            <FolderOpen />
+            {uiText('Open your team')}
+            <ArrowUpRight size={15} />
+          </button>
+        )}
+        <button
+          title={uiText('AI connections')}
+          onClick={() => go('ai')}
+          aria-current={page === 'ai' ? 'page' : undefined}
+        >
+          <Unplug />
+          {uiText('AI connections')}
+          {connections &&
+            provider in connections &&
+            connections[provider as keyof typeof connections] === 'connected' && (
+              <span
+                title={uiText(providerLabels[provider]) + ' ' + uiText('ready')}
+                className="dot green"
+              />
+            )}
+        </button>
+        <div className="side-account">
+          <button onClick={() => show({ type: 'operator' })}>
+            <span className="avatar">
+              {operator
+                .split(' ')
+                .map((x) => x[0])
+                .slice(0, 2)
+                .join('')
+                .toUpperCase()}
+            </span>
+            <span>{operator}</span>
+          </button>
+          <IconButton label={uiText('Settings')} onClick={() => go('settings')}>
+            <Settings2 />
+          </IconButton>
+        </div>
+      </div>
+    </aside>
+  )
+}
+function Topbar() {
+  const { w, go, page, show, draft, setSidebarHidden, sidebarHidden, saving, conflict, run, refresh } =
+    useDesk()
+  const editor = page === 'editor' && draft
+  const locked = editor && onHold(draft, w)
+  const KindIcon = editor ? icons[draft.kind] : pageIcons[page]
+  return (
+    <header className="topbar">
+      <IconButton
+        label={sidebarHidden ? uiText('Show sidebar') : uiText('Hide sidebar')}
+        onClick={() => setSidebarHidden(!sidebarHidden)}
+      >
+        <PanelLeft />
+      </IconButton>
+      {w.demo && <span className="demo-label">{uiText('Demo')}</span>}
+      <div className="crumb">
+        {editor ? (
+          <>
+            <button onClick={() => go('drafts')}>{uiText('Drafts')}</button>
+            <ChevronRight size={15} />
+            <KindIcon />
+            {uiText(kinds[draft.kind])}
+          </>
+        ) : (
+          <>
+            <KindIcon />
+            {uiText(pages[page])}
+          </>
+        )}
+      </div>
+      <div className="topbar-actions">
+        {editor && (
+          <span className={'saved' + (conflict ? ' trouble' : '')} role="status">
+            {conflict ? <AlertCircle /> : saving ? <FolderSync /> : <Check />}
+            {conflict ? uiText('Not saved') : saving ? uiText('Saving…') : uiText('Saved locally')}
+          </span>
+        )}
+        <IconButton label={uiText('Search workspace (Ctrl K)')} onClick={() => show({ type: 'search' })}>
+          <Search />
+        </IconButton>
+        {editor ? (
+          <>
+            <Button
+              skin="line"
+              aria-label={uiText('Export draft')}
+              onClick={() => show({ type: 'export' })}
+              disabled={!!locked || !!conflict}
+            >
+              <Download />
+              {uiText('Export')}
+            </Button>
+            <Button
+              skin="primary"
+              disabled={!!locked || draft.state === 'archived' || !!conflict}
+              onClick={() => show({ type: 'assistant' })}
+            >
+              <Sparkles />
+              {uiText('Review with AI')}
+            </Button>
+          </>
+        ) : (
+          <IconButton label={uiText('Reload workspace from disk')} onClick={() => run(refresh)}>
+            <FolderSync />
+          </IconButton>
+        )}
+      </div>
+    </header>
+  )
+}
+function Settings() {
+  const { w, version, run, show, output, go } = useDesk()
+  return (
+    <section className="surface settings">
+      <div className="settings-title">
+        <h1>{uiText('Workspace settings')}</h1>
+        <LanguageControl />
+      </div>
+      <h2>{w.team.name}</h2>
+      <p>
+        {w.demo
+          ? uiText('This is a fictional team. Changes stay in your separate practice folder.')
+          : uiText('Team') +
+            ' ' +
+            w.team.number +
+            ' · ' +
+            w.team.location +
+            ' · ' +
+            w.team.language.toUpperCase()}
+      </p>
+      <code className="path">{w.folder}</code>
+      <div className="row">
+        <Button skin="line" onClick={() => run(() => window.hq.reveal(w.key))}>
+          <FolderOpen />
+          {uiText('Show folder')}
+        </Button>
+        <Button skin="line" onClick={() => show({ type: 'workspace' })}>
+          {uiText('Switch workspace')}
+        </Button>
+        <Button skin="line" onClick={() => show({ type: 'operator' })}>
+          {uiText('Change author')}
+        </Button>
+      </div>
+      {w.warnings.map((a) => (
+        <Alert key={a}>{a}</Alert>
+      ))}
+      <hr />
+      <ListingSettings />
+      <hr />
+      <h2>{uiText('Private snapshot')}</h2>
+      <p>
+        {uiText(
+          'Save the team settings, tracked PR tables, brief files and private drafts, including their review history. This ZIP contains contact details. Keep it in a private folder. Extract it to open a copy in OpenTeamHQ.',
+        )}
+      </p>
+      <Button skin="line" onClick={() => run(() => output('backup'))}>
+        <Download />
+        {uiText('Save PR snapshot')}
+      </Button>
+      <hr />
+      <h2>{uiText('Privacy and review')}</h2>
+      <p>
+        {uiText(
+          'The workspace stores plain files on this device. A shared or synced folder can also be visible to others. Keep student details out. OpenTeamHQ never sends mail or publishes posts. “Reviewed” records a local check, without granting permission to send.',
+        )}
+      </p>
+      <p>
+        {uiText(
+          'Local checks work offline. AI requests have a separate preview. Your provider’s data controls and plan limits apply.',
+        )}
+      </p>
+      <Button skin="line" onClick={() => go('ai')}>
+        <Unplug />
+        {uiText('AI connections')}
+      </Button>
+      <hr />
+      <div className="about">
+        <img src="./imc.svg" alt="IMC 4191" />
+        <div>
+          <h2>OpenTeamHQ {version}</h2>
+          <p>
+            {uiText(
+              'Built by Inanc Mechatronics Club, FRC Team 4191. An independent project, unaffiliated with FIRST®.',
+            )}
+          </p>
+          <Button skin="quiet" onClick={() => run(() => window.hq.link('project'))}>
+            {uiText('Source and documentation') + ' '}
+            <ArrowUpRight />
+          </Button>
+        </div>
+      </div>
+    </section>
+  )
+}
+function App() {
+  const desk = useModel()
+  const { loading, w, bootError, page, draft, popup, conflict, sidebarHidden } = desk
+  useEffect(() => {
+    const listen = (e: KeyboardEvent) => {
+      if (popup || !w) return
+      if ((e.metaKey || e.ctrlKey) && !e.altKey) {
+        const key = e.key.toLowerCase()
+        if (['k', 'n', 's', 'e'].includes(key)) e.preventDefault()
+        if (key === 'k') desk.show({ type: 'search' })
+        if (key === 'n' && desk.clean()) desk.show({ type: 'new' })
+        if (key === 's')
+          desk.run(async () => {
+            await desk.flush()
+            if (draft && page === 'editor') desk.tell('Draft saved')
+          })
+        if (key === 'e' && draft && page === 'editor' && !onHold(draft, w)) desk.show({ type: 'export' })
+      }
+    }
+    window.addEventListener('keydown', listen)
+    return () => window.removeEventListener('keydown', listen)
+  }, [desk, popup, w, draft, page])
+  if (loading)
+    return (
+      <div className="boot">
+        <img src="./icon.svg" alt="" />
+        {uiText('Opening OpenTeamHQ…')}
+      </div>
+    )
+  return (
+    <DeskContext.Provider value={desk}>
+      {!w && !bootError ? (
+        <Welcome />
+      ) : !w ? (
+        <main className="boot">
+          <img src="./icon.svg" alt="" />
+          <h1>OpenTeamHQ</h1>
+          <Alert>{bootError}</Alert>
+          <div className="row">
+            <Button skin="primary" onClick={() => desk.show({ type: 'workspace' })}>
+              <FilePlus2 />
+              {uiText('Choose workspace')}
+            </Button>
+            <Button onClick={() => desk.run(() => desk.switchTeam('demo'))}>
+              {uiText('Open demo')}
+            </Button>
+          </div>
+        </main>
+      ) : (
+        <div className={'shell' + (sidebarHidden ? ' wide-mode' : '')}>
+          <Sidebar />
+          <main className="work">
+            <Topbar />
+            {conflict && (
+              <div className="conflict">
+                <AlertCircle />
+                <span>{conflict}</span>
+                <Button skin="line" onClick={() => desk.run(() => desk.recover(true))}>
+                  {uiText('Save a copy')}
+                </Button>
+                <Button onClick={() => desk.run(() => desk.recover(false))}>
+                  {uiText('Reload disk')}
+                </Button>
+              </div>
+            )}
+            {page === 'editor' && draft ? (
+              <EditorScreen key={draft.id} />
+            ) : page === 'week' ? (
+              <Week />
+            ) : page === 'brief' ? (
+              <TeamBrief key={desk.noteRevision} />
+            ) : page === 'settings' ? (
+              <Settings />
+            ) : page === 'ai' ? (
+              <ConnectionsPage />
+            ) : page === 'drafts' || page === 'editor' ? (
+              <DraftList />
+            ) : (
+              <Records table={page} key={page} />
+            )}
+          </main>
+        </div>
+      )}
+      {popup?.type === 'assistant' ? <AssistantDialog /> : popup && <Popups />}
+      <Feedback />
+    </DeskContext.Provider>
+  )
+}
+class Guard extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false }
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+  render() {
+    return this.state.failed ? (
+      <main className="boot">
+        <Alert>
+          {uiText(
+            'OpenTeamHQ could not display this view. Check your last saved copy in the team folder.',
+          )}
+        </Alert>
+        <Button skin="line" onClick={() => location.reload()}>
+          <ArrowLeft />
+          {uiText('Reopen workspace')}
+        </Button>
+      </main>
+    ) : (
+      this.props.children
+    )
+  }
+}
+createRoot(document.getElementById('root')!).render(
+  <Guard>
+    <App />
+  </Guard>,
+)

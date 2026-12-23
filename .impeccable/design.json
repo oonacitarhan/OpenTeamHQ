@@ -1,0 +1,547 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-20T23:20:36.236Z",
+  "title": "Design System: OpenTeamHQ Desktop",
+  "extensions": {
+    "colorMeta": {
+      "wine": {
+        "role": "primary",
+        "displayName": "IMC burgundy",
+        "tonalRamp": [
+          "oklch(15% 0.0246 15.09)",
+          "oklch(26% 0.0521 15.09)",
+          "oklch(38% 0.0758 15.09)",
+          "oklch(49% 0.0948 15.09)",
+          "oklch(61% 0.0948 15.09)",
+          "oklch(72% 0.0815 15.09)",
+          "oklch(84% 0.0502 15.09)",
+          "oklch(95% 0.0171 15.09)"
+        ]
+      },
+      "dark": {
+        "role": "primary",
+        "displayName": "Dark burgundy",
+        "tonalRamp": [
+          "oklch(15% 0.0219 11.97)",
+          "oklch(26% 0.0463 11.97)",
+          "oklch(38% 0.0673 11.97)",
+          "oklch(49% 0.0841 11.97)",
+          "oklch(61% 0.0841 11.97)",
+          "oklch(72% 0.0723 11.97)",
+          "oklch(84% 0.0446 11.97)",
+          "oklch(95% 0.0151 11.97)"
+        ]
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Focus burgundy",
+        "tonalRamp": [
+          "oklch(15% 0.0279 13.07)",
+          "oklch(26% 0.0591 13.07)",
+          "oklch(38% 0.086 13.07)",
+          "oklch(49% 0.1075 13.07)",
+          "oklch(61% 0.1075 13.07)",
+          "oklch(72% 0.0924 13.07)",
+          "oklch(84% 0.057 13.07)",
+          "oklch(95% 0.0193 13.07)"
+        ]
+      },
+      "tint": {
+        "role": "primary",
+        "displayName": "Quiet rose",
+        "tonalRamp": [
+          "oklch(15% 0.0031 11)",
+          "oklch(26% 0.0066 11)",
+          "oklch(38% 0.0096 11)",
+          "oklch(49% 0.012 11)",
+          "oklch(61% 0.012 11)",
+          "oklch(72% 0.0103 11)",
+          "oklch(84% 0.0064 11)",
+          "oklch(95% 0.0022 11)"
+        ]
+      },
+      "nav-current": {
+        "role": "primary",
+        "displayName": "Selected rose",
+        "tonalRamp": [
+          "oklch(15% 0.003 357.01)",
+          "oklch(26% 0.0063 357.01)",
+          "oklch(38% 0.0092 357.01)",
+          "oklch(49% 0.0115 357.01)",
+          "oklch(61% 0.0115 357.01)",
+          "oklch(72% 0.0099 357.01)",
+          "oklch(84% 0.0061 357.01)",
+          "oklch(95% 0.0021 357.01)"
+        ]
+      },
+      "blocker": {
+        "role": "secondary",
+        "displayName": "Blocker pink",
+        "tonalRamp": [
+          "oklch(15% 0.0074 12.36)",
+          "oklch(26% 0.0158 12.36)",
+          "oklch(38% 0.0229 12.36)",
+          "oklch(49% 0.0286 12.36)",
+          "oklch(61% 0.0286 12.36)",
+          "oklch(72% 0.0246 12.36)",
+          "oklch(84% 0.0152 12.36)",
+          "oklch(95% 0.0052 12.36)"
+        ]
+      },
+      "check": {
+        "role": "secondary",
+        "displayName": "Check amber",
+        "tonalRamp": [
+          "oklch(15% 0.0141 89.91)",
+          "oklch(26% 0.0299 89.91)",
+          "oklch(38% 0.0434 89.91)",
+          "oklch(49% 0.0543 89.91)",
+          "oklch(61% 0.0543 89.91)",
+          "oklch(72% 0.0467 89.91)",
+          "oklch(84% 0.0288 89.91)",
+          "oklch(95% 0.0098 89.91)"
+        ]
+      },
+      "tip": {
+        "role": "secondary",
+        "displayName": "Suggestion blue",
+        "tonalRamp": [
+          "oklch(15% 0.0074 261.48)",
+          "oklch(26% 0.0156 261.48)",
+          "oklch(38% 0.0227 261.48)",
+          "oklch(49% 0.0283 261.48)",
+          "oklch(61% 0.0283 261.48)",
+          "oklch(72% 0.0244 261.48)",
+          "oklch(84% 0.015 261.48)",
+          "oklch(95% 0.0051 261.48)"
+        ]
+      },
+      "green": {
+        "role": "secondary",
+        "displayName": "Revision green",
+        "tonalRamp": [
+          "oklch(15% 0.0198 163.48)",
+          "oklch(26% 0.042 163.48)",
+          "oklch(38% 0.0611 163.48)",
+          "oklch(49% 0.0763 163.48)",
+          "oklch(61% 0.0763 163.48)",
+          "oklch(72% 0.0656 163.48)",
+          "oklch(84% 0.0405 163.48)",
+          "oklch(95% 0.0137 163.48)"
+        ]
+      },
+      "warn": {
+        "role": "secondary",
+        "displayName": "Warning red",
+        "tonalRamp": [
+          "oklch(15% 0.0373 19.59)",
+          "oklch(26% 0.079 19.59)",
+          "oklch(38% 0.1149 19.59)",
+          "oklch(49% 0.1436 19.59)",
+          "oklch(61% 0.1436 19.59)",
+          "oklch(72% 0.1235 19.59)",
+          "oklch(84% 0.0761 19.59)",
+          "oklch(95% 0.0258 19.59)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Interface ink",
+        "tonalRamp": [
+          "oklch(15% 0.0028 285.67)",
+          "oklch(26% 0.006 285.67)",
+          "oklch(38% 0.0088 285.67)",
+          "oklch(49% 0.0109 285.67)",
+          "oklch(61% 0.0109 285.67)",
+          "oklch(72% 0.0094 285.67)",
+          "oklch(84% 0.0058 285.67)",
+          "oklch(95% 0.002 285.67)"
+        ]
+      },
+      "draft": {
+        "role": "neutral",
+        "displayName": "Draft ink",
+        "tonalRamp": [
+          "oklch(15% 0.0037 285.55)",
+          "oklch(26% 0.0078 285.55)",
+          "oklch(38% 0.0114 285.55)",
+          "oklch(49% 0.0142 285.55)",
+          "oklch(61% 0.0142 285.55)",
+          "oklch(72% 0.0122 285.55)",
+          "oklch(84% 0.0075 285.55)",
+          "oklch(95% 0.0026 285.55)"
+        ]
+      },
+      "dim": {
+        "role": "neutral",
+        "displayName": "Explanation gray",
+        "tonalRamp": [
+          "oklch(15% 0.0042 281.22)",
+          "oklch(26% 0.0088 281.22)",
+          "oklch(38% 0.0129 281.22)",
+          "oklch(49% 0.0161 281.22)",
+          "oklch(61% 0.0161 281.22)",
+          "oklch(72% 0.0138 281.22)",
+          "oklch(84% 0.0085 281.22)",
+          "oklch(95% 0.0029 281.22)"
+        ]
+      },
+      "quiet": {
+        "role": "neutral",
+        "displayName": "Metadata gray",
+        "tonalRamp": [
+          "oklch(15% 0.0037 285.89)",
+          "oklch(26% 0.0077 285.89)",
+          "oklch(38% 0.0113 285.89)",
+          "oklch(49% 0.0141 285.89)",
+          "oklch(61% 0.0141 285.89)",
+          "oklch(72% 0.0121 285.89)",
+          "oklch(84% 0.0075 285.89)",
+          "oklch(95% 0.0025 285.89)"
+        ]
+      },
+      "edge": {
+        "role": "neutral",
+        "displayName": "Control border",
+        "tonalRamp": [
+          "oklch(15% 0.0021 293.89)",
+          "oklch(26% 0.0045 293.89)",
+          "oklch(38% 0.0066 293.89)",
+          "oklch(49% 0.0082 293.89)",
+          "oklch(61% 0.0082 293.89)",
+          "oklch(72% 0.0071 293.89)",
+          "oklch(84% 0.0044 293.89)",
+          "oklch(95% 0.0015 293.89)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Divider",
+        "tonalRamp": [
+          "oklch(15% 0.0011 301.42)",
+          "oklch(26% 0.0023 301.42)",
+          "oklch(38% 0.0033 301.42)",
+          "oklch(49% 0.0042 301.42)",
+          "oklch(61% 0.0042 301.42)",
+          "oklch(72% 0.0036 301.42)",
+          "oklch(84% 0.0022 301.42)",
+          "oklch(95% 0.0007 301.42)"
+        ]
+      },
+      "pale": {
+        "role": "neutral",
+        "displayName": "Preview gray",
+        "tonalRamp": [
+          "oklch(15% 0.0003 286.38)",
+          "oklch(26% 0.0007 286.38)",
+          "oklch(38% 0.0011 286.38)",
+          "oklch(49% 0.0013 286.38)",
+          "oklch(61% 0.0013 286.38)",
+          "oklch(72% 0.0011 286.38)",
+          "oklch(84% 0.0007 286.38)",
+          "oklch(95% 0.0002 286.38)"
+        ]
+      },
+      "sidebar": {
+        "role": "neutral",
+        "displayName": "Navigation gray",
+        "tonalRamp": [
+          "oklch(15% 0.0007 286.35)",
+          "oklch(26% 0.0015 286.35)",
+          "oklch(38% 0.0021 286.35)",
+          "oklch(49% 0.0026 286.35)",
+          "oklch(61% 0.0026 286.35)",
+          "oklch(72% 0.0023 286.35)",
+          "oklch(84% 0.0014 286.35)",
+          "oklch(95% 0.0005 286.35)"
+        ]
+      },
+      "rail": {
+        "role": "neutral",
+        "displayName": "Review gray",
+        "tonalRamp": [
+          "oklch(15% 0.0003 286.38)",
+          "oklch(26% 0.0007 286.38)",
+          "oklch(38% 0.0011 286.38)",
+          "oklch(49% 0.0013 286.38)",
+          "oklch(61% 0.0013 286.38)",
+          "oklch(72% 0.0011 286.38)",
+          "oklch(84% 0.0007 286.38)",
+          "oklch(95% 0.0002 286.38)"
+        ]
+      },
+      "faint": {
+        "role": "neutral",
+        "displayName": "Footer gray",
+        "tonalRamp": [
+          "oklch(15% 0.0003 286.38)",
+          "oklch(26% 0.0007 286.38)",
+          "oklch(38% 0.0011 286.38)",
+          "oklch(49% 0.0013 286.38)",
+          "oklch(61% 0.0013 286.38)",
+          "oklch(72% 0.0011 286.38)",
+          "oklch(84% 0.0007 286.38)",
+          "oklch(95% 0.0002 286.38)"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Document white",
+        "tonalRamp": [
+          "oklch(15% 0 0)",
+          "oklch(26% 0 0)",
+          "oklch(38% 0 0)",
+          "oklch(49% 0 0)",
+          "oklch(61% 0 0)",
+          "oklch(72% 0 0)",
+          "oklch(84% 0 0)",
+          "oklch(95% 0 0)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "draft-title": {
+        "displayName": "Draft title",
+        "purpose": "Editable document title at full width."
+      },
+      "headline": {
+        "displayName": "Page heading",
+        "purpose": "Titles on records and settings pages."
+      },
+      "section": {
+        "displayName": "Section heading",
+        "purpose": "Groups of records and settings."
+      },
+      "finding": {
+        "displayName": "Comment title",
+        "purpose": "A short description of the issue."
+      },
+      "draft": {
+        "displayName": "Draft text",
+        "purpose": "Student writing in the full-size editor."
+      },
+      "body": {
+        "displayName": "Interface body",
+        "purpose": "Default desktop text."
+      },
+      "navigation": {
+        "displayName": "Navigation",
+        "purpose": "Sidebar destinations."
+      },
+      "button": {
+        "displayName": "Button label",
+        "purpose": "Standard action labels."
+      },
+      "input": {
+        "displayName": "Input text",
+        "purpose": "Single-line form controls."
+      },
+      "hint": {
+        "displayName": "Hint",
+        "purpose": "Secondary guidance and metadata."
+      }
+    },
+    "shadows": [
+      {
+        "name": "segment",
+        "value": "0 1px 3px #3a33361c",
+        "purpose": "Lift the selected Open or Closed segment above its track."
+      },
+      {
+        "name": "float",
+        "value": "0 8px 34px -8px #23223436, 0 2px 7px #23223415",
+        "purpose": "Separate menus and notifications from the workspace."
+      },
+      {
+        "name": "dialog",
+        "value": "0 18px 70px -12px #19161d40",
+        "purpose": "Place a modal above the dimmed workspace."
+      }
+    ],
+    "motion": [
+      {
+        "name": "control",
+        "value": "160ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Transition control colors and borders."
+      },
+      {
+        "name": "highlight",
+        "value": "180ms ease",
+        "purpose": "Change the background and inset underline of the selected passage."
+      },
+      {
+        "name": "open-dialog",
+        "value": "170ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Move the dialog up 6px while increasing opacity from 0.75 to 1."
+      },
+      {
+        "name": "spin",
+        "value": "1.45s linear infinite",
+        "purpose": "Rotate the progress icon during a pending operation."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "max-width-laptop",
+        "value": "1320px"
+      },
+      {
+        "name": "max-width-compact",
+        "value": "1110px"
+      },
+      {
+        "name": "max-width-narrow",
+        "value": "960px"
+      },
+      {
+        "name": "max-height-recent-four",
+        "value": "925px"
+      },
+      {
+        "name": "min-height-recent-four",
+        "value": "871px"
+      },
+      {
+        "name": "max-height-compact",
+        "value": "870px"
+      },
+      {
+        "name": "max-height-recent-two",
+        "value": "750px"
+      },
+      {
+        "name": "max-height-compact-nav",
+        "value": "690px"
+      },
+      {
+        "name": "max-height-short",
+        "value": "680px"
+      },
+      {
+        "name": "max-height-hide-recent",
+        "value": "660px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary action",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Advance from draft details into the editor.",
+      "html": "<button type=\"button\" class=\"ds-button-primary\">Create draft<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"></path><path d=\"m12 5 7 7-7 7\"></path></svg></button>",
+      "css": ".ds-button-primary{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;border:1px solid transparent;border-radius:7px;font:600 14.025px/1.2 Plex, \"IBM Plex Sans\", Arial, sans-serif;padding:9px 13px;min-height:36px;color:var(--ink, #28282e);background:transparent;transition:background var(--anim, 160ms cubic-bezier(0.16, 1, 0.3, 1)),color var(--anim, 160ms cubic-bezier(0.16, 1, 0.3, 1)),border-color var(--anim, 160ms cubic-bezier(0.16, 1, 0.3, 1));background:var(--wine, #722f37);color:white}.ds-button-primary:hover:enabled{background:var(--dark, #5b222c)}.ds-button-primary:active:enabled{background:#481921}.ds-button-primary:disabled{opacity:.53;cursor:default}.ds-button-primary:focus-visible{outline:2px solid var(--accent, #853743);outline-offset:2px}@media (prefers-reduced-motion:reduce){.ds-button-primary{transition:none}}"
+    },
+    {
+      "name": "Outlined action",
+      "kind": "button",
+      "refersTo": "button-line",
+      "description": "Keep Export available beside the primary review action.",
+      "html": "<button type=\"button\" class=\"ds-button-line\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 15V3\"></path><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"></path><path d=\"m7 10 5 5 5-5\"></path></svg>Export</button>",
+      "css": ".ds-button-line{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;border:1px solid transparent;border-radius:7px;font:600 14.025px/1.2 Plex, \"IBM Plex Sans\", Arial, sans-serif;padding:9px 13px;min-height:36px;color:var(--ink, #28282e);background:transparent;transition:background var(--anim, 160ms cubic-bezier(0.16, 1, 0.3, 1)),color var(--anim, 160ms cubic-bezier(0.16, 1, 0.3, 1)),border-color var(--anim, 160ms cubic-bezier(0.16, 1, 0.3, 1));border-color:var(--edge, #d7d6dc);background:white}.ds-button-line:hover:enabled{background:var(--pale, #f6f6f7);border-color:#c3c1c8}.ds-button-line:disabled{opacity:.53;cursor:default}.ds-button-line:focus-visible{outline:2px solid var(--accent, #853743);outline-offset:2px}@media (prefers-reduced-motion:reduce){.ds-button-line{transition:none}}"
+    },
+    {
+      "name": "Plain action",
+      "kind": "button",
+      "refersTo": "button-plain",
+      "description": "Cancel a dialog without adding a second filled control.",
+      "html": "<button type=\"button\" class=\"ds-button-plain\">Cancel</button>",
+      "css": ".ds-button-plain{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;border:1px solid transparent;border-radius:7px;font:600 14.025px/1.2 Plex, \"IBM Plex Sans\", Arial, sans-serif;padding:9px 13px;min-height:36px;color:var(--ink, #28282e);background:transparent;transition:background var(--anim, 160ms cubic-bezier(0.16, 1, 0.3, 1)),color var(--anim, 160ms cubic-bezier(0.16, 1, 0.3, 1)),border-color var(--anim, 160ms cubic-bezier(0.16, 1, 0.3, 1));}.ds-button-plain:hover:enabled{background:#2826340d;color:var(--ink, #28282e)}.ds-button-plain:disabled{opacity:.53;cursor:default}.ds-button-plain:focus-visible{outline:2px solid var(--accent, #853743);outline-offset:2px}@media (prefers-reduced-motion:reduce){.ds-button-plain{transition:none}}"
+    },
+    {
+      "name": "Quiet action",
+      "kind": "button",
+      "refersTo": "button-quiet",
+      "description": "Open the evidence behind a sponsor benefit.",
+      "html": "<button type=\"button\" class=\"ds-button-quiet\">Sponsor benefits<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"></path><path d=\"m12 5 7 7-7 7\"></path></svg></button>",
+      "css": ".ds-button-quiet{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;border:1px solid transparent;border-radius:7px;font:600 14.025px/1.2 Plex, \"IBM Plex Sans\", Arial, sans-serif;padding:9px 13px;min-height:36px;color:var(--ink, #28282e);background:transparent;transition:background var(--anim, 160ms cubic-bezier(0.16, 1, 0.3, 1)),color var(--anim, 160ms cubic-bezier(0.16, 1, 0.3, 1)),border-color var(--anim, 160ms cubic-bezier(0.16, 1, 0.3, 1));color:var(--wine, #722f37);padding-inline:5px}.ds-button-quiet:hover:enabled{background:var(--tint, #f3e8e9)}.ds-button-quiet:disabled{opacity:.53;cursor:default}.ds-button-quiet:focus-visible{outline:2px solid var(--accent, #853743);outline-offset:2px}@media (prefers-reduced-motion:reduce){.ds-button-quiet{transition:none}}"
+    },
+    {
+      "name": "Icon action",
+      "kind": "button",
+      "refersTo": "button-icon",
+      "description": "Use a labeled icon for the workspace search shortcut.",
+      "html": "<button type=\"button\" class=\"ds-button-icon\" title=\"Search workspace (Ctrl K)\" aria-label=\"Search workspace (Ctrl K)\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m21 21-4.34-4.34\"></path><circle cx=\"11\" cy=\"11\" r=\"8\"></circle></svg></button>",
+      "css": ".ds-button-icon{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;border:1px solid transparent;border-radius:7px;font:600 14.025px/1.2 Plex, \"IBM Plex Sans\", Arial, sans-serif;padding:9px 13px;min-height:36px;color:var(--ink, #28282e);background:transparent;transition:background var(--anim, 160ms cubic-bezier(0.16, 1, 0.3, 1)),color var(--anim, 160ms cubic-bezier(0.16, 1, 0.3, 1)),border-color var(--anim, 160ms cubic-bezier(0.16, 1, 0.3, 1));width:32px;height:32px;min-height:32px;padding:0;border:0;color:var(--dim, #595a64)}.ds-button-icon:hover:enabled{background:#2826340d;color:var(--ink, #28282e)}.ds-button-icon:disabled{opacity:.53;cursor:default}.ds-button-icon:focus-visible{outline:2px solid var(--accent, #853743);outline-offset:2px}@media (prefers-reduced-motion:reduce){.ds-button-icon{transition:none}}"
+    },
+    {
+      "name": "Draft title field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Keep the label visible while entering a draft title.",
+      "html": "<label class=\"ds-field\"><span>Draft title</span><input maxlength=\"150\" placeholder=\"What is this draft about?\"></label>",
+      "css": ".ds-field{display:flex;flex-direction:column;gap:7px;min-width:0;color:var(--ink, #28282e);font:600 13.95px/1.45 Plex, \"IBM Plex Sans\", Arial, sans-serif}.ds-field input{min-width:0;border:1px solid var(--edge, #d7d6dc);border-radius:7px;color:inherit;caret-color:var(--wine, #722f37);background:white;padding:9px 12px;font:400 14.4px/1.35 Plex, \"IBM Plex Sans\", Arial, sans-serif;transition:border-color var(--anim, 160ms cubic-bezier(0.16, 1, 0.3, 1))}.ds-field input::placeholder{color:#71717b}.ds-field input:hover{border-color:#a8a7af}.ds-field input:focus-visible{outline:2px solid var(--accent, #853743);outline-offset:2px}@media (prefers-reduced-motion:reduce){.ds-field input{transition:none}}"
+    },
+    {
+      "name": "Workspace navigation",
+      "kind": "nav",
+      "refersTo": "navigation-item",
+      "description": "Keep Drafts selected while editing. The count represents the fictional demo workspace.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Workspace navigation\"><button type=\"button\" aria-current=\"page\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4\"></path><path d=\"M2 6h4\"></path><path d=\"M2 10h4\"></path><path d=\"M2 14h4\"></path><path d=\"M2 18h4\"></path><path d=\"M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z\"></path></svg>Drafts<span>4</span></button><button type=\"button\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 2v3\"></path><path d=\"M16 2v3\"></path><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"></rect><path d=\"M3 9h18\"></path><path d=\"M8 13h.01\"></path><path d=\"M12 13h.01\"></path><path d=\"M16 13h.01\"></path><path d=\"M8 17h.01\"></path><path d=\"M12 17h.01\"></path><path d=\"M16 17h.01\"></path></svg>This week</button></nav>",
+      "css": ".ds-nav{background:#f6f6f8;display:flex;flex-direction:column;gap:3px;padding:0 14px}.ds-nav button{display:flex;align-items:center;gap:11px;cursor:pointer;border:0;border-radius:7px;font:400 14.625px/1.35 Plex, \"IBM Plex Sans\", Arial, sans-serif;color:#45454e;background:transparent;padding:8px 11px;min-height:37px;transition:background var(--anim, 160ms cubic-bezier(0.16, 1, 0.3, 1)),color var(--anim, 160ms cubic-bezier(0.16, 1, 0.3, 1))}.ds-nav svg{color:#61616c}.ds-nav span{margin-left:auto;font-size:13.2px;font-variant-numeric:tabular-nums}.ds-nav button:hover{background:#eaeaec}.ds-nav button[aria-current=\"page\"]{background:#efe5e8;color:var(--wine, #722f37);font-weight:600}.ds-nav [aria-current=\"page\"] svg{color:inherit}.ds-nav button:focus-visible{outline:2px solid var(--accent, #853743);outline-offset:2px}@media (prefers-reduced-motion:reduce){.ds-nav button{transition:none}}"
+    },
+    {
+      "name": "Draft status",
+      "kind": "chip",
+      "refersTo": "draft-status",
+      "description": "Pair each draft state with its name and a menu indicator.",
+      "html": "<button type=\"button\" aria-label=\"Review status\" aria-expanded=\"false\" class=\"ds-status\"><span></span>Draft<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"></path></svg></button>",
+      "css": ".ds-status{display:inline-flex;align-items:center;gap:6px;cursor:pointer;background:#f8f8fa;border:1px solid var(--line, #e3e2e5);border-radius:6px;font:400 13.5px/1.2 Plex, \"IBM Plex Sans\", Arial, sans-serif;color:#3e3d47;min-height:28px;padding:5px 9px;transition:background var(--anim, 160ms cubic-bezier(0.16, 1, 0.3, 1)),color var(--anim, 160ms cubic-bezier(0.16, 1, 0.3, 1))}.ds-status span{width:7px;height:7px;border-radius:50%;background:#898894}.ds-status:hover{background:#efeff1}.ds-status:focus-visible{outline:2px solid var(--accent, #853743);outline-offset:2px}@media (prefers-reduced-motion:reduce){.ds-status{transition:none}}"
+    },
+    {
+      "name": "Review comment",
+      "kind": "card",
+      "refersTo": "review-card",
+      "description": "Show the issue, source and excerpt from a fictional demo draft before expanding the comment.",
+      "html": "<article class=\"ds-comment\"><button type=\"button\" aria-expanded=\"false\"><strong>Confirm sponsor benefits</strong><span class=\"ds-meta\"><span class=\"ds-number\">2</span><b>Blocker</b><span class=\"ds-source\">Sponsor benefits</span></span><span class=\"ds-quote\">“will feature your logo on our workshop shirts”</span></button></article>",
+      "css": ".ds-comment{background:white;border:1px solid var(--line, #e3e2e5);border-radius:12px;overflow:hidden;transition:border-color var(--anim, 160ms cubic-bezier(0.16, 1, 0.3, 1))}.ds-comment:hover{border-color:#c8c5ca}.ds-comment button{display:flex;flex-direction:column;gap:7px;align-items:flex-start;cursor:pointer;width:100%;padding:16px;text-align:left;overflow-wrap:anywhere;background:transparent;color:var(--ink, #28282e);border:0;border-radius:7px;font:400 15px/1.35 Plex, \"IBM Plex Sans\", Arial, sans-serif}.ds-comment strong{font-size:15.525px;font-weight:600}.ds-meta{display:flex;width:100%;align-items:center;gap:7px;color:#9d333e;font-size:12.975px;margin-bottom:3px}.ds-number{flex:none;display:grid;place-content:center;width:22px;height:22px;border-radius:50%;background:#ffe5e7}.ds-meta b,.ds-number{font-weight:600}.ds-source{color:var(--quiet, #65656e);font-size:12.075px;margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ds-quote{color:var(--quiet, #65656e);font-size:14.025px;line-height:1.48;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.ds-comment button:focus-visible{outline:2px solid var(--accent, #853743);outline-offset:-3px}@media (prefers-reduced-motion:reduce){.ds-comment{transition:none}}"
+    },
+    {
+      "name": "Anchored phrase",
+      "kind": "custom",
+      "refersTo": "review-quote",
+      "description": "The highlighted phrase links to a Check in the fictional demo. Hover strengthens the underline without moving the text.",
+      "html": "<div class=\"ds-passage\">At our last workshop, <span title=\"Comment 1 · Check the headcount\">142 students</span> joined us to build a working gripper out of cardboard.</div>",
+      "css": ".ds-passage{color:#303038;background:white;font:400 16.2px/1.58 Plex, \"IBM Plex Sans\", Arial, sans-serif;letter-spacing:.002em;overflow-wrap:anywhere;user-select:text;cursor:text}.ds-passage span{cursor:pointer;padding:1px 0;border-radius:3px;background:#fff0c8;box-decoration-break:clone;box-shadow:inset 0 -1px #d29828;transition:background-color 180ms ease,box-shadow 180ms ease}.ds-passage span:hover,.ds-passage span:focus-visible{background:#ffe39b;box-shadow:inset 0 -2px #d29828}@media (prefers-reduced-motion:reduce){.ds-passage span{transition:none}}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Editorial Review Desk",
+    "overview": "The student’s draft sits on a white page. A reviewer can follow a highlighted phrase to its comment, check the source and compare a proposed edit while the surrounding paragraph stays in view. The writing has more breathing room than the controls around it.\n\nThe same restraint carries into team records. Short labels, aligned dates and thin rules make it easy to scan a list for the next action or a contact hold. English controls surround writing in the team’s own language. The workspace switcher identifies the team whose files are open.",
+    "keyCharacteristics": [
+      "A centered document with an independently scrolling review panel.",
+      "Numbered comments linked to exact passages through color, underlining and quoted text.",
+      "Compact controls and flat tables with visible owners, dates and sources.",
+      "Separate identities for OpenTeamHQ, the active team and the fictional demo."
+    ],
+    "rules": [
+      {
+        "name": "The Severity Rule",
+        "body": "Pair each review color with a number and a written severity in the panel. Keep the source visible beside them.",
+        "section": "colors"
+      },
+      {
+        "name": "The Quotation Rule",
+        "body": "Preserve the author’s font, size and line spacing inside highlighted text. A comment should never change the paragraph’s line breaks.",
+        "section": "typography"
+      },
+      {
+        "name": "The Selection Rule",
+        "body": "Show the active comment with a border tinted to its severity and a stronger underline in the document. Keep the card in the same plane as its neighbors.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep the selected words readable in their original paragraph.",
+      "Do show the source and severity beside each comment number.",
+      "Do preserve the badge’s full padding and the active team’s identity.",
+      "Do keep the demo label visible when the sidebar collapses."
+    ],
+    "donts": [
+      "Don't use color alone to describe a review issue or record stage.",
+      "Don't turn a local review status into permission to send or publish.",
+      "Don't replace a team’s own name with the project attribution.",
+      "Don't stretch a draft across the window when a panel closes."
+    ]
+  }
+}

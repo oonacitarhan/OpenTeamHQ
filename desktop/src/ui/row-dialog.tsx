@@ -1,0 +1,321 @@
+import { t as uiText } from './i18n'
+import { useState, type FormEvent } from 'react'
+import { LockKeyhole, Save } from 'lucide-react'
+import {
+  byName,
+  categories,
+  grantStates,
+  isHeld,
+  stages,
+  tables,
+  type Row,
+  type Table,
+} from '../shared/model'
+import { emptyRow } from '../shared/records'
+import { useDesk } from './desk'
+import { Alert, Button, Dialog, Field, Footer, Toggle, useTask } from './common'
+
+import { fieldLabels as labels } from './i18n'
+const order: Record<Table, string[]> = {
+  sponsors: [
+    'organization',
+    'category',
+    'stage',
+    'owner_role',
+    'last_contact_date',
+    'source_ref',
+    'warm_angle',
+    'next_action',
+    'next_action_date',
+    'notes',
+    'do_not_contact',
+  ],
+  events: [
+    'title',
+    'first_category',
+    'date',
+    'season',
+    'people_reached',
+    'teams_impacted',
+    'hours',
+    'evidence_id',
+    'verification_notes',
+  ],
+  grants: [
+    'grant_name',
+    'funder',
+    'region_scope',
+    'owner_role',
+    'deadline',
+    'status',
+    'award_range',
+    'currency',
+    'source_url',
+    'requirements_summary',
+  ],
+  ledger: [
+    'internal_ref',
+    'type',
+    'date',
+    'season',
+    'amount',
+    'currency',
+    'fx_rate_to_usd',
+    'fx_date',
+    'attribution',
+    'verification_ref',
+    'notes',
+  ],
+}
+const select: Record<string, readonly string[]> = {
+  stage: stages,
+  first_category: categories,
+  status: grantStates,
+  type: ['cash', 'grant', 'in_kind_fmv'],
+  attribution: ['unassisted', 'direct_assist', 'workflow_assisted'],
+}
+const hints: Record<string, string> = {
+  verification_notes:
+    'Use a source reference only. For partner teams, include “confirmed” or “pending”.',
+  owner_role: 'Keep the existing relationship owner.',
+  hours: 'Leave unknown values blank.',
+  source_ref: 'Check Sent and any replies first.',
+  internal_ref: 'Use the original record ID.',
+  verification_ref: 'Receipt or written confirmation.',
+  source_url: 'Link to the funder’s official rules.',
+}
+export function RowDialog({
+  table,
+  id,
+  onSelect,
+}: {
+  table: Table
+  id?: string
+  onSelect?: (row: Row | null) => void
+}) {
+  const [edited, setEdited] = useState(false)
+  const { w, flush, update, show, tell, clean, panelDirty } = useDesk()
+  const meta = tables[table]
+  const current = w.data[table].find((r) => r[meta.key] === id)
+  const [values, setValues] = useState<Row>(() => current || emptyRow(table, w.data[table]))
+  const task = useTask()
+  const [confirmation, setConfirmation] = useState(
+    () => values.notes?.match(/^(pledged|delivered)\b/i)?.[1].toLowerCase() || '',
+  )
+  const [description, setDescription] = useState(() =>
+    table === 'ledger' ? values.notes.replace(/^(?:pledged|delivered)\b\s*(?:[·–-]\s*)?/i, '') : '',
+  )
+  const locked = table === 'sponsors' && current && isHeld(current)
+  function set(key: string, text: string) {
+    setValues((v) => ({
+      ...v,
+      [key]: text,
+      ...(table === 'ledger' && key === 'currency' && text !== v.currency
+        ? { fx_date: '', fx_rate_to_usd: '' }
+        : {}),
+    }))
+    setEdited(true)
+    panelDirty(true)
+  }
+  function close() {
+    if (onSelect) {
+      if (!edited || window.confirm(uiText('Discard changes to this record?'))) onSelect(null)
+    } else if (clean()) show(null)
+  }
+  const submit = (e: FormEvent) => {
+    e.preventDefault()
+    void task.run(async () => {
+      await flush()
+      if (table === 'ledger' && !confirmation)
+        throw Error(uiText('Choose pledged or delivered from the original confirmation.'))
+      const row =
+        table === 'ledger'
+          ? { ...values, notes: confirmation + (description.trim() ? ' · ' + description.trim() : '') }
+          : values
+      const next = await window.hq.saveRow(w.key, table, row, id ?? '', w.revisions[table])
+      panelDirty(false)
+      update(next)
+      tell((current ? uiText('Updated') + ' ' : uiText('Added') + ' ') + values[meta.title])
+      if (onSelect) onSelect(next.data[table].at(-1) ?? null)
+      else show(null)
+    })
+  }
+  return (
+    <Dialog
+      title={uiText((current ? 'Edit ' : 'Add ') + meta.singular)}
+      width="large"
+      close={close}
+      locked={task.busy}
+    >
+      <form onSubmit={submit}>
+        <div className="dialog-body">
+          <p className="hint">
+            {id ? id + ' · ' : ''}
+            {uiText('Saves one row to knowledge/')}
+            {meta.file}
+            {uiText('. Use roles and organizational records only.')}
+          </p>
+          {locked && (
+            <Alert>
+              {uiText('Contact is on hold. A mentor can change the hold in the source pipeline.')}
+            </Alert>
+          )}
+          <div className="fields">
+            {order[table].map((key) => {
+              if (key === 'do_not_contact')
+                return (
+                  <Toggle
+                    key={key}
+                    checked={isHeld(values)}
+                    disabled={!!locked}
+                    onChange={(checked) => set(key, String(checked))}
+                  >
+                    <span className="inline">
+                      <LockKeyhole />
+                      {uiText('Do not contact')}
+                    </span>
+                    <small>{uiText('Blocks new outreach and locks linked drafts.')}</small>
+                  </Toggle>
+                )
+              if (table === 'ledger' && key === 'notes')
+                return (
+                  <div className="wide" key={key}>
+                    <Field label={uiText('Confirmation status')}>
+                      <select
+                        value={confirmation}
+                        onChange={(e) => {
+                          setConfirmation(e.target.value)
+                          panelDirty(true)
+                          setEdited(true)
+                        }}
+                      >
+                        <option value="">{uiText('Choose a status')}</option>
+                        <option value="pledged">{uiText('Pledged')}</option>
+                        <option value="delivered">{uiText('Delivered')}</option>
+                      </select>
+                    </Field>
+                    <Field
+                      label={
+                        values.type === 'in_kind_fmv'
+                          ? uiText('Valuation basis and notes')
+                          : uiText('Notes')
+                      }
+                      hint={
+                        values.type === 'in_kind_fmv'
+                          ? uiText('Record how the fair market value was established.')
+                          : undefined
+                      }
+                    >
+                      <textarea
+                        rows={3}
+                        value={description}
+                        onChange={(e) => {
+                          setDescription(e.target.value)
+                          panelDirty(true)
+                          setEdited(true)
+                        }}
+                        maxLength={19500}
+                      />
+                    </Field>
+                  </div>
+                )
+              if (
+                table === 'ledger' &&
+                values.currency === 'USD' &&
+                ['fx_rate_to_usd', 'fx_date'].includes(key)
+              )
+                return null
+              const long = [
+                'verification_notes',
+                'notes',
+                'requirements_summary',
+                'warm_angle',
+              ].includes(key)
+              const date = [
+                'date',
+                'deadline',
+                'fx_date',
+                'last_contact_date',
+                'next_action_date',
+              ].includes(key)
+              const numeric = [
+                'hours',
+                'people_reached',
+                'teams_impacted',
+                'amount',
+                'fx_rate_to_usd',
+              ].includes(key)
+              const hint = hints[key]
+              return (
+                <Field
+                  key={key}
+                  label={uiText(labels[key])}
+                  wide={long || key === 'source_url'}
+                  hint={hint ? uiText(hint) : undefined}
+                >
+                  {select[key] ? (
+                    <select value={values[key]} onChange={(e) => set(key, e.target.value)}>
+                      {!select[key].includes(values[key]) && (
+                        <option value={values[key]}>{values[key]}</option>
+                      )}
+                      {select[key].map((t) => (
+                        <option value={t} key={t}>
+                          {t === 'in_kind_fmv' ? uiText('In-kind fair market value') : uiText(byName(t))}
+                        </option>
+                      ))}
+                    </select>
+                  ) : long ? (
+                    <textarea
+                      rows={3}
+                      value={values[key]}
+                      onChange={(e) => set(key, e.target.value)}
+                      maxLength={20000}
+                    />
+                  ) : (
+                    <input
+                      type={date ? 'date' : 'text'}
+                      autoFocus={key === meta.title}
+                      readOnly={!!locked && key === 'organization'}
+                      maxLength={key === 'currency' ? 3 : 2000}
+                      value={values[key]}
+                      inputMode={numeric ? 'decimal' : 'text'}
+                      onChange={(e) =>
+                        set(key, key === 'currency' ? e.target.value.toUpperCase() : e.target.value)
+                      }
+                      list={key === 'internal_ref' ? 'reference-options' : undefined}
+                    />
+                  )}
+                </Field>
+              )
+            })}
+          </div>
+          {table === 'ledger' && (
+            <datalist id="reference-options">
+              {w.data.sponsors
+                .filter((s) => ['pledged', 'delivered', 'thanked'].includes(s.stage))
+                .map((s) => (
+                  <option key={s.sponsor_id} value={s.sponsor_id}>
+                    {s.organization}
+                  </option>
+                ))}
+              {w.data.grants
+                .filter((g) => g.status === 'awarded')
+                .map((g) => (
+                  <option key={g.grant_id} value={g.grant_id}>
+                    {g.grant_name}
+                  </option>
+                ))}
+            </datalist>
+          )}
+        </div>
+        {task.error && <Alert>{task.error}</Alert>}
+        <Footer cancel={close}>
+          <Button type="submit" skin="primary" disabled={task.busy}>
+            <Save />
+            {uiText('Save ' + meta.singular)}
+          </Button>
+        </Footer>
+      </form>
+    </Dialog>
+  )
+}

@@ -20,6 +20,16 @@ The desktop app stores your drafts and team files locally. Keep shared folders p
 
 The detailed team profile, workshop confirmation and Impact Wall forms are separate, voluntary actions. A public GitHub issue can show the account that opened it and any information in it. Do not include any student's name, email, phone, address or private correspondence. The team-number registration does not open an issue on your behalf.
 
+### Desktop preview
+
+- Editing, local checks, records, the team lookup, review files and exports work offline. The app has no analytics service, automatic publication of drafts, automatic provider requests for draft content or automatic updates.
+- The practice folder and recently opened folder path live in the local app profile. Team drafts, addresses and review history are plain files under `raw/private/openteamhq/drafts/`. Ignore rules protect against accidental Git additions. They cannot protect a synced folder, a shared operating system login or an exported file.
+- Opening AI connections or the review window checks local provider status. Sign-in uses the provider's usual flow. The optional Windows Google connector downloads an identified CLI release from Google only when requested. Provider software has its own network, retention, usage and account policies.
+- A review requires the user to inspect the exact prompt and confirm permission. Direct reviews send that prompt to the chosen provider through its CLI or API. Browser handoff copies the prompt to the system clipboard and opens a fixed website. Clipboard history and sync may retain it. The app never auto-submits a browser conversation.
+- The app excludes contact headers other than the subject, attachment files and discussions from prompts. Linked records and prior dismissals start off. A filter masks common contact and credential patterns in the selected text, but it cannot identify every private detail. Read the preview. Never include personal student information, private correspondence or secrets.
+- ChatGPT sign-in uses a separate Codex profile on this computer. The existing Codex and Antigravity options use their own current accounts. A mentor's optional Gemini API key is kept in app memory for the session. Disconnect it before another operator takes over. Use separate operating system accounts on shared devices.
+- A review packet can include contact fields and comments. A review exchange file includes only the selected draft's text, subject, title and file identifiers. A return file includes the reviewer label, comments and quoted passages. A private snapshot includes PR records and drafts. Choose a private destination for all of them. See the [desktop guide](desktop/README.md) for details.
+
 ### Optional Community Submissions (Organizational Data Only)
 If your team voluntarily registers on `ADOPTERS.md`, shares a season win on `community/IMPACT_WALL.md`, or confirms workshop assistance:
 - **Collected (team-level only):** FRC team number, public team nickname and country/region (from public *FIRST*, TBA, or Statbotics data), active season, selected packs and AI tools, approximate user count bucket (`1-5`, `6-15`, `16-30`, `30+`), voluntary aggregate totals (Cash, Grants, and In-Kind Fair Market Value with currency and FX date), in-kind category tags, and a short team quote.

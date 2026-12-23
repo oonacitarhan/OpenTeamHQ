@@ -1,0 +1,311 @@
+import { test } from 'node:test'
+import { strict as assert } from 'node:assert'
+import { mkdtempSync, readFileSync, writeFileSync, mkdirSync, symlinkSync, rmSync } from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import { initialize, Project, sampleTeam } from '../src/main/workspace'
+import { csvTable, csvText } from '../src/main/files'
+import { day, newDraft, tables, linkedVersions, stamp, type Table } from '../src/shared/model'
+import { calendar } from '../src/main/calendar'
+import { applyEdit, review, contactError } from '../src/shared/review'
+import { emptyRow, fundingTotals } from '../src/shared/records'
+
+const temps = new Set<string>()
+const temp = () => {
+  const folder = mkdtempSync(path.join(os.tmpdir(), 'othq-test-'))
+  temps.add(folder)
+  return folder
+}
+test.after(() => {
+  for (const dir of temps) {
+    if (path.dirname(dir) === os.tmpdir() && path.basename(dir).startsWith('othq-test-'))
+      rmSync(dir, { recursive: true, force: true, maxRetries: 5 })
+  }
+})
+function project(demo = true) {
+  const dir = temp()
+  const assets = path.join(dir, 'assets.json')
+  writeFileSync(assets, '{}')
+  const folder = initialize(
+    path.join(dir, 'Öğrenci HQ'),
+    demo ? sampleTeam : { number: '4191', name: 'Örnek Takım', language: 'tr', location: 'Türkiye' },
+    assets,
+    demo,
+  )
+  return new Project(folder, demo)
+}
+test('PR-only manifest and no demo leakage into a real folder', () => {
+  const p = project(false),
+    w = p.load()
+  assert.equal(w.team.name, 'Örnek Takım')
+  assert.equal(w.team.language, 'tr')
+  assert.equal(w.drafts.length, 0)
+  assert.equal(w.data.sponsors.length, 0)
+  assert.match(readFileSync(path.join(w.folder, 'team-hq.yaml'), 'utf8'), /cad-mechanical: false/)
+  assert.doesNotMatch(JSON.stringify(w), /Atlas Precision|Northstar Robotics/)
+})
+test('known-bad and corrected sample letter, precise edit replaces one claim', () => {
+  const w = project().load(),
+    d = w.drafts[0]
+  const result = review(d, w)
+  assert.deepEqual(
+    result.open.map((t) => t.id),
+    ['local-number', 'local-promise', 'local-voice'],
+  )
+  d.body = applyEdit(d, result.open[0])
+  assert.match(d.body, /124 participants/)
+  d.body = d.body.replace(
+    'Your support would make a real difference. We will feature your logo on our workshop shirts.',
+    'We would like to invite two of your apprentices to meet our workshop group next month.',
+  )
+  assert.deepEqual(review(d, w).open, [])
+})
+test('headcounts avoid unsupported demographic labels and unverified edits', () => {
+  const w = project().load(),
+    d = w.drafts[0]
+  d.body = 'Atölyeye 142 öğrenci geldi.'
+  assert.equal(review(d, w).open.find((c) => c.id === 'local-number')?.suggestion, '124 katılımcı')
+  d.body = 'Atölyeye 124 katılımcı geldi. Sonra 15 öğrenci kaldı.'
+  const second = review(d, w).open.find((c) => c.quote === '15 öğrenci')
+  assert.ok(second)
+  assert.equal(second.suggestion, '')
+  d.body = 'There were 142 students.'
+  w.data.events[0].verification_notes = 'pending confirmation'
+  assert.equal(review(d, w).open.find((c) => c.id === 'local-number')?.suggestion, '')
+})
+test('private draft round trip and collision check', () => {
+  const p = project(false)
+  const d = newDraft('social', 'PR')
+  d.body = 'Gebze’deki öğrenciler 🚀'
+  const { revision } = p.saveDraft(d)
+  const w = p.load()
+  assert.equal(w.drafts[0].revision, revision)
+  assert.equal(w.drafts[0].body, d.body)
+  assert.throws(() => p.saveDraft(d), /changed outside/)
+  assert.throws(() => p.saveDraft({ ...d, id: '../escape' }))
+})
+test('do not contact locks new and existing drafts after another operator opts out', () => {
+  const p = project(),
+    w = p.load(),
+    s = w.data.sponsors[0]
+  const state = p.saveRow(
+    'sponsors',
+    { ...s, do_not_contact: 'true' },
+    s.sponsor_id,
+    w.revisions.sponsors,
+  )
+  assert.match(contactError(state.drafts[0], state), /hold/)
+  assert.throws(() => p.saveDraft({ ...state.drafts[0], body: 'new' }), /hold/)
+  assert.throws(() => p.saveRow('sponsors', s, s.sponsor_id, state.revisions.sponsors), /mentor/)
+  assert.throws(
+    () =>
+      p.saveRow(
+        'sponsors',
+        { ...s, organization: '  ATLAS   precision ' },
+        '',
+        state.revisions.sponsors,
+      ),
+    /already/,
+  )
+})
+test('preserve unknown CSV columns, embedded quotes, multiline notes, BOM and newline style', () => {
+  const p = project()
+  const file = path.join(p.root, 'knowledge', tables.sponsors.file)
+  const input =
+    '\uFEFF' +
+    tables.sponsors.columns +
+    ',extra\r\nSP-999,"A, B",other,prospect,false,,PR,,,,,"Draft 1\nDraft ""2""",ABC\r\n'
+  writeFileSync(file, input)
+  const w = p.load(),
+    r = w.data.sponsors[0]
+  assert.equal(r.notes, 'Draft 1\nDraft "2"')
+  p.saveRow('sponsors', { ...r, category: 'Printing' }, r.sponsor_id, w.revisions.sponsors)
+  assert.equal(readFileSync(file, 'utf8'), input.replace('other', 'Printing'))
+  assert.throws(() => p.saveRow('sponsors', r, r.sponsor_id, w.revisions.sponsors), /changed outside/)
+})
+test('pointer checks prevent following a junction outside a team folder', () => {
+  const p = project(false),
+    folder = temp()
+  const local = path.join(p.root, 'raw/private')
+  mkdirSync(local, { recursive: true })
+  symlinkSync(folder, path.join(local, 'openteamhq'), process.platform === 'win32' ? 'junction' : 'dir')
+  assert.throws(() => p.load(), /linked/)
+})
+test('notes and row access detect concurrent changes', () => {
+  const p = project(false),
+    w = p.load()
+  p.saveNote('brief', 'updated', w.revisions.brief)
+  assert.throws(() => p.saveNote('brief', 'stale', w.revisions.brief), /changed outside/)
+  assert.equal(p.load().notes.brief, 'updated')
+  assert.throws(() => p.check('moved'), /workspace changed/)
+})
+test('unknown counts stay blank and future activities are rejected', () => {
+  const p = project(false),
+    w = p.load()
+  const row = Object.assign(emptyRow('events', []), {
+    title: 'Okul',
+    verification_notes: 'Check-in sheet',
+  })
+  const next = p.saveRow('events', row, '', w.revisions.events)
+  assert.equal(next.data.events[0].people_reached, '')
+  assert.throws(
+    () => p.saveRow('events', { ...row, date: day(1) }, row.event_id, next.revisions.events),
+    /completed/,
+  )
+})
+test('funding summaries split pledges, types, years and currencies, and skip unverified lines', () => {
+  const r = {
+    season: '2027',
+    type: 'cash',
+    currency: 'TRY',
+    notes: 'pledged',
+    amount: '12.21',
+    verification_ref: 'Pledge 01',
+  }
+  assert.equal(fundingTotals([{ ...r, verification_ref: '' }]).length, 0)
+  const sums = fundingTotals([
+    r,
+    r,
+    { ...r, type: 'in_kind_fmv' },
+    { ...r, notes: 'delivered receipt' },
+    { ...r, notes: 'outstanding' },
+    { ...r, season: '2026' },
+    { ...r, currency: 'USD' },
+  ])
+  assert.equal(sums.length, 5)
+  assert.equal(sums[0].amount, 24.42)
+})
+test('a human review expires on linked evidence changes but survives unrelated edits', () => {
+  const p = project(),
+    w = p.load()
+  const source = w.drafts[1]
+  const d = {
+    ...source,
+    consentChecked: true,
+    state: 'reviewed' as const,
+    reviewedBy: 'Mentor',
+    checkedAt: stamp(),
+    checkedSources: linkedVersions(source, w),
+  }
+  p.saveDraft(d)
+  const saved = p.load()
+  assert.equal(saved.drafts.find((x) => x.id === d.id)?.state, 'reviewed')
+  const [other, , linked] = saved.data.events
+  const after = p.saveRow('events', { ...other, hours: '42' }, other.event_id, saved.revisions.events)
+  assert.equal(after.drafts.find((x) => x.id === d.id)?.state, 'reviewed')
+  const changed = p.saveRow(
+    'events',
+    { ...linked, people_reached: '91' },
+    linked.event_id,
+    after.revisions.events,
+  )
+  const updated = changed.drafts.find((x) => x.id === d.id)!
+  assert.equal(updated.state, 'review')
+  assert.equal(updated.outdated, true)
+  assert.equal(updated.reviewedBy, '')
+  assert.throws(() => p.saveDraft({ ...d, revision: updated.revision }), /sources have changed/)
+})
+test('a changed pipeline requires the operator to check Sent again', () => {
+  const p = project(),
+    w = p.load(),
+    s = w.data.sponsors[0]
+  const next = p.saveRow(
+    'sponsors',
+    { ...s, stage: 'replied', last_contact_date: day() },
+    s.sponsor_id,
+    w.revisions.sponsors,
+  )
+  assert.equal(next.drafts[0].historyChecked, false)
+  assert.match(contactError(next.drafts[0], next), /latest/)
+  assert.throws(
+    () => p.saveDraft({ ...w.drafts[0], body: 'new wording' }),
+    /conversation record changed/,
+  )
+})
+test('edited files cannot inherit a prior review and unresolved blockers stop sign-off', () => {
+  const p = project(),
+    w = p.load(),
+    source = w.drafts[1]
+  const d = {
+    ...source,
+    state: 'reviewed' as const,
+    reviewedBy: 'Mentor',
+    checkedAt: stamp(),
+    checkedSources: linkedVersions(source, w),
+  }
+  assert.throws(() => p.saveDraft(d), /sources have changed/)
+  p.saveDraft({ ...d, consentChecked: true })
+  const file = path.join(p.root, 'raw/private/openteamhq/drafts', d.id + '.json')
+  const original = JSON.parse(readFileSync(file, 'utf8'))
+  writeFileSync(file, JSON.stringify({ ...original, body: 'Changed outside OpenTeamHQ' }))
+  assert.equal(p.load().drafts.find((x) => x.id === d.id)?.state, 'review')
+})
+test('a claim that returns after correction is flagged again', () => {
+  const w = project().load(),
+    d = w.drafts[0]
+  const c = review(d, w).open[0]
+  d.decisions.push({ ...c, action: 'applied', by: 'PR', reason: '' })
+  assert.ok(review(d, w).open.some((x) => x.id === c.id))
+  d.decisions[0].action = 'dismissed'
+  assert.ok(!review(d, w).open.some((x) => x.id === c.id))
+  w.data.events[0].people_reached = '128'
+  assert.ok(review(d, w).open.some((x) => x.id === c.id))
+})
+test('real OpenTeamHQ template examples stay on disk and are excluded from team records', () => {
+  const p = project(false)
+  const folder = path.resolve('..')
+  for (const t of Object.keys(tables) as Table[]) {
+    const file = path.join('knowledge', tables[t].file)
+    writeFileSync(path.join(p.root, file), readFileSync(path.join(folder, file)))
+  }
+  const w = p.load()
+  assert.equal(w.warnings.length, 4)
+  assert.deepEqual(
+    Object.values(w.data).map((rows) => rows.length),
+    [0, 0, 0, 0],
+  )
+  const add = p.saveRow(
+    'sponsors',
+    { ...emptyRow('sponsors', []), organization: 'Test company' },
+    '',
+    w.revisions.sponsors,
+  )
+  assert.equal(add.data.sponsors[0].sponsor_id, 'SP-002')
+  assert.match(
+    readFileSync(path.join(p.root, 'knowledge/sponsors/pipeline.csv'), 'utf8'),
+    /Example Local Machining Co/,
+  )
+})
+test('calendar exports keep targets private, date-only, UTF-8 folded, and free of reminders or invitees', () => {
+  const w = project().load()
+  const known = w.drafts[0]
+  known.title = 'Şirket, etkinlik; ' + 'örnek '.repeat(30) + '\nATTENDEE:malformed'
+  const first = calendar(w)
+  const again = calendar(w)
+  assert.ok(first.startsWith('BEGIN:VCALENDAR\r\n'))
+  assert.ok(first.endsWith('END:VCALENDAR\r\n'))
+  assert.match(first, /DTSTART;VALUE=DATE:\d{8}/)
+  assert.match(first, /CLASS:PRIVATE/)
+  assert.doesNotMatch(first, /\r\nATTENDEE:|VALARM|@atlas|Alder Packaging|\r\nORGANIZER/)
+  assert.ok(first.split('\r\n').every((s) => Buffer.byteLength(s) <= 75))
+  assert.deepEqual(first.match(/UID:.+/g), again.match(/UID:.+/g))
+})
+test('a bounced contact cannot appear in calendar or be drafted again', () => {
+  const p = project(),
+    w = p.load(),
+    s = w.data.sponsors[0]
+  const changed = p.saveRow(
+    'sponsors',
+    { ...s, stage: 'bounced', last_contact_date: day() },
+    s.sponsor_id,
+    w.revisions.sponsors,
+  )
+  assert.match(contactError(changed.drafts[0], changed), /bounced/)
+  assert.doesNotMatch(calendar(changed), /Workshop sponsorship request|Atlas Precision/)
+  assert.throws(() => p.saveDraft({ ...changed.drafts[0], body: 'try again' }), /hold/)
+})
+test('CSV missing IDs and duplicate headers fail safely', () => {
+  const template = emptyRow('grants', [])
+  assert.throws(() => csvTable('grants', csvText('grants', [template, template])), /duplicate/)
+  assert.throws(() => csvTable('grants', tables.grants.columns + ',grant_id\n'), /duplicate/)
+})

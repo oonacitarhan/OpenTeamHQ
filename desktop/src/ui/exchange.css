@@ -1,0 +1,53 @@
+.exchange {
+  display: grid;
+  grid-template-columns: minmax(0, 1.27fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+  margin-bottom: 18px;
+}
+.exchange > section {
+  min-width: 0;
+}
+.exchange > section:first-child {
+  position: sticky;
+  top: 0;
+}
+.exchange h3 {
+  overflow-wrap: anywhere;
+  margin-block: 4px;
+}
+.exchange textarea.review-text {
+  font-size: 1rem;
+  line-height: 1.53;
+  min-height: 200px;
+  height: 39vh;
+  margin-block: 10px;
+  padding: 14px;
+  background: var(--faint);
+  resize: vertical;
+}
+.exchange .history-item > .section-head,
+.quote-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+}
+.quote-row {
+  margin-block: 12px;
+}
+.exchange .history-item > .section-head {
+  margin: 0;
+}
+.quote-row blockquote {
+  flex: 1;
+  min-width: 0;
+}
+.exchange .field + .btn {
+  margin-top: 12px;
+}
+.exchange + .hint {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
