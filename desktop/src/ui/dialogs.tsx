@@ -36,6 +36,7 @@ import {
   Toggle,
   useTask,
 } from './common'
+import { GapDialog } from './gaps'
 import { RowDialog } from './row-dialog'
 import { Compose } from './compose'
 import { Diff } from './editor'
@@ -634,6 +635,7 @@ export function Popups() {
   if (popup.type === 'operator') return <Operator />
   if (popup.type === 'search') return <SearchDialog />
   if (popup.type === 'row') return <RowDialog table={popup.table} id={popup.id} />
+  if (popup.type === 'gap') return <GapDialog id={popup.key} />
   if (popup.type === 'new') return <Compose start={popup} />
   if (!draft) return null
   if (popup.type === 'metadata') return <Compose start={undefined} />

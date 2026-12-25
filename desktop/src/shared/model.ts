@@ -4,6 +4,7 @@ import season from '../../../seasons/current.json'
 
 // FIRST rules that change each season live in seasons/current.json, not here.
 export const impactRules = season.impact
+export const impactSeason = season.season
 
 export const stages = [
   'prospect',
@@ -21,6 +22,22 @@ export const stages = [
   'dormant',
 ] as const
 export const categories = impactRules.definitions.map((d) => d.name)
+/** This app's own scale, weakest first. It is not a FIRST rating. */
+export const evidenceLevels = [
+  'none',
+  'estimate',
+  'team_record',
+  'verifiable',
+  'partner_confirmed',
+] as const
+export type EvidenceLevel = (typeof evidenceLevels)[number]
+export const levelNames: Record<EvidenceLevel, string> = {
+  none: 'No evidence',
+  estimate: 'Estimate',
+  team_record: 'Team record',
+  verifiable: 'Verifiable record',
+  partner_confirmed: 'Confirmed by the partner',
+}
 export const isRetired = (category: string) => impactRules.retiredDefinitions.includes(category)
 export const grantStates = [
   'researching',
@@ -96,7 +113,8 @@ export const tables = {
     title: 'title',
     columns:
       'event_id,season,date,title,first_category,hours,people_reached,teams_impacted,evidence_id,verification_notes',
-    optional: '',
+    // Older files have no such columns. They are added when a row first needs them.
+    optional: 'evidence_level',
   },
   grants: {
     file: 'outreach/grants.csv',
@@ -140,6 +158,14 @@ export const notes = {
   roles: { name: 'Team roles', file: 'people/roles.md' },
 } as const
 export type Table = keyof typeof tables
+export const notApplicableSchema = z.object({
+  key: z.string().min(1).max(25000),
+  // Blank puts the gap back in the list.
+  reason: z.string().trim().max(600),
+  by: short,
+  at: short,
+})
+export type NotApplicable = z.infer<typeof notApplicableSchema>
 export type Note = keyof typeof notes
 
 export const commentSchema = z.object({
@@ -249,6 +275,7 @@ export type Workspace = {
   broken: Partial<Record<Table, BrokenTable>>
   imports: string[]
   rowVersions: Record<Table, Record<string, string>>
+  notApplicable: NotApplicable[]
 }
 export type Session = { workspace: Workspace | null; lastError: string; version: string }
 export function newDraft(kind: Kind, owner: string): Draft {

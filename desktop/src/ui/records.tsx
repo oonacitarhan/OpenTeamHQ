@@ -281,7 +281,7 @@ function matches(t: Table, r: Row, key: string) {
   if (t === 'handover') return !key || (key === 'leaving' ? !!r.leaving_season : !r.backup)
   return r[{ sponsors: 'stage', events: 'first_category', grants: 'status', ledger: 'type' }[t]] === key
 }
-function Repair({ table }: { table: Table }) {
+export function Repair({ table }: { table: Table }) {
   const { w, update, tell, flush } = useDesk()
   const { message, clashes } = w.broken[table]!
   const [dropped, setDropped] = useState<number[]>([])

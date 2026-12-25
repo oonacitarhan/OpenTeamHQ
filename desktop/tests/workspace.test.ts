@@ -16,15 +16,17 @@ import { initialize, Project, sampleTeam } from '../src/main/workspace'
 import { csvTable, csvText } from '../src/main/files'
 import {
   day,
-  isHeld,
   newDraft,
+  isHeld,
   noContact,
   tables,
   linkedVersions,
   stamp,
   type Row,
   type Table,
+  type Workspace,
 } from '../src/shared/model'
+import { findGaps } from '../src/shared/gaps'
 import { calendar } from '../src/main/calendar'
 import { handoverGuide, handoverMap } from '../src/shared/handover'
 import { upcoming } from '../src/shared/handoff'
@@ -272,6 +274,70 @@ test('a claim that returns after correction is flagged again', () => {
   assert.ok(!review(d, w).open.some((x) => x.id === c.id))
   w.data.events[0].people_reached = '128'
   assert.ok(review(d, w).open.some((x) => x.id === c.id))
+})
+test('gaps compare the evidence level with the claim, close by themselves and keep a reason', () => {
+  const p = project(false)
+  let w = p.load()
+  const save = (patch: Row, id = '') => {
+    const row = { ...(id ? w.data.events[0] : emptyRow('events', [])), ...patch }
+    w = p.saveRow('events', row, id, w.revisions.events)
+  }
+  const titles = () => findGaps(w).open.map((g) => g.title)
+  const file = path.join(p.root, 'knowledge/outreach/events.csv')
+  save({
+    title: 'Demo mentoring',
+    first_category: 'Mentored',
+    teams_impacted: '3',
+    verification_notes: 'Log 4, pending',
+  })
+  const version = w.rowVersions.events['OUT-001']
+  assert.doesNotMatch(readFileSync(file, 'utf8'), /evidence_level/)
+  assert.deepEqual(titles(), ['Evidence level not stated'])
+  assert.throws(() => save({ evidence_level: 'perfect' }, 'OUT-001'), /evidence level/)
+  save({ evidence_level: 'verifiable' }, 'OUT-001')
+  assert.notEqual(w.rowVersions.events['OUT-001'], version)
+  assert.deepEqual(titles(), ['Partner confirmation is missing'])
+
+  const { key } = findGaps(w).open[0]
+  const aside = (reason: string) => (w = p.setAside({ key, reason, by: 'PR lead', at: stamp() }))
+  assert.throws(() => aside('Ask role@team.example'), /email/)
+  aside('Same school, one letter covers all')
+  assert.deepEqual(titles(), [])
+  assert.equal(findGaps(w).set_aside[0].note, 'Same school, one letter covers all')
+  aside('')
+  assert.equal(titles().length, 1)
+  aside('Covered')
+  save({ teams_impacted: '5' }, 'OUT-001')
+  assert.equal(titles().length, 1, 'a changed record opens the gap again')
+  save({ evidence_level: 'partner_confirmed', verification_notes: 'Letter 4, confirmed' }, 'OUT-001')
+  assert.deepEqual(titles(), [])
+  save({ verification_notes: 'Letter pending' }, 'OUT-001')
+  assert.deepEqual(titles(), ['The record contradicts itself'])
+  // The form asks for the source. A row edited in a spreadsheet can still lack it.
+  const bare = { ...w.data.events[0], verification_notes: '' }
+  assert.equal(
+    findGaps({ ...w, data: { ...w.data, events: [bare] } }).open[0].title,
+    'Counting method or source is missing',
+  )
+
+  // Old work is a gap only while an Impact text uses it. The biggest claim comes first.
+  const row = { ...w.data.events[0], verification_notes: 'Log', first_category: 'Reached' }
+  const events = [
+    { ...row, event_id: 'A', season: '2024', people_reached: '9' },
+    { ...row, event_id: 'B', season: '2026', people_reached: '20', evidence_level: '' },
+    { ...row, event_id: 'C', season: '2026', people_reached: '1500', evidence_level: 'estimate' },
+  ]
+  const listed = (drafts: Workspace['drafts']) =>
+    findGaps({ ...w, drafts, data: { ...w.data, events } }).open.filter((g) => g.type === 'events')
+  assert.deepEqual(
+    listed([]).map((g) => g.id),
+    ['C', 'B'],
+  )
+  const text = { ...newDraft('impact', 'PR lead'), eventIds: ['A'], body: 'Text' }
+  assert.deepEqual(
+    listed([text]).map((g) => g.id),
+    ['C', 'B', 'A'],
+  )
 })
 test('real OpenTeamHQ template examples stay on disk and are excluded from team records', () => {
   const p = project(false)

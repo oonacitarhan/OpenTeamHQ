@@ -42,6 +42,7 @@ export const fieldLabels: Record<string, string> = {
   fx_date: 'Rate date',
   attribution: 'OpenTeamHQ contribution',
   verification_ref: 'Confirmation reference',
+  evidence_level: 'Evidence level',
   role: 'Role',
   person: 'Person (first name or initials)',
   leaving_season: 'Leaving after season',

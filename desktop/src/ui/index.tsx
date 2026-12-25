@@ -1,3 +1,4 @@
+import { Gaps } from './gaps'
 import { t as uiText } from './i18n'
 import { LanguageControl, Welcome } from './welcome'
 import { ListingSettings } from './sharing'
@@ -33,9 +34,19 @@ import './style.css'
 import './layout.css'
 import './responsive.css'
 
-const links: Page[] = ['drafts', 'week', 'sponsors', 'events', 'grants', 'ledger', 'handover', 'brief']
+const links: Page[] = [
+  'drafts',
+  'week',
+  'sponsors',
+  'events',
+  'gaps',
+  'grants',
+  'ledger',
+  'handover',
+  'brief',
+]
 function Sidebar() {
-  const { go, page, w, show, draft, sidebarHidden, operator, connections, provider } = useDesk()
+  const { gaps, go, page, w, show, draft, sidebarHidden, operator, connections, provider } = useDesk()
   const recent = w.drafts
     .filter((d) => d.state !== 'archived')
     .sort((a, b) => b.updated.localeCompare(a.updated))
@@ -96,6 +107,9 @@ function Sidebar() {
               >
                 <Icon />
                 {uiText(pages[p])}
+                {p === 'gaps' && gaps.open.length > 0 && (
+                  <span className="nav-count">{gaps.open.length}</span>
+                )}
                 {p === 'drafts' && (
                   <span className="nav-count">
                     {w.drafts.filter((d) => d.state !== 'archived').length}
@@ -395,6 +409,8 @@ function App() {
               <EditorScreen key={draft.id} />
             ) : page === 'week' ? (
               <Week />
+            ) : page === 'gaps' ? (
+              <Gaps />
             ) : page === 'brief' ? (
               <TeamBrief key={desk.noteRevision} />
             ) : page === 'settings' ? (
