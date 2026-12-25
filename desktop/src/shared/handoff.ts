@@ -1,4 +1,4 @@
-import { findSponsor, isHeld, kinds, states, type Draft, type Workspace } from './model'
+import { findSponsor, isHeld, isRetired, kinds, states, type Draft, type Workspace } from './model'
 import { onHold, review, selectedEvents } from './review'
 import { fundingTotals } from './records'
 
@@ -93,7 +93,12 @@ export function evidenceReport(w: Workspace) {
     ...w.data.events.map((e) =>
       [
         '## ' + e.evidence_id + ' · ' + e.title,
-        e.season + ' · ' + e.date + ' · ' + e.first_category,
+        e.season +
+          ' · ' +
+          e.date +
+          ' · ' +
+          e.first_category +
+          (isRetired(e.first_category) ? ' (no longer a FIRST definition, reclassify)' : ''),
         'People reached  ' +
           (e.people_reached || 'unknown') +
           ' / Teams  ' +

@@ -1,4 +1,4 @@
-import { t as uiText } from './i18n'
+import { local, locale, t as uiText } from './i18n'
 import { useEffect, useState } from 'react'
 import { diffWordsWithSpace } from 'diff'
 import {
@@ -32,6 +32,7 @@ import {
 import {
   characterCount,
   findSponsor,
+  impactRules,
   snapshot,
   stamp,
   states,
@@ -41,7 +42,17 @@ import {
 } from '../shared/model'
 import { applyEdit, locate, onHold, review, selectedEvents } from '../shared/review'
 import { useDesk, type Tab } from './desk'
-import { ActionMenu, Alert, Button, dateLabel, Empty, IconButton, timeLabel, Toggle } from './common'
+import {
+  ActionMenu,
+  Alert,
+  Button,
+  dateLabel,
+  Empty,
+  Field,
+  IconButton,
+  timeLabel,
+  Toggle,
+} from './common'
 import { Writer } from './writer'
 
 function Headers({ d, locked }: { d: Draft; locked: boolean }) {
@@ -706,6 +717,32 @@ export function EditorScreen() {
               <Toggle checked={false} onChange={(v) => change({ historyChecked: v })} disabled={locked}>
                 {uiText('I checked the latest exchange, including Sent, with the relationship owner.')}
               </Toggle>
+            )}
+            {d.kind === 'impact' && (
+              <Field
+                label={uiText('Essay question')}
+                hint={uiText(
+                  'Up to {0} characters, including spaces. Submissions close {1} (your local time).',
+                  impactRules.characterLimit.toLocaleString(locale()),
+                  new Date(impactRules.deadline).toLocaleString(locale(), {
+                    dateStyle: 'long',
+                    timeStyle: 'short',
+                  }),
+                )}
+              >
+                <select
+                  value={d.question ?? ''}
+                  disabled={locked}
+                  onChange={(e) => change({ question: e.target.value || undefined })}
+                >
+                  <option value="">{uiText('Choose a question')}</option>
+                  {impactRules.questions.map((q) => (
+                    <option key={q.id} value={q.id}>
+                      {local(q.en, q.tr)}
+                    </option>
+                  ))}
+                </select>
+              </Field>
             )}
             {d.kind === 'impact' && (
               <p className="hint">

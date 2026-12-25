@@ -26,7 +26,7 @@ This letter confirms that FRC Team `[XXXX]` voluntarily adopted and collaborated
 
 - **Applicable *FIRST* Impact Award Definitions:**
   - `[x]` **Provided Published Resources:** OpenTeamHQ templates, skills, and guides published publicly on GitHub and Chief Delphi.
-  - `[ ]` **Assisted** *(check only if direct two-way communication occurred, such as a live onboarding workshop, video office hours, or direct setup review, and both teams confirm direct assistance below)*  
+  - `[ ]` **Direct help, not a *FIRST* definition** *(check only if direct two-way communication occurred, such as a live onboarding workshop, video office hours, or direct setup review, and both teams confirm direct assistance below)*  
     - Direct Assistance / Workshop Reference: `[Workshop ID / Date / Public Thread Link, or N/A]`
 
 ---

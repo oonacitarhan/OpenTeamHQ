@@ -21,7 +21,7 @@ Read via `memory.read`:
    - Tailor short, natural talking points (not stiff memorized scripts!) by student role: Mechanical, Controls/Software, PR/Business, Impact Presenters, and Safety Captain.
    - Keep facts 100% consistent across all subteams (same team founding/rookie dates, same verified outreach counts, same budget/sustainability story).
 2. **Award-Specific Judge Prep:**
-   - ***FIRST* Impact & Engineering Inspiration:** 3-year longitudinal arc, official *FIRST* Definition accuracy (`Started` / `Mentored` / `Assisted` / `Provided Published Resources` / `Reached` / `Advocated`), honest ripple attribution, and tough follow-up Q&As (*"How do you measure sustained impact?"*, *"How does this survive when seniors graduate?"*).
+   - ***FIRST* Impact & Engineering Inspiration:** 3-year longitudinal arc, official *FIRST* Definition accuracy (`Started` / `Sustained` / `Mentored` / `Provided Published Resources` / `Hosted` / `Supported` / `Reached` / `Advocated`), honest ripple attribution, and tough follow-up Q&As (*"How do you measure sustained impact?"*, *"How does this survive when seniors graduate?"*).
    - **Team Sustainability Award:** Multi-year sponsor retention, cash vs grant vs in-kind diversification, recruitment pipeline, and mentor continuity.
    - **Technical Awards (Autonomous, Controls, Industrial Design, Innovation in Control, Quality, Gracious Professionalism):** Highlight real design trade-offs, documented failures & iterations, and honest evidence distinctions (**CAD** vs **simulation** vs **bench test** vs **on-robot match performance**).
 3. **Interactive Mock Judge Drill:**
