@@ -155,7 +155,7 @@ export function initialize(root: string, team: Team, templates: string, demo = f
     addons: { 'equipment-catalog': false, 'sponsor-a-part': false },
     impact_reminders: false,
   })
-  const sample = demo ? examples() : null
+  const sample = demo ? examples(team.language) : null
   const defaults = sample?.notes ?? blankNotes(team)
   write('.gitignore', 'knowledge/private/\nraw/private/\n*.eml\n.env*\n*.' + 'othq-lock\n*.tmp\n')
   write('AGENTS.md', renderAgentsMd(config))
@@ -499,6 +499,12 @@ export const sampleTeam: Team = {
   name: 'Northstar Robotics',
   location: 'Sample workspace',
   language: 'en',
+}
+export const sampleTeamTr: Team = {
+  number: '0000',
+  name: 'Kuzey Işığı Robotik',
+  location: 'Örnek çalışma alanı',
+  language: 'tr',
 }
 export function newFolder(parent: string, t: Team, templates: string) {
   const folder = path.join(rootOf(parent), 'OpenTeamHQ-' + t.number)

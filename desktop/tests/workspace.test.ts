@@ -12,27 +12,28 @@ import {
 } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { initialize, Project, sampleTeam } from '../src/main/workspace'
+import { examples } from '../src/main/sample'
+import { initialize, Project, sampleTeam, sampleTeamTr } from '../src/main/workspace'
 import { csvTable, csvText } from '../src/main/files'
 import {
   day,
   newDraft,
-  isHeld,
-  noContact,
   tables,
   linkedVersions,
   stamp,
-  type Row,
   type Table,
   type Workspace,
+  isHeld,
+  noContact,
+  type Row,
 } from '../src/shared/model'
 import { findGaps } from '../src/shared/gaps'
 import { calendar } from '../src/main/calendar'
 import { handoverGuide, handoverMap } from '../src/shared/handover'
 import { upcoming } from '../src/shared/handoff'
-import { applyEdit, onHold, review, contactError } from '../src/shared/review'
 import { uncheckedNumbers } from '../src/shared/claims'
-import { emptyRow, fundingTotals } from '../src/shared/records'
+import { applyEdit, localReview, onHold, review, contactError } from '../src/shared/review'
+import { assertValidRow, emptyRow, fundingTotals } from '../src/shared/records'
 
 const temps = new Set<string>()
 const temp = () => {
@@ -274,6 +275,15 @@ test('a claim that returns after correction is flagged again', () => {
   assert.ok(!review(d, w).open.some((x) => x.id === c.id))
   w.data.events[0].people_reached = '128'
   assert.ok(review(d, w).open.some((x) => x.id === c.id))
+})
+test('the Turkish demo is valid, catches 142 against 124 and flags the logo promise', () => {
+  const { data, drafts, notes } = examples('tr')
+  for (const t of Object.keys(tables) as Table[]) for (const r of data[t]) assertValidRow(t, r, data[t])
+  const w = { data, drafts, notes, team: sampleTeamTr, broken: {} } as Workspace
+  const found = localReview(drafts[0], w)
+  assert.ok(found.some((c) => c.quote.includes('142 öğrenci') && c.detail.includes('124')))
+  assert.ok(found.some((c) => c.id === 'local-promise' && c.quote.startsWith('logonuz')))
+  assert.ok(!found.some((c) => c.id === 'local-length'))
 })
 test('gaps compare the evidence level with the claim, close by themselves and keep a reason', () => {
   const p = project(false)

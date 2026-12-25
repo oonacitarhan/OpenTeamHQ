@@ -1,9 +1,16 @@
 import { type Draft, type Note, type Row, type Table, day, newDraft, stamp } from '../shared/model'
 import { emptyRow } from '../shared/records'
+import { turkishExamples } from './sample-tr'
 
-export function examples() {
+export function examples(language = 'en') {
   const data: Record<Table, Row[]> = { sponsors: [], events: [], grants: [], ledger: [], handover: [] }
   const create = (t: Table, entry: Row) => data[t].push({ ...emptyRow(t, data[t]), ...entry })
+  const byAge = (drafts: Draft[]) =>
+    drafts.map((d, i) => ({ ...d, updated: new Date(Date.parse(stamp()) - i * 60000).toISOString() }))
+  if (language === 'tr') {
+    const { notes, drafts } = turkishExamples(create)
+    return { data, notes, drafts: byAge(drafts) }
+  }
   const season = day().slice(0, 4)
   create('sponsors', {
     organization: 'Atlas Precision',
@@ -180,7 +187,5 @@ Northstar Robotics`,
       body: 'The library has offered us a room for three afternoons. We plan to build ten reusable kits, each with a gripper and two linkages. We still need to confirm the cost per kit.',
     },
   ]
-  for (const [i, d] of drafts.entries())
-    d.updated = new Date(Date.parse(stamp()) - i * 60000).toISOString()
-  return { data, notes, drafts }
+  return { data, notes, drafts: byAge(drafts) }
 }

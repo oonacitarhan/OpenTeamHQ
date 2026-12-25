@@ -26,7 +26,7 @@ import {
 } from '../shared/model'
 import { promptFor, providerSchema, requestSchema } from '../shared/assistant'
 import { formats, type Bridge } from '../shared/bridge'
-import { Project, initialize, newFolder, sampleTeam } from './workspace'
+import { Project, initialize, newFolder, sampleTeam, sampleTeamTr } from './workspace'
 import { exportFile, printable } from './export'
 import { Providers, cliEnvironment } from './providers'
 import { providerRunner } from './runner'
@@ -106,9 +106,11 @@ function handler(req: Request) {
   }
   return new Response(item ?? new Uint8Array(fs.readFileSync(path.join(base, route))), { headers })
 }
-function samplePath() {
-  return path.join(app.getPath('userData'), 'Practice')
+// One practice folder for each language, so switching never overwrites work in the other.
+function samplePath(language = interfaceLanguage) {
+  return path.join(app.getPath('userData'), language === 'tr' ? 'Practice-tr' : 'Practice')
 }
+const isSample = (folder: string) => folder === samplePath('en') || folder === samplePath('tr')
 function useProject(project: Project): Workspace {
   const data = project.load()
   const root = rootOf(app.getPath('userData'))
@@ -141,7 +143,8 @@ function watchRecords(project: Project) {
 }
 function demo() {
   const name = samplePath()
-  if (!fs.existsSync(name)) initialize(name, sampleTeam, templates, true)
+  if (!fs.existsSync(name))
+    initialize(name, interfaceLanguage === 'tr' ? sampleTeamTr : sampleTeam, templates, true)
   return useProject(new Project(name, true))
 }
 function startSession(): Session {
@@ -153,7 +156,7 @@ function startSession(): Session {
     const workspace = current
       ? current.load()
       : folder
-        ? useProject(new Project(folder, folder === samplePath()))
+        ? useProject(new Project(folder, isSample(folder)))
         : demo()
     return { workspace, lastError: '', version }
   } catch (error) {
@@ -258,7 +261,7 @@ function register() {
     const root = await chooseFolder(
       local('Open the folder containing team-hq.yaml', 'team-hq.yaml dosyasının bulunduğu klasörü açın'),
     )
-    return root ? useProject(new Project(root, root === samplePath())) : null
+    return root ? useProject(new Project(root, isSample(root))) : null
   })
   bind('create', async (team, preference) => {
     const data = newTeamSchema.parse(team)
