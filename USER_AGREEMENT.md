@@ -8,7 +8,7 @@ Read [Data privacy](PRIVACY.md) before setting up a team. You can use all local 
 
 ## Your team’s choice
 
-During setup, only your FRC team number will be shared with Team 4191 and listed publicly on GitHub unless you choose **No**. Use a real number only when you can represent that team. If you are unsure, choose **No** or use the demo. Accepting this agreement does not require a public listing.
+During setup, only your FRC team number will be shared with Team 4191 and listed publicly on GitHub, and only if you choose **Yes**. Use a real number only when you can represent that team. If you are unsure, keep **No** or use the demo. Accepting this agreement does not require a public listing.
 
 ## Working with students
 

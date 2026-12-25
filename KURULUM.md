@@ -2,7 +2,7 @@
 
 OpenTeamHQ, FRC takımlarının sponsor yazışmalarını, etkinlikleri ve Impact çalışmalarını kendi klasörlerinde yürütmelerine yardımcı olur.
 
-Önce [Veri gizliliği](PRIVACY.tr.md) ve [Kullanıcı sözleşmesi](USER_AGREEMENT.tr.md) metinlerini okuyun. **Yalnızca FRC takım numaranız 4191 numaralı takımla paylaşılacak ve GitHub’daki herkese açık OpenTeamHQ Adopters listesine eklenecek. Paylaşmak istemiyorsanız Hayır’ı seçin.** Kurulum iki durumda da tamamlanır. Öğrenci adları, sponsor bilgileri ve araç seçimleri bu kayda eklenmez.
+Önce [Veri gizliliği](PRIVACY.tr.md) ve [Kullanıcı sözleşmesi](USER_AGREEMENT.tr.md) metinlerini okuyun. **Evet’i seçerseniz yalnızca FRC takım numaranız 4191 numaralı takımla paylaşılır ve GitHub’daki herkese açık OpenTeamHQ Adopters listesine eklenir. Varsayılan seçim Hayır’dır ve numaranız gizli kalır.** Kurulum iki durumda da tamamlanır. Öğrenci adları, sponsor bilgileri ve araç seçimleri bu kayda eklenmez.
 
 ## Kullandığınız yapay zekâ aracıyla kurulum
 
@@ -23,7 +23,7 @@ npm run setup:tr
 ```
 
 1. **Metinleri okuyun.** 1 ile veri gizliliğini, 2 ile kullanıcı sözleşmesini açın. Okuduktan sonra kabul ediyorsanız Enter’a basın.
-2. **Takımı seçin.** Takım numaranızı yazın. Örnek çalışma alanı için `0000` kullanabilirsiniz. Paylaşım sorusunda `H` veya `Hayır` yazarsanız numaranız gönderilmez. Yeni bir takımda paylaşım varsayılan olarak açıktır. Önceki Hayır seçiminiz korunur. Adı ve konumu kontrol edip taslak dilini seçin.
+2. **Takımı seçin.** Takım numaranızı yazın. Örnek çalışma alanı için `0000` kullanabilirsiniz. Paylaşım sorusunda varsayılan yanıt Hayır’dır. Numaranız yalnızca `E` veya `Evet` yazarsanız gönderilir. Adı ve konumu kontrol edip taslak dilini seçin.
 3. **Çalışma alanını hazırlayın.** PR, sponsorluk ve Impact ile başlayın veya ihtiyacınız olan paketleri seçin. ChatGPT ve Codex, Gemini veya kullandığınız başka bir aracı seçebilirsiniz. Bu seçim dosyaları hazırlar. Hesabınıza kullandığınız araçta kendiniz giriş yapın. Parolanızı veya API anahtarınızı kurulum ekranına yazmayın.
 4. **Özeti kontrol edin.** GitHub satırında paylaşılacak numarayı veya hiçbir numara gönderilmeyeceğini görürsünüz. Onayladığınızda ayarlar `team-hq.yaml` dosyasına kaydedilir ve çalışma alanı hazırlanır. Kurulumu onaylamadan önce `:q` yazarak çıkabilirsiniz.
 

@@ -65,7 +65,7 @@ internal partial class Wizard {
             }
             Await(w.Next());
             var box=w.Find<TextBox>("Number");
-            Expect(w.page==1 && !w.Declined && w.Decision()=="skip:","New team defaults, blank number");
+            Expect(w.page==1 && w.Declined && w.Decision()=="skip:","New team defaults, blank number");
             Draw(w,output,"blank-"+lang);
             foreach(var invalid in new[]{"0","0012","123456","4-1","12a3","١٢٣٤"}){
                 box.Text=invalid;
@@ -74,10 +74,12 @@ internal partial class Wizard {
             }
             box.Text="4191";
             Expect(w.Find<TextBlock>("Match").Text=="IMC","FRC directory missing");
-            Expect(w.Decision()=="list:4191","Default is opt-out");
+            Expect(w.Declined && w.Decision()=="private:4191","Default must be No");
             Draw(w,output,"team-"+lang);
-            w.Find<RadioButton>("Private").IsChecked=true;
+            w.Find<RadioButton>("Share").IsChecked=true;
             w.touched=true;
+            Expect(w.Decision()=="list:4191","Yes was not recorded");
+            w.Find<RadioButton>("Private").IsChecked=true;
             w.Language(lang=="en"?"tr":"en");
             box.Text="12345";
             w.Language(lang);
@@ -99,7 +101,7 @@ internal partial class Wizard {
             var reopened=new Wizard(profile,outputFolder,null);
             Await(reopened.Next());
             reopened.Find<TextBox>("Number").Text="12345";
-            Expect(reopened.Decision()==(lang=="tr"?"private:12345":"list:12345"),"Pending refusal on reinstall");
+            Expect(reopened.Decision()=="private:12345","Reinstall must start at No");
             File.WriteAllText(SysPath.Combine(profile,ReportsFile),"{\"privateDefault\":true,\"last\":\"12345\",\"records\":{\"12345\":\"private\"}}");
             var second=new Wizard(profile,outputFolder,null);
             Await(second.Next());

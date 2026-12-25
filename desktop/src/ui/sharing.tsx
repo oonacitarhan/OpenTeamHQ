@@ -67,29 +67,22 @@ export function PolicyLinks() {
   )
 }
 
-// A saved refusal, missing preferences or an uncertain previous report must never become an
-// affirmative default. A second attempt is always a separate, intentional action.
+// Sharing always starts at No. A listed, removed or uncertain earlier report is not asked again;
+// a second attempt is a separate, intentional action.
 export function initialListing(state: ReportState | null, number: string): ListingChoice {
   if (!state || state.error) return 'skip'
   const previous = state.records[number]
   if (previous && previous !== 'private') return 'skip'
-  return previous === 'private' || state.privateDefault ? 'no' : 'default'
+  return 'no'
 }
 
-// Going back to correct the team number should never silently undo a refusal.
-// A Yes for one number does not override a saved refusal for a different number.
+// A Yes applies only to the number it was given for: a corrected number starts at No again.
 export function useListingStep() {
   const [choice, setChoice] = useState<ListingChoice | null>(null)
-  const [declined, setDeclined] = useState(false)
   function start(state: ReportState, number: string) {
-    const next = initialListing(state, number)
-    setChoice(declined && next !== 'skip' ? 'no' : next)
+    setChoice(initialListing(state, number))
   }
-  function choose(next: ListingChoice) {
-    setDeclined(next === 'no')
-    setChoice(next)
-  }
-  return { choice, start, choose, back: () => setChoice(null) }
+  return { choice, start, choose: setChoice, back: () => setChoice(null) }
 }
 
 export function ListingOptions({
@@ -103,7 +96,7 @@ export function ListingOptions({
 }) {
   const { reports, checking } = useDesk()
   const previous = reports?.records[number]
-  const share = choice === 'yes' || choice === 'default'
+  const share = choice === 'yes'
   return (
     <>
       <div className="listing-id">
@@ -254,7 +247,7 @@ export function ListingSettings() {
             )}
       </p>
       {reports?.error && <Alert>{reportMessages[language()].localError}</Alert>}
-      {reports?.privateDefault && <p>{uiText('New teams on this device default to No.')}</p>}
+      <p>{uiText('New teams on this device default to No.')}</p>
       {numbers.map((number) => (
         <TeamStatus key={number} number={number} />
       ))}

@@ -2,7 +2,7 @@ import { disclosure, receipts } from './client.mjs'
 
 export const sharingText = {
   en: disclosure,
-  tr: 'Yalnızca FRC takım numaranız 4191 numaralı takımla paylaşılacak ve GitHub’daki herkese açık OpenTeamHQ Adopters listesine eklenecek. Paylaşmak istemiyorsanız Hayır’ı seçin.',
+  tr: 'Evet’i seçerseniz yalnızca FRC takım numaranız 4191 numaralı takımla paylaşılır ve GitHub’daki herkese açık OpenTeamHQ Adopters listesine eklenir. Varsayılan seçim Hayır’dır ve numaranız gizli kalır.',
 }
 export const reportMessages = {
   en: receipts,

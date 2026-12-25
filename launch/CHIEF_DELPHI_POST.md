@@ -38,7 +38,7 @@ Your AI reads `INSTALL.md` and walks you through privacy, your team and your pre
 
 Students own every design, line of code, and Impact essay. `INSTALL.md` runs an interactive Mentor Pre-Flight Checklist (logging pending checks to `open-loops.md` if a student installs alone), R303 and E301/R707 are built in, and students default to free 13+-legal tools (GitHub Copilot Student) with 18+ tags on Claude and Google AI Studio.
 
-During setup, only your team number goes to Team 4191 and the public GitHub Adopters list unless you choose No. You can also share a scrubbed win for a reciprocal International *FIRST* Collaboration Letter, or join our free 45-minute YPP workshops (`docs/WORKSHOPS.md`). Teams can request removal from the current list anytime (`remove-team-data.yml`).
+During setup, your team number stays private unless you choose Yes. Then only the number goes to Team 4191 and the public GitHub Adopters list. You can also share a scrubbed win for a reciprocal International *FIRST* Collaboration Letter, or join our free 45-minute YPP workshops (`docs/WORKSHOPS.md`). Teams can request removal from the current list anytime (`remove-team-data.yml`).
 
 Repo: `https://github.com/Inanc-Mechatronics-Club-4191/OpenTeamHQ`
 

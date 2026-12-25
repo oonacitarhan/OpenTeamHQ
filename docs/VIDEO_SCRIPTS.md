@@ -13,7 +13,7 @@ Three short screen-recording scripts IMC 4191 students can record using **Team 0
 | 0:15 to 0:35 | Show the privacy notes, local team lookup and choice of packs. | "Start with PR and Impact, or choose the other subteams you need. You can run setup in English or Turkish." |
 | 0:35 to 0:55 | Show the compact "Does this look accurate?" pre-filled confirmation card, type "looks good", and watch the clean private repo + automatic Mentor Pre-Flight Check pass `npm run verify` | "Instead of a long questionnaire, you confirm what it found in one message. It builds a clean local Git repo, pre-fills your Team Brain, runs the Mentor Pre-Flight Check, and checks for leaked secrets." |
 | 0:55 to 0:80 | Immediately ask for a mentor-reviewed outreach draft for a fictional local CNC shop (no second setup prompt); highlight the YPP mentor CC line and Mentor Approval stop banner | "No second setup prompt needed. PR students can draft a plain human sponsor email right away in their team's language with YPP mentor CC and a hard Mentor Approval stop before anything sends." |
-| 0:80 to 0:90 | Show Data privacy, the User agreement, both sharing choices and the removal link. | "Only your team number goes to Team 4191 and the public GitHub Adopters list. Choose No to keep it private." |
+| 0:80 to 0:90 | Show Data privacy, the User agreement, both sharing choices and the removal link. | "Your team number stays private unless you choose Yes. Then only the number goes to Team 4191 and the public GitHub Adopters list." |
 
 ## Video 2: From sponsor research to an Equipment Proposal PDF in 90 seconds
 
