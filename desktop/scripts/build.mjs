@@ -55,7 +55,9 @@ for (const name of ['icon.svg', 'icon-small.svg', 'icon-tiny.svg']) {
 // The smaller drawings keep the eyes and chat bubble legible at taskbar sizes.
 const iconPng = (size) => {
   const name = size < 24 ? 'icon-tiny' : size <= 32 ? 'icon-small' : 'icon'
-  return sharp('assets/' + name + '.svg', { density: 144 }).resize(size).png()
+  return sharp('assets/' + name + '.svg', { density: 144 })
+    .resize(size)
+    .png()
 }
 await iconPng(1024).toFile('build/icon.png')
 await iconPng(256).toFile(output + '/icon.png')

@@ -1,6 +1,6 @@
 # OpenTeamHQ Desktop
 
-OpenTeamHQ Desktop is a PR workspace for *FIRST* Robotics Competition teams. Create a team workspace, open an existing one or explore a fictional sponsor review without connecting an account. Drafts stay local. The app cannot email a sponsor or submit an award entry. [Team number sharing](#team-number-sharing) is a separate setup choice.
+OpenTeamHQ Desktop is a PR workspace for _FIRST_ Robotics Competition teams. Create a team workspace, open an existing one or explore a fictional sponsor review without connecting an account. Drafts stay local. The app cannot email a sponsor or submit an award entry. [Team number sharing](#team-number-sharing) is a separate setup choice.
 
 [Türkçe masaüstü kurulumu](KURULUM.md) · [Data privacy](../PRIVACY.md) · [User agreement](../USER_AGREEMENT.md)
 
@@ -38,15 +38,15 @@ From a private source checkout, run `npm run setup` or `npm run setup:tr` in the
 
 ## How PR work moves through the app
 
-| Area | Work you can do |
-| --- | --- |
-| Drafts | Draft sponsor letters, social posts, press releases and grant responses. Students write their own Impact accounts. Select words to attach a comment or use the review panel to accept a suggestion, reply, resolve or dismiss with a reason. |
-| Sources and History | Link activity records, check attendance and hours, compare versions, read saved AI answers and restore an earlier copy. Up to 40 content snapshots are retained per draft. |
-| This week | See overdue work, team targets, grant dates and drafts waiting for a mentor. **Export all dates** writes a private, date-only calendar file for all open targets. Check the exact time and time zone with each funder. Importing the file into a calendar is a separate action. |
-| Sponsors | Preserve ownership, check the latest incoming and sent correspondence, and distinguish receipts, replies, pledges and deliveries. A contact hold locks drafts. A mentor must resolve a recorded opt-out in the source pipeline. |
-| Impact | Record the date, season, participants, team counts, hours, evidence ID and counting method. A blank value stays unknown. Verify unique reach separately when people could attend twice. |
-| Grants and Funding | Track requirements and official dates. Record pledges and deliveries separately. Summaries group confirmed entries by season, type and original currency. In-kind values need a valuation basis. |
-| Settings | Save a private snapshot or open the current folder. The snapshot contains the manifest, core PR notes and tables, and saved private drafts. It omits account settings, standalone attachments and unrelated team folders. Extract into a new private directory to open a copy. |
+| Area                | Work you can do                                                                                                                                                                                                                                                                 |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Drafts              | Draft sponsor letters, social posts, press releases and grant responses. Students write their own Impact accounts. Select words to attach a comment or use the review panel to accept a suggestion, reply, resolve or dismiss with a reason.                                    |
+| Sources and History | Link activity records, check attendance and hours, compare versions, read saved AI answers and restore an earlier copy. Up to 40 content snapshots are retained per draft.                                                                                                      |
+| This week           | See overdue work, team targets, grant dates and drafts waiting for a mentor. **Export all dates** writes a private, date-only calendar file for all open targets. Check the exact time and time zone with each funder. Importing the file into a calendar is a separate action. |
+| Sponsors            | Preserve ownership, check the latest incoming and sent correspondence, and distinguish receipts, replies, pledges and deliveries. A contact hold locks drafts. A mentor must resolve a recorded opt-out in the source pipeline.                                                 |
+| Impact              | Record the date, season, participants, team counts, hours, evidence ID and counting method. A blank value stays unknown. Verify unique reach separately when people could attend twice.                                                                                         |
+| Grants and Funding  | Track requirements and official dates. Record pledges and deliveries separately. Summaries group confirmed entries by season, type and original currency. In-kind values need a valuation basis.                                                                                |
+| Settings            | Save a private snapshot or open the current folder. The snapshot contains the manifest, core PR notes and tables, and saved private drafts. It omits account settings, standalone attachments and unrelated team folders. Extract into a new private directory to open a copy.  |
 
 Draft edits save automatically. Notes and record forms have explicit save buttons. If a teammate edits the file at the same time, use **Save a copy** to keep both drafts or **Reload disk** to discard the local edits. Version checks reduce collisions. Folder sync services can still create conflicting copies, so coordinate edits with teammates.
 
@@ -70,13 +70,13 @@ Open the returned file in the original workspace, check who sent it and select c
 
 All AI is optional. Open **AI connections**, choose an account, then use **Review with AI** on a draft. Ask a question, request anchored comments or compare suggested wording. For Impact work the app disables draft generation and replacement suggestions.
 
-| Connection | How it works |
-| --- | --- |
-| ChatGPT via Codex | The included Codex CLI opens the official sign-in flow in your browser. This option keeps its own local profile. Use **Sign out** when you finish on a shared device. |
-| Existing Codex login | Uses the ChatGPT session already available to Codex on this device. An API-key login is refused for this option. Your ChatGPT plan limits apply. |
-| Gemini via Antigravity | Uses an existing Google Antigravity CLI. On Windows x64, **Set up Gemini** can download an optional 325 MB copy directly from Google into the app profile. The app checks the pinned SHA-512 before use. Check your current Google account in Antigravity. Use **Sign in with Google** when needed. Model choices depend on the account and CLI version. |
-| Gemini API | An authorized adult can use a school-approved paid project. A key is held only in app memory until disconnected or the app quits. Model ID and key validity are first checked by Google when a request runs. Charges may apply. |
-| ChatGPT or Gemini in browser | The app copies a reviewed prompt to the clipboard and opens the provider website. Paste it into your own session and return the complete JSON reply. This path needs no CLI or API key. |
+| Connection                   | How it works                                                                                                                                                                                                                                                                                                                                             |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ChatGPT via Codex            | The included Codex CLI opens the official sign-in flow in your browser. This option keeps its own local profile. Use **Sign out** when you finish on a shared device.                                                                                                                                                                                    |
+| Existing Codex login         | Uses the ChatGPT session already available to Codex on this device. An API-key login is refused for this option. Your ChatGPT plan limits apply.                                                                                                                                                                                                         |
+| Gemini via Antigravity       | Uses an existing Google Antigravity CLI. On Windows x64, **Set up Gemini** can download an optional 325 MB copy directly from Google into the app profile. The app checks the pinned SHA-512 before use. Check your current Google account in Antigravity. Use **Sign in with Google** when needed. Model choices depend on the account and CLI version. |
+| Gemini API                   | An authorized adult can use a school-approved paid project. A key is held only in app memory until disconnected or the app quits. Model ID and key validity are first checked by Google when a request runs. Charges may apply.                                                                                                                          |
+| ChatGPT or Gemini in browser | The app copies a reviewed prompt to the clipboard and opens the provider website. Paste it into your own session and return the complete JSON reply. This path needs no CLI or API key.                                                                                                                                                                  |
 
 Read the exact prompt before each request. Context boxes start off. The app can include a team brief, profile, sponsor benefits, linked record, activity evidence or previous dismissal reasons only when selected. Header addresses and attached files are excluded. Review the body and excerpts for private details yourself. Treat every model reply as unverified. Accept or discard it before it is added to the draft.
 
@@ -102,16 +102,16 @@ npm ci
 npm start
 ```
 
-| Command | Result |
-| --- | --- |
-| `npm run check` | TypeScript checks, unit tests, Electron workflow tests and accessibility scans with temporary profiles. The workflow tests intercept native file dialogs, clipboard writes and browser opens. They never ask a live model for a response. |
-| `npm run test:setup` | On Windows x64, renders the native bilingual wizard and exercises it with a harmless test payload and isolated profiles. |
-| `npm run test:bilingual` | Tests Turkish and English setup, cancellation, registry requests against a local mock, stored decisions, language changes, the demo and accessibility. |
-| `npm run dist:dir` | Local unpacked build for the current host architecture. |
-| `npm run dist` | Packages the app with no upload or publishing step. Builds are in `node_modules/.cache/desktop-release/`. Copy them elsewhere before another clean npm install. |
-| `npm run test:packaged` | Verifies isolation settings, the bundled CLI version and a hidden launch in a temporary profile. Pass an extracted Windows distribution directory after `--` to check that copy. |
-| `powershell.exe -NoProfile -File tests/verify-installer.ps1` | After a Windows build, checks the actual resources and SHA-256 of the embedded installer. Extracts both the inner installer and the ZIP with 7-Zip and compares every file with the packaged app. Runs without installing. |
-| `npm run verify` from the repository root | Checks the shared project and its guardrails. |
+| Command                                                      | Result                                                                                                                                                                                                                                    |
+| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run check`                                              | TypeScript checks, unit tests, Electron workflow tests and accessibility scans with temporary profiles. The workflow tests intercept native file dialogs, clipboard writes and browser opens. They never ask a live model for a response. |
+| `npm run test:setup`                                         | On Windows x64, renders the native bilingual wizard and exercises it with a harmless test payload and isolated profiles.                                                                                                                  |
+| `npm run test:bilingual`                                     | Tests Turkish and English setup, cancellation, registry requests against a local mock, stored decisions, language changes, the demo and accessibility.                                                                                    |
+| `npm run dist:dir`                                           | Local unpacked build for the current host architecture.                                                                                                                                                                                   |
+| `npm run dist`                                               | Packages the app with no upload or publishing step. Builds are in `node_modules/.cache/desktop-release/`. Copy them elsewhere before another clean npm install.                                                                           |
+| `npm run test:packaged`                                      | Verifies isolation settings, the bundled CLI version and a hidden launch in a temporary profile. Pass an extracted Windows distribution directory after `--` to check that copy.                                                          |
+| `powershell.exe -NoProfile -File tests/verify-installer.ps1` | After a Windows build, checks the actual resources and SHA-256 of the embedded installer. Extracts both the inner installer and the ZIP with 7-Zip and compares every file with the packaged app. Runs without installing.                |
+| `npm run verify` from the repository root                    | Checks the shared project and its guardrails.                                                                                                                                                                                             |
 
 The native wizard uses Windows .NET Framework and WPF. Build it with the 64-bit .NET Framework compiler and Windows PowerShell. Distribute the **Setup** executable and portable ZIP. The **Payload** file in the build directory is an internal installation resource. An unattended `/S` install runs without a registration choice or report. The host packaging script also builds a macOS ZIP on a Mac, and a `tar.gz` and an AppImage on Linux. The **Packages** workflow builds and starts every package on its own system. A version tag such as `v0.2.1-preview` collects them with `SHA256SUMS.txt` in a draft release that a maintainer checks and publishes. Mac packages carry an ad-hoc signature, which Apple Silicon needs to start an app. Developer ID signing and notarization need a paid Apple account and remain a separate maintainer decision. No automatic update channel is configured.
 

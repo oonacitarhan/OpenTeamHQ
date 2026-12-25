@@ -9,7 +9,8 @@ import { reportMessages, sharingText } from '../../registry/language.mjs'
 
 // Exercise both first-run paths in real Electron windows. Neither profile contains an
 // affirmative installer handoff. All registration requests from the renderer use a test double.
-const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'othq-language-'))
+// macOS reports the temporary folder through a symlink; the app returns the real path.
+const temp = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'othq-language-'))
 const output = path.resolve('.cache/tests')
 fs.mkdirSync(output, { recursive: true })
 let app, win, profile
@@ -281,7 +282,15 @@ try {
   assert.deepEqual(violations, [])
   if (process.argv.includes('--axe')) console.log('PASS Turkish accessibility scans')
 } catch (error) {
-  if (win && !win.isClosed()) console.error((await win.locator('body').innerText()).slice(0, 1700))
+  if (win && !win.isClosed()) {
+    // A slow or crashed renderer must not mask the original failing action.
+    try {
+      console.error((await win.locator('body').innerText({ timeout: 4500 })).slice(0, 1700))
+      await win.screenshot({ path: path.join(output, 'failure-tr.png') })
+    } catch (diagnostic) {
+      console.warn('Renderer diagnostics unavailable:', diagnostic.message)
+    }
+  }
   throw error
 } finally {
   if (app) await app.close()
