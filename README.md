@@ -116,6 +116,7 @@ If OpenTeamHQ helps your team get organized or secure funding, you can optionall
 - [docs/WORKSHOPS.md](docs/WORKSHOPS.md): YPP-safe seasonal onboarding workshop playbook
 - [docs/VIDEO_SCRIPTS.md](docs/VIDEO_SCRIPTS.md): three 90-second screen-recording scripts
 - [docs/cards/](docs/cards/): six printable one-page subteam role cards
+- [CONTRIBUTING.md](CONTRIBUTING.md) · [Türkçe](CONTRIBUTING.tr.md) · [SECURITY.md](SECURITY.md)
 - [PRIVACY.md](PRIVACY.md) · [ADOPTERS.md](ADOPTERS.md) · [community/IMPACT_WALL.md](community/IMPACT_WALL.md) · [ATTRIBUTION.md](ATTRIBUTION.md) · [LICENSE](LICENSE)
 
 ## License and trademark notice
