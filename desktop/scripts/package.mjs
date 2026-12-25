@@ -14,7 +14,7 @@ const unpacked = process.argv.includes('--dir')
 const win = process.platform === 'win32'
 const mac = process.platform === 'darwin'
 const platform = win ? Platform.WINDOWS : mac ? Platform.MAC : Platform.LINUX
-const targets = unpacked ? ['dir'] : win ? ['nsis', 'zip'] : mac ? ['zip'] : ['tar.gz']
+const targets = unpacked ? ['dir'] : win ? ['nsis', 'zip'] : mac ? ['zip'] : ['tar.gz', 'AppImage']
 const native = process.arch === 'arm64' ? Arch.arm64 : Arch.x64
 const output = path.resolve('node_modules/.cache/desktop-release')
 const files = await build({
@@ -75,7 +75,15 @@ const files = await build({
       deleteAppDataOnUninstall: false,
       artifactName: 'OpenTeamHQ-Payload-${version}-${arch}.${ext}',
     },
-    mac: { identity: null, category: 'public.app-category.productivity', icon: 'build/icon.png' },
+    mac: {
+      // Ad-hoc: Apple Silicon refuses to start an app without a valid signature. This is not notarized.
+      identity: '-',
+      hardenedRuntime: false,
+      // Keep OpenAI's own signature on the bundled CLI.
+      signIgnore: ['/Resources/codex/codex$'],
+      category: 'public.app-category.productivity',
+      icon: 'build/icon.png',
+    },
     linux: { category: 'Office', icon: 'build/icon.png' },
   },
 })

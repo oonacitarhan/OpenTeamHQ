@@ -10,7 +10,16 @@ const mac = process.platform === 'darwin'
 const output = path.resolve('node_modules/.cache/desktop-release')
 const root = process.argv[2]
   ? path.resolve(process.argv[2])
-  : path.join(output, windows ? 'win-unpacked' : mac ? 'mac' : 'linux-unpacked')
+  : path.join(
+      output,
+      windows
+        ? 'win-unpacked'
+        : mac
+          ? process.arch === 'arm64'
+            ? 'mac-arm64'
+            : 'mac'
+          : 'linux-unpacked',
+    )
 const exe = path.join(
   root,
   windows ? 'OpenTeamHQ.exe' : mac ? 'OpenTeamHQ.app/Contents/MacOS/OpenTeamHQ' : 'openteamhq-desktop',

@@ -4,7 +4,7 @@ OpenTeamHQ Desktop is a PR workspace for *FIRST* Robotics Competition teams. Cre
 
 [Türkçe masaüstü kurulumu](KURULUM.md) · [Data privacy](../PRIVACY.md) · [User agreement](../USER_AGREEMENT.md)
 
-## Try the Windows preview
+## Try the preview
 
 1. Run **OpenTeamHQ-Setup-0.2.1-x64.exe** on Windows x64. Choose **English** or **Türkçe**. Read **Data privacy** and **User agreement**, then continue if you agree. Both documents work offline.
 2. Enter your optional FRC number. Setup shows the team name from a local directory. **No, keep my team number private** is selected. Choose **Yes** only if you want a public listing. Confirm the folder and the sharing summary before installing. You can leave the number blank to choose later.
@@ -13,6 +13,12 @@ OpenTeamHQ Desktop is a PR workspace for *FIRST* Robotics Competition teams. Cre
 5. Use **Team brief** to add review instructions, approved benefits and verified facts. **New draft** opens an editor. Import a text-based PDF, DOCX, unsent email, Markdown or UTF-8 text. Imported mail omits address fields. Review line breaks, facts and permissions.
 
 **Portable ZIP** — Extract the entire archive and open **OpenTeamHQ.exe**. The ZIP uses the same local profile as the installed app. On a new profile, the first screen offers the two notices, the team form, an existing folder or the demo. You can pick a private folder after reviewing the sharing choice.
+
+**macOS (Apple Silicon or Intel)** — Extract the `mac-arm64` or `mac-x64` ZIP and move **OpenTeamHQ** to Applications. The preview is not notarized by Apple, so macOS blocks the first launch. Open it once, then choose **System Settings → Privacy & Security → Open Anyway**. Do this only if the SHA-256 matches the release list and your school allows it. Do not turn Gatekeeper off.
+
+**Linux x64** — Make the `AppImage` executable and open it, or extract the `tar.gz` and run `openteamhq-desktop`. Some distributions need the FUSE 2 library for AppImage files. If your distribution blocks the Electron sandbox, ask your administrator to allow the app. Do not start it with `--no-sandbox`.
+
+macOS and Linux have no setup wizard. The first screen of the app shows the same two notices and asks the same sharing question, with **No** selected. Setting up Gemini from inside the app works only on Windows x64. On other systems, **AI connections** links to Google’s guide.
 
 **Language** — Change the interface from **Settings**. Choose the writing language separately for the team. New Turkish-language workspaces start with Turkish PR notes. Switching the interface preserves team records, drafts, incoming feedback and the English sample text.
 
@@ -106,7 +112,7 @@ npm start
 | `powershell.exe -NoProfile -File tests/verify-installer.ps1` | After a Windows build, checks the actual resources and SHA-256 of the embedded installer. Extracts both the inner installer and the ZIP with 7-Zip and compares every file with the packaged app. Runs without installing. |
 | `npm run verify` from the repository root | Checks the shared project and its guardrails. |
 
-The tested target is Windows x64. The native wizard uses Windows .NET Framework and WPF. Build it with the 64-bit .NET Framework compiler and Windows PowerShell. Distribute the **Setup** executable and portable ZIP. The **Payload** file in the build directory is an internal installation resource. An unattended `/S` install runs without a registration choice or report. The host packaging script has macOS ZIP and Linux archive targets for development on those platforms. They need their own testing before distribution. Public release, signing and notarization are separate maintainer decisions. No automatic update channel is configured.
+The native wizard uses Windows .NET Framework and WPF. Build it with the 64-bit .NET Framework compiler and Windows PowerShell. Distribute the **Setup** executable and portable ZIP. The **Payload** file in the build directory is an internal installation resource. An unattended `/S` install runs without a registration choice or report. The host packaging script also builds a macOS ZIP on a Mac, and a `tar.gz` and an AppImage on Linux. The **Packages** workflow builds and starts every package on its own system. A version tag such as `v0.2.1-preview` collects them with `SHA256SUMS.txt` in a draft release that a maintainer checks and publishes. Mac packages carry an ad-hoc signature, which Apple Silicon needs to start an app. Developer ID signing and notarization need a paid Apple account and remain a separate maintainer decision. No automatic update channel is configured.
 
 ## References and notices
 
