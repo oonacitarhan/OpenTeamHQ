@@ -14,7 +14,7 @@ Quick links: [Add your team (`add-adopter.yml`)](https://github.com/Inanc-Mechat
 | Verified Adopting Teams | **1** | 0 external plus IMC 4191 maintainer (`ADOPTERS.md`) |
 | Countries Represented | **1** | Türkiye |
 | Estimated Active Users | **16 to 30** | Sum of self-reported team size buckets (zero PII) |
-| Directly Assisted Teams (*FIRST* `Assisted`) | **0** | Requires logged YPP workshop or direct aid plus mutual confirmation |
+| Teams Helped Directly | **0** | Requires logged YPP workshop or direct aid plus mutual confirmation |
 | Live YPP Workshops Hosted | **0** | Seasonal 45-minute virtual sessions (2+ screened mentors) |
 | Verified Cash Sponsorships Assisted | **$0** | Mentor-confirmed, excluding unassisted legacy sponsors |
 | Verified Grants Assisted | **$0** | Competitive grants assisted via OpenTeamHQ workflows |
@@ -53,7 +53,7 @@ Quick links: [Add your team (`add-adopter.yml`)](https://github.com/Inanc-Mechat
 ## How Verification and Credit Work
 
 1. **Zero student PII:** Never submit student names, personal emails, or private sponsor contacts. Confidential Mode-B verifications (team number hidden publicly, verified for *FIRST* judges only) are accepted only through non-personal organizational team channels (`info@teamXXXX.org`, `sponsors@teamXXXX.org`, `mentors@teamXXXX.org`, team GitHub org, or public Chief Delphi post). See [`../PRIVACY.md`](../PRIVACY.md).
-2. **Strict *FIRST* Definitions:** Self-service GitHub adoption and issue wins default to `Provided Published Resources`. `Assisted` applies only when linked to a logged workshop or direct-aid session in `community/workshops.json` with explicit mutual confirmation.
+2. **Strict *FIRST* Definitions:** Self-service GitHub adoption and issue wins default to `Provided Published Resources`. Direct help is counted separately, only when linked to a logged session in `community/workshops.json` with mutual confirmation. It is not a *FIRST* definition by itself; `Mentored` needs consistent communication and the other team's agreement.
 3. **Reciprocal Collaboration Letters:** Verified contributors and workshop participants can use [`COLLABORATION_LETTER_TEMPLATE.md`](COLLABORATION_LETTER_TEMPLATE.md) to document international *FIRST* collaboration in their own Electronic *FIRST* Impact Documentation Form.
 4. **Opt Out or Remove Your Team Anytime:** Any team that opted in can remove its records from `ADOPTERS.md`, `community/IMPACT_WALL.md`, and `community/impact-wins.json` anytime via **[Opt Out / Remove Team Data](https://github.com/Inanc-Mechatronics-Club-4191/OpenTeamHQ/issues/new?template=remove-team-data.yml)**. Set `impact_reminders: false` in local `team-hq.yaml` to turn off local reminders, or email from your official team org mailbox to remove a confidential Mode-B judge binder record.
 

@@ -2,7 +2,7 @@
 
 IMC 4191 runs 2 to 3 live 45-minute virtual onboarding workshops each FRC season to help adopting teams set up their PR, sponsorship, *FIRST* Impact, and subteam headquarters with live Q&A.
 
-Under official *FIRST*® Impact Award Definitions, downloading a public GitHub repository counts as **Provided Published Resources**. Joining a live interactive session with direct setup help and mutual confirmation qualifies cleanly as official *FIRST* **Assisted**, and earns your team a printable [Reciprocal International *FIRST* Collaboration Letter](../community/COLLABORATION_LETTER_TEMPLATE.md) for your own Impact binder.
+Under official *FIRST*® Impact Award Definitions, downloading a public GitHub repository counts as **Provided Published Resources**. Joining a live interactive session with direct setup help and mutual confirmation is recorded as direct help. The August 2026 definitions no longer include `Assisted`, and one session does not meet **Mentored**. It also earns your team a printable [Reciprocal International *FIRST* Collaboration Letter](../community/COLLABORATION_LETTER_TEMPLATE.md) for your own Impact binder.
 
 ## Youth Protection Program (YPP) and privacy rules
 
@@ -31,7 +31,7 @@ Every virtual workshop follows *FIRST* Youth Protection Program (YPP) and KVKK/G
 | 0:30 to 0:42 | Live troubleshooting and Q&A | Resolve team-specific school IT, Drive/OneDrive, CAD BOM, WhatsApp/Slack, or Impact questions live. |
 | 0:42 to 0:45 | Wrap-up and confirmation link | Share the session `workshop_id` (for example, `WS-2027-01`) and link to [`workshop-confirmation.yml`](https://github.com/Inanc-Mechatronics-Club-4191/OpenTeamHQ/issues/new?template=workshop-confirmation.yml). |
 
-## Mutual *FIRST* `Assisted` confirmation flow
+## Mutual confirmation of direct help
 
 After attending a workshop and receiving live setup help, teams can optionally submit the 20-second [Workshop Confirmation Issue](https://github.com/Inanc-Mechatronics-Club-4191/OpenTeamHQ/issues/new?template=workshop-confirmation.yml) referencing the session's `workshop_id` (with zero student names or personal emails). Once both teams confirm, `community/workshops.json` logs `direct_assistance_confirmed: true` and IMC 4191 provides a signed [Reciprocal International *FIRST* Collaboration Letter](../community/COLLABORATION_LETTER_TEMPLATE.md) for both teams' Impact documentation.
 

@@ -16,6 +16,7 @@ import { initialize, Project, sampleTeam } from '../src/main/workspace'
 import { csvTable, csvText } from '../src/main/files'
 import { day, newDraft, tables, linkedVersions, stamp, type Row, type Table } from '../src/shared/model'
 import { calendar } from '../src/main/calendar'
+import { uncheckedNumbers } from '../src/shared/claims'
 import { applyEdit, review, contactError } from '../src/shared/review'
 import { emptyRow, fundingTotals } from '../src/shared/records'
 
@@ -461,5 +462,100 @@ test('an unreadable table stays closed without locking the others, and broken sp
       w,
     ),
     /needs repair/,
+  )
+})
+test('Impact essays follow the 2027 season file', () => {
+  const w = project().load()
+  const d = { ...newDraft('impact', 'Outreach'), eventIds: ['OUT-001'] }
+  const ids = () => review(d, w).open.map((c) => c.id)
+  d.body = 'a'.repeat(3999) + 'ö'
+  assert.ok(ids().includes('local-question'))
+  assert.ok(!ids().includes('local-chars'))
+  d.question = 'mission'
+  assert.ok(!ids().includes('local-question'))
+  d.body += 'a'
+  const over = review(d, w).open.find((c) => c.id === 'local-chars')
+  assert.equal(over?.severity, 'blocker')
+  assert.match(over.detail, /4001 characters.*4000/)
+  d.body = 'We grew from <10 to 24 members and <5 to 9 mentors.'
+  assert.ok(ids().includes('local-symbols'))
+})
+test('new definitions need the partner team where FIRST asks for it, and old Assisted rows stay', () => {
+  const p = project()
+  const save = (w: ReturnType<Project['load']>, change: object, id = '') => {
+    const base = w.data.events.find((e) => e.event_id === id) ?? emptyRow('events', w.data.events)
+    return p.saveRow('events', { ...base, ...change }, id, w.revisions.events)
+  }
+  let w = p.load()
+  const row = { title: 'Kickoff', verification_notes: 'Letter on file' }
+  assert.throws(() => save(w, { ...row, first_category: 'Sustained' }), /confirmed/)
+  assert.throws(() => save(w, { ...row, first_category: 'Assisted' }), /valid first category/)
+  for (const first_category of ['Hosted', 'Supported']) w = save(w, { ...row, first_category })
+  const file = path.join(w.folder, 'knowledge/outreach/events.csv')
+  writeFileSync(file, readFileSync(file, 'utf8').replace('Hosted', 'Assisted'))
+  w = p.load()
+  const old = w.data.events.find((e) => e.first_category === 'Assisted')!
+  w = save(w, { verification_notes: 'Coach confirmed' }, old.event_id)
+  assert.equal(w.data.events.find((e) => e.event_id === old.event_id)?.first_category, 'Assisted')
+  const d = { ...newDraft('impact', 'Outreach'), eventIds: [old.event_id], body: 'We helped a team.' }
+  assert.ok(review(d, w).open.some((c) => c.title === 'Reclassify the activity'))
+})
+test('Turkish headcounts are found with endings, adjectives and written numbers', () => {
+  const w = project().load()
+  const d = w.drafts[0]
+  const find = (body: string) =>
+    review({ ...d, body }, w).open.find((c) => /^local-(number|words)$/.test(c.id))
+  for (const [body, quote] of [
+    ['Atölyemize 142 öğrenci katıldı.', '142 öğrenci'],
+    ['Atölyemizde 142 öğrenciye ulaştık.', '142 öğrenciye'],
+    ['142 öğrenciyle robot yaptık.', '142 öğrenciyle'],
+    ['142 çocuğa robotik anlattık.', '142 çocuğa'],
+    ['142 kişiye ulaştık.', '142 kişiye'],
+    ['1.500 kişiye ulaştık.', '1.500 kişiye'],
+    ['142 kız öğrenci katıldı.', '142 kız öğrenci'],
+    ["200'den fazla öğrenci geldi.", "200'den fazla öğrenci"],
+    ['Yüz elli öğrenci katıldı.', 'Yüz elli öğrenci'],
+    ['142 öğrencimizle ve velilerle buluştuk.', '142 öğrencimizle'],
+    ['142 kişilik bir gruba anlattık.', '142 kişilik'],
+  ]) {
+    const c = find(body)
+    assert.equal(c?.quote, quote, body)
+    // Only the bare noun can be swapped without breaking its ending.
+    assert.equal(c?.suggestion, quote === '142 öğrenci' ? '124 katılımcı' : '', body)
+  }
+  for (const body of [
+    '124 öğrenciye ulaştık.',
+    "100'den fazla öğrenci geldi.",
+    'Bir öğrenci sunum yaptı.',
+    'Atölyede 5 kişisel hedef yazdık.',
+    'Son öğrenci de geldi.',
+  ])
+    assert.equal(find(body), undefined, body)
+})
+test('team and hour counts are compared, and other numbers are listed as unchecked', () => {
+  const w = project().load()
+  const d = { ...w.drafts[0], eventIds: ['OUT-001', 'OUT-002'] }
+  const flagged = (body: string) =>
+    review({ ...d, body }, w).open.some((c) => /number|unique|total|no-count/.test(c.id))
+  for (const body of [
+    '142 middle school students',
+    '142+ students',
+    'We mentored 5 teams',
+    'We started 3 FLL teams',
+    '500 saat gönüllülük',
+    '5 takıma mentorluk yaptık',
+  ]) {
+    assert.ok(flagged(body), body)
+    assert.deepEqual(uncheckedNumbers(body, '0000'), [], body)
+  }
+  for (const body of ['We mentored 2 rookie teams', '52 saat', '16 hours', '100+ students', '2 takımla'])
+    assert.ok(!flagged(body), body)
+  assert.ok(!flagged('FRC ' + w.team.number + ' takımı'))
+  assert.deepEqual(
+    uncheckedNumbers(
+      '1. On 15 March 2026 at 14:30, team 4191 cut 20 parts of 2.5 mm for $500. See ID-012, 2026-01-05.',
+      '4191',
+    ),
+    ['20', '2.5', '500'],
   )
 })

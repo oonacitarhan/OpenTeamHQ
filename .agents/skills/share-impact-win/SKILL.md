@@ -62,7 +62,7 @@ Read `upstream.repo` from `team-hq.yaml` (default: `Inanc-Mechatronics-Club-4191
          direct_assist (Outreach pitch, sponsor packet, grant draft, or prospect list built with OpenTeamHQ)
          workflow_assisted (Pipeline follow-ups, deliverables, or renewal tracking managed in OpenTeamHQ)
        ```
-     - Leave `workshop_id` blank unless the team attended a live IMC 4191 onboarding workshop or direct assistance session (self-service open-source usage is classified as `Provided Published Resources` under official *FIRST* Definitions; `Assisted` requires a logged direct session plus mutual confirmation).
+     - Leave `workshop_id` blank unless the team attended a live IMC 4191 onboarding workshop or direct assistance session (self-service open-source usage is classified as `Provided Published Resources` under official *FIRST* Definitions; direct help needs a logged session plus mutual confirmation and is not a *FIRST* definition).
      - Leave all confirmation checkboxes unchecked so the mentor or team lead actively reviews and ticks them on GitHub.
 - **For Mode B (Confidential Org-Only):** Output only the Org-Only Mode-B Verification Block and point the mentor to `PRIVACY.md` to confirm from an official organizational channel.
 

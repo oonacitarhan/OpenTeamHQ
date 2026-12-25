@@ -148,7 +148,7 @@ body:
       options:
         - label: "Mentor / Team Lead Review: A mentor or team lead reviewed these aggregate figures, verified that unassisted legacy sponsors are excluded, and confirmed ZERO student PII or private sponsor contacts are included."
           required: true
-        - label: "Optional Mutual Confirmation for FIRST 'Assisted' Status: Check ONLY if IMC 4191 directly communicated with our team (workshop/office hours/direct Q&A) matching the Workshop ID above and we confirm IMC 4191 directly assisted our team."
+        - label: "Optional Mutual Confirmation of Direct Help: Check ONLY if IMC 4191 directly communicated with our team (workshop/office hours/direct Q&A) matching the Workshop ID above and we confirm IMC 4191 directly assisted our team."
           required: false
         - label: "Optional Collaboration Letter Request: We would like a printable Reciprocal International FIRST Collaboration Letter referencing this milestone."
           required: false

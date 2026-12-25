@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "updated_at": "2026-12-08",
-  "ypp_policy": "All live virtual workshops require >=2 YPP-screened adult mentors (two-deep leadership), zero student PII storage, and explicit mutual confirmation from attending teams to qualify as official FIRST Assisted.",
+  "ypp_policy": "All live virtual workshops require >=2 YPP-screened adult mentors (two-deep leadership), zero student PII storage, and explicit mutual confirmation from attending teams before direct help is recorded.",
   "workshops": [],
   "direct_assistance_records": []
 }
