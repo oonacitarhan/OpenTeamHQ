@@ -39,13 +39,13 @@ Use the user's language. If unclear, offer English and Türkçe. Keep each scree
 ### Step 1A: Team and Subteam Packs
 Before asking for a number, show [Data privacy](PRIVACY.md) and the [User agreement](USER_AGREEMENT.md). Then present the choice below with the team number prompt in the user’s language.
 
-> Only your FRC team number will be shared with Team 4191 and added to the public OpenTeamHQ Adopters list on GitHub. Say No to keep it private. Setup works either way.
+> If you choose Yes, only your FRC team number will be shared with Team 4191 and added to the public OpenTeamHQ Adopters list on GitHub. The default is No, which keeps it private. Setup works either way.
 
 For Turkish, use [Veri gizliliği](PRIVACY.tr.md), [Kullanıcı sözleşmesi](USER_AGREEMENT.tr.md) and [Kurulum](KURULUM.md). Say this before collecting the number.
 
-> Yalnızca FRC takım numaranız 4191 numaralı takımla paylaşılacak ve GitHub’daki herkese açık OpenTeamHQ Adopters listesine eklenecek. Paylaşmak istemiyorsanız Hayır’ı seçin. Her iki durumda da kuruluma devam edebilirsiniz.
+> Evet’i seçerseniz yalnızca FRC takım numaranız 4191 numaralı takımla paylaşılır ve GitHub’daki herkese açık OpenTeamHQ Adopters listesine eklenir. Varsayılan seçim Hayır’dır ve numaranız gizli kalır. Her iki durumda da kuruluma devam edebilirsiniz.
 
-Keep sharing on by default for a number the user enters after seeing this notice. Respect any refusal or previous opt-out. Never infer agreement from silence, a prefilled number, imported team data, an unattended run or an incomplete installation. Do not create a public issue on the user’s account. Separate any public research in Step 2 from number reporting. If the user asks for a private or offline setup, use the local directory only.
+Sharing is off by default. Report a number only after the user answers Yes to this question. Respect any refusal or previous opt-out. Never infer agreement from silence, a prefilled number, imported team data, an unattended run or an incomplete installation. Do not create a public issue on the user’s account. Separate any public research in Step 2 from number reporting. If the user asks for a private or offline setup, use the local directory only.
 
 Ask these two questions first:
 1. **Team basics:** Your FRC team number (or `0000` to preview), preferred working language (for example English, Turkish, Spanish), and whether students share shop computers (so sessions ask for `[First Name / Subteam]` without sharing consumer logins).

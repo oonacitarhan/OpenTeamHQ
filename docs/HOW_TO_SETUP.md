@@ -1,6 +1,6 @@
 # How to Set Up OpenTeamHQ
 
-Review [Data privacy](../PRIVACY.md) and the [User agreement](../USER_AGREEMENT.md) first. Setup shares only your team number with Team 4191 for the public GitHub Adopters list by default. Choose **No** to skip sharing.
+Review [Data privacy](../PRIVACY.md) and the [User agreement](../USER_AGREEMENT.md) first. If you choose **Yes**, setup shares only your team number with Team 4191 for the public GitHub Adopters list. The default is **No**.
 
 Use the [AI installer](../INSTALL.md) or the interactive terminal. [Türkçe kurulum](../KURULUM.md) is also available through `npm run setup:tr`. Both start with the notices, then team details, tools and a final review.
 
@@ -22,7 +22,7 @@ What happens next:
    - Keep draft-only email by default. Additional tools, permissions and other subteams are optional.
 3. Offer public team research separately. The short path works offline. A private setup uses the local directory only.
 4. **Clean local install, pre-filled Team Brain, and one confirmation check:** It extracts the clean GitHub archive ZIP (or copies files excluding `.git` with no destructive `.git` removal), runs `git init -b main` so private data never pushes to IMC 4191, builds only your selected configs with zero Git symlinks, pre-fills `team-profile.md`, `tiers.md`, `roles.md`, and `open-loops.md`, and shows one compact confirmation card so you can confirm or correct details instead of answering a long questionnaire. If you are in a browser web chat with no local file write, it outputs the compiled system instructions, snapshot, and playbooks directly in chat.
-5. Run `npm run verify` and the [mentor checklist](MENTOR_CHECKLIST.md). The installer reports only the entered team number after a successful setup if sharing remains on. Choosing **No** skips this. A detailed team profile, user counts and Impact Wall contributions are separate, voluntary actions.
+5. Run `npm run verify` and the [mentor checklist](MENTOR_CHECKLIST.md). The installer reports only the entered team number after a successful setup, and only if you chose **Yes**. A detailed team profile, user counts and Impact Wall contributions are separate, voluntary actions.
 
 ### Option B: Manual GitHub Template + CLI fallback
 
@@ -80,4 +80,4 @@ Need step-by-step API key or App Password export commands? See [adapters/API_KEY
 
 1. Confirm any `[PENDING MENTOR REVIEW]` items from [docs/MENTOR_CHECKLIST.md](MENTOR_CHECKLIST.md) (already started automatically during `INSTALL.md`).
 2. Print or share the one-page [Subteam Role Quickstart Cards](cards/) and run everyday prompts immediately. (If you used manual Option B without `INSTALL.md`, or want to refresh for a new season later, run the optional prompt in [FIRST_MISSION.md](../FIRST_MISSION.md).)
-3. Check [Adopters](../ADOPTERS.md) for setup reports and optional team profiles. The setup choice shares just the number with Team 4191 by default. Choose **No** before you finish to keep it private.
+3. Check [Adopters](../ADOPTERS.md) for setup reports and optional team profiles. Setup shares just the number with Team 4191, and only if you choose **Yes**.

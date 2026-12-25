@@ -87,8 +87,6 @@ internal partial class Wizard {
             else window.Close();
         };
         ReadPreferences();
-        Find<RadioButton>("Private").IsChecked = savedNo || invalidState;
-        Find<RadioButton>("Share").IsChecked = !savedNo && !invalidState;
         Find<Button>("English").Click += (o,e)=>Language("en");
         Find<Button>("Turkish").Click += (o,e)=>Language("tr");
         Find<Button>("Quit").Click += (o,e)=>window.Close();
@@ -232,7 +230,7 @@ internal partial class Wizard {
             Label("Destination",destination);
             Find<TextBlock>("Destination").ToolTip=destination;
             Label("PublicValue",invalidState?Word("Receipt_localError"):
-              string.Format(reports.ContainsKey(Number) ? Word("Skip") : Declined?Word("Declined"):Number==""?Word("Blank"):Word("Publish"),Number));
+              string.Format(reports.ContainsKey(Number) ? Word("Skip") : Decision()=="skip:"?Word("Blank"):Declined?Word("Declined"):Word("Publish"),Number));
         }
         if(page>=3) Label("Result", Word(page==3?"Copying":saveProblem?"SaveProblem":"Ready"));
     }
@@ -246,10 +244,7 @@ internal partial class Wizard {
         Find<Button>("Next").IsEnabled=valid;
         Show("Share",!AlreadyHandled);
         Show("Private",!AlreadyHandled);
-        if(!touched || AlreadyHandled) {
-            Find<RadioButton>("Share").IsChecked=!AlreadyHandled;
-            Find<RadioButton>("Private").IsChecked=AlreadyHandled;
-        }
+        if(!touched || AlreadyHandled) Find<RadioButton>("Private").IsChecked=true;
         string status;
         if(invalidState) status="localError";
         else if(!reports.TryGetValue(Number,out status)) status="private";
@@ -343,6 +338,8 @@ internal partial class Wizard {
     string Decision() {
         string previous;
         if(invalidState || (reports.TryGetValue(Number,out previous) && previous!="private")) return "skip:";
+        // A blank number with the default No is not a decision yet.
+        if(Number=="" && !touched && !savedNo) return "skip:";
         if(Declined) return "private:"+Number;
         return Number=="" || AlreadyHandled ? "skip:" : "list:"+Number;
     }

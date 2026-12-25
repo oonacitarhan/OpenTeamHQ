@@ -2,7 +2,7 @@
 export const endpoint = 'https://openteamhq.imc4191.org/v1/adopters'
 export const privacyVersion = '2026-12-23'
 export const disclosure =
-  'Only your FRC team number will be shared with Team 4191 and added to the public OpenTeamHQ Adopters list on GitHub. Choose No to keep it private.'
+  'If you choose Yes, only your FRC team number will be shared with Team 4191 and added to the public OpenTeamHQ Adopters list on GitHub. The default is No, which keeps it private.'
 export const receipts = {
   private: 'Private on this device. No report was sent.',
   listed: 'Your team number is on the public GitHub Adopters list.',

@@ -2,14 +2,14 @@
 
 23 December 2026 · Team 4191, İnanç Mechatronics Club
 
-**Only your FRC team number will be shared with Team 4191 and added to the public OpenTeamHQ Adopters list on GitHub. Choose No to keep it private.** Sharing is on by default when you set up a team. You can install and use OpenTeamHQ either way. Read the [User agreement](USER_AGREEMENT.md) before continuing.
+**If you choose Yes, only your FRC team number will be shared with Team 4191 and added to the public OpenTeamHQ Adopters list on GitHub. The default is No, which keeps it private.** You can install and use OpenTeamHQ either way. Read the [User agreement](USER_AGREEMENT.md) before continuing.
 
 [Türkçe veri gizliliği](PRIVACY.tr.md) · [Türkçe kullanıcı sözleşmesi](USER_AGREEMENT.tr.md)
 
 ## 1. What setup sends
 
-- Setup asks before it reports anything. Typing a number searches a local directory. Choosing No, leaving the installer number blank, canceling setup, opening a folder, using the demo and running unattended builds do not send a registration.
-- If you leave sharing on, the Windows installer passes your choice to the app on this computer. The app checks for the registry when it first opens and sends the number once. If you set up a new workspace in the app, it reports only after the folder is created. The terminal installer waits for a successful build. Previously reported numbers do not need a second submission.
+- Setup asks before it reports anything. Typing a number searches a local directory. Keeping No, leaving the installer number blank, canceling setup, opening a folder, using the demo and running unattended builds do not send a registration.
+- If you choose Yes, the Windows installer passes your choice to the app on this computer. The app checks for the registry when it first opens and sends the number once. If you set up a new workspace in the app, it reports only after the folder is created. The terminal installer waits for a successful build. Previously reported numbers do not need a second submission.
 - The only application field sent to the Team 4191 registry at `https://openteamhq.imc4191.org/v1/adopters` is `team_number`. No name, location, workspace files, sponsor contacts, AI choices, usage statistics, GitHub account, device identifier or login travels in the registration. Network infrastructure necessarily handles connection details such as IP addresses. The registry application does not record them.
 - A service account writes the number to [ADOPTERS.md](ADOPTERS.md) and `community/adopters.json` in the public GitHub repository. GitHub records the time of the commit. Anyone may connect a team number with its public identity. Number-only reports do not establish ownership, team size, active use or verified assistance.
 - A local preference records your choice and result. If a connection fails, setup still works. The app does not queue a later retry. Check the list and use Settings to retry if needed. In a terminal, replace NUM with your own number in `node scripts/report-team.mjs --status NUM`. Use `--retry` to review the choice again. Choosing No cannot remove a prior public entry. See section 6 to request removal. Past commits, copies and public issues can remain visible.

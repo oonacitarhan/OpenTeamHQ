@@ -242,7 +242,7 @@ function register() {
   bind('create', async (team, preference) => {
     const data = newTeamSchema.parse(team)
     if (!validNumber(data.number)) throw Error('Check the FRC team number.')
-    const decision = z.enum(['default', 'yes', 'no', 'skip']).parse(preference)
+    const decision = z.enum(['yes', 'no', 'skip']).parse(preference)
     const parent = await chooseFolder(
       local(
         'Choose where to create OpenTeamHQ-' + data.number,
@@ -253,7 +253,7 @@ function register() {
     const workspace = useProject(new Project(newFolder(parent, data, templates)))
     if (!selfTest && decision !== 'skip') {
       receipt = choices
-        .decide(data.number, decision !== 'no', decision === 'yes')
+        .decide(data.number, decision === 'yes', true)
         .then((status) => ({ number: data.number, status }))
     }
     return workspace

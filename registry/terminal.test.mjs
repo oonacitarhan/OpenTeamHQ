@@ -62,7 +62,7 @@ function fixture(t) {
 }
 test('Turkish terminal reads both notices first, builds a PR workspace then reports only one number', async (t) => {
   const f = fixture(t)
-  const result = await f.run(['2', '1', '2', '', '12345', '', '', '', '', '', '1'], { lang: undefined })
+  const result = await f.run(['2', '1', '2', '', '12345', 'Evet', '', '', '', '', '1'], { lang: undefined })
   assert.equal(result.status, 'listed')
   assert.deepEqual(f.calls, ['12345'])
   const log = f.events.join('\n')
@@ -80,6 +80,13 @@ test('Turkish terminal reads both notices first, builds a PR workspace then repo
   assert.ok(fs.existsSync(path.join(f.root, 'SETUP_GUIDE.md')))
   await f.run([])
   assert.equal(f.calls.length, 1, 'opening an existing configuration does not report it')
+})
+test('pressing Enter at the sharing question keeps the number private', async (t) => {
+  const f = fixture(t)
+  const result = await f.run(['', '12345'], { lang: 'en' })
+  assert.equal(result.status, 'private')
+  assert.deepEqual(f.calls, [])
+  assert.ok(f.events.some((line) => line.includes('after setup? y/N')))
 })
 test('Turkish Hayır, H and English No are real opt-outs, including when selecting Gemini', async (t) => {
   for (const [lang, answer] of [
@@ -133,6 +140,7 @@ test('terminal keeps a custom advanced email approval choice and never submits i
   const result = await f.run(
     (q) => {
       if (q.includes('team number (')) return '12345'
+      if (q.includes('Share only Team')) return 'yes'
       if (q.includes('Customize integrations')) return 'yes'
       if (q.includes('Email permission')) return '3'
       if (q.includes('Roles, separated')) return 'mentors, pr-lead'

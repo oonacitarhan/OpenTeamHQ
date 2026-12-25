@@ -6,7 +6,7 @@ Takımınızı oluşturmadan önce [Veri gizliliği](PRIVACY.tr.md) metnini okuy
 
 ## Takımınızın kararı
 
-Kurulumda Hayır’ı seçmezseniz yalnızca FRC takım numaranız 4191 numaralı takımla paylaşılır ve GitHub’da herkese açık olarak yayımlanır. Gerçek bir numarayı yalnızca o takımı temsil etme yetkiniz varsa kullanın. Emin değilseniz Hayır’ı seçin veya örnek takımı kullanın. Sözleşmeyi kabul etmeniz, numaranızı paylaşmak zorunda olduğunuz anlamına gelmez.
+Kurulumda Evet’i seçerseniz yalnızca FRC takım numaranız 4191 numaralı takımla paylaşılır ve GitHub’da herkese açık olarak yayımlanır. Gerçek bir numarayı yalnızca o takımı temsil etme yetkiniz varsa kullanın. Emin değilseniz Hayır seçili kalsın veya örnek takımı kullanın. Sözleşmeyi kabul etmeniz, numaranızı paylaşmak zorunda olduğunuz anlamına gelmez.
 
 ## Öğrencilerle çalışma
 

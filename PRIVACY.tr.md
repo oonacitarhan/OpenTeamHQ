@@ -2,12 +2,12 @@
 
 23 Aralık 2026 · İnanç Mechatronics Club, FRC 4191
 
-**Yalnızca FRC takım numaranız 4191 numaralı takımla paylaşılacak ve GitHub’daki herkese açık OpenTeamHQ Adopters listesine eklenecek. Paylaşmak istemiyorsanız Hayır’ı seçin.** Her iki durumda da uygulamayı kurabilir ve yerel özelliklerin tamamını kullanabilirsiniz. Kuruluma geçmeden önce [Kullanıcı sözleşmesini](USER_AGREEMENT.tr.md) okuyun.
+**Evet’i seçerseniz yalnızca FRC takım numaranız 4191 numaralı takımla paylaşılır ve GitHub’daki herkese açık OpenTeamHQ Adopters listesine eklenir. Varsayılan seçim Hayır’dır ve numaranız gizli kalır.** Her iki durumda da uygulamayı kurabilir ve yerel özelliklerin tamamını kullanabilirsiniz. Kuruluma geçmeden önce [Kullanıcı sözleşmesini](USER_AGREEMENT.tr.md) okuyun.
 
 ## 1. Kurulumda ne paylaşılır?
 
-- Takım numarasını yazarken arama bilgisayarınızdaki dizinde yapılır. Hayır’ı seçerseniz, kurulumda numarayı boş bırakırsanız veya kurulumu iptal ederseniz kayıt isteği gönderilmez. Örnek takımı kullanmak, mevcut klasörü açmak ve gözetimsiz kurulum da kayıt oluşturmaz.
-- Yeni bir takım için paylaşım varsayılan olarak açıktır. Windows kurulum programı tercihinizi bu bilgisayara kaydeder. Uygulamayı ilk açtığınızda kayıt hizmetine erişilebiliyorsa numara bir kez gönderilir. Uygulamada yeni bir takım açtığınızda klasör oluştuktan sonra, terminalde ise kurulum tamamlandıktan sonra gönderilir.
+- Takım numarasını yazarken arama bilgisayarınızdaki dizinde yapılır. Hayır seçili kalırsa, kurulumda numarayı boş bırakırsanız veya kurulumu iptal ederseniz kayıt isteği gönderilmez. Örnek takımı kullanmak, mevcut klasörü açmak ve gözetimsiz kurulum da kayıt oluşturmaz.
+- Yeni bir takım için paylaşım varsayılan olarak kapalıdır. Evet’i seçerseniz Windows kurulum programı tercihinizi bu bilgisayara kaydeder. Uygulamayı ilk açtığınızda kayıt hizmetine erişilebiliyorsa numara bir kez gönderilir. Uygulamada yeni bir takım açtığınızda klasör oluştuktan sonra, terminalde ise kurulum tamamlandıktan sonra gönderilir.
 - Kayıt isteğinde tek alan vardır, `team_number`. İstek `https://openteamhq.imc4191.org/v1/adopters` adresine gider. Adınız, konumunuz, dosyalarınız, sponsor bilgileriniz, yapay zekâ tercihleriniz, kullanım istatistikleriniz, GitHub hesabınız, cihaz kimliğiniz ve oturum bilgileriniz gönderilmez. Ağ altyapısı IP adresi gibi bağlantı bilgilerini işler. Kayıt uygulaması bunları saklamaz.
 - Hizmet, numarayı GitHub’daki [ADOPTERS.md](ADOPTERS.md) ve `community/adopters.json` dosyalarına ekler. GitHub değişiklik zamanını kaydeder. Herkes numaranın hangi takıma ait olduğunu bulabilir. Numara tek başına başvuranın yetkisini, takım büyüklüğünü, etkin kullanımı veya alınan desteği kanıtlamaz.
 - Tercihiniz ve sonuç bu cihazda tutulur. Bağlantı sorunu kurulumu durdurmaz. Otomatik tekrar yoktur. Yeniden denemeden önce listeyi kontrol edin. Hayır’ı seçmek daha önce yayımlanan bir kaydı kaldırmaz. Kaldırma talebi için 6. bölüme bakın. Eski sürümler, kopyalar ve herkese açık talepler görünmeye devam edebilir.

@@ -2,7 +2,7 @@ blank_issues_enabled: true
 contact_links:
   - name: One-Prompt AI Install Instructions (INSTALL.md)
     url: https://github.com/Inanc-Mechatronics-Club-4191/OpenTeamHQ/blob/main/INSTALL.md
-    about: Paste one prompt into your AI tool to set up OpenTeamHQ. Choose No to keep your team number private.
+    about: Paste one prompt into your AI tool to set up OpenTeamHQ. Your team number stays private unless you choose Yes.
   - name: Verified Adopting Teams (ADOPTERS.md)
     url: https://github.com/Inanc-Mechatronics-Club-4191/OpenTeamHQ/blob/main/ADOPTERS.md
     about: Browse FRC teams using OpenTeamHQ across countries and seasons.
