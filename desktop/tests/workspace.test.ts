@@ -345,3 +345,35 @@ test('new definitions need the partner team where FIRST asks for it, and old Ass
   const d = { ...newDraft('impact', 'Outreach'), eventIds: [old.event_id], body: 'We helped a team.' }
   assert.ok(review(d, w).open.some((c) => c.title === 'Reclassify the activity'))
 })
+test('Turkish headcounts are found with endings, adjectives and written numbers', () => {
+  const w = project().load()
+  const d = w.drafts[0]
+  const find = (body: string) =>
+    review({ ...d, body }, w).open.find((c) => /^local-(number|words)$/.test(c.id))
+  for (const [body, quote] of [
+    ['Atölyemize 142 öğrenci katıldı.', '142 öğrenci'],
+    ['Atölyemizde 142 öğrenciye ulaştık.', '142 öğrenciye'],
+    ['142 öğrenciyle robot yaptık.', '142 öğrenciyle'],
+    ['142 çocuğa robotik anlattık.', '142 çocuğa'],
+    ['142 kişiye ulaştık.', '142 kişiye'],
+    ['1.500 kişiye ulaştık.', '1.500 kişiye'],
+    ['142 kız öğrenci katıldı.', '142 kız öğrenci'],
+    ["200'den fazla öğrenci geldi.", "200'den fazla öğrenci"],
+    ['Yüz elli öğrenci katıldı.', 'Yüz elli öğrenci'],
+    ['142 öğrencimizle ve velilerle buluştuk.', '142 öğrencimizle'],
+    ['142 kişilik bir gruba anlattık.', '142 kişilik'],
+  ]) {
+    const c = find(body)
+    assert.equal(c?.quote, quote, body)
+    // Only the bare noun can be swapped without breaking its ending.
+    assert.equal(c?.suggestion, quote === '142 öğrenci' ? '124 katılımcı' : '', body)
+  }
+  for (const body of [
+    '124 öğrenciye ulaştık.',
+    "100'den fazla öğrenci geldi.",
+    'Bir öğrenci sunum yaptı.',
+    'Atölyede 5 kişisel hedef yazdık.',
+    'Son öğrenci de geldi.',
+  ])
+    assert.equal(find(body), undefined, body)
+})
