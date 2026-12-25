@@ -86,6 +86,8 @@ export const tables = {
     title: 'organization',
     columns:
       'sponsor_id,organization,category,stage,do_not_contact,warm_angle,owner_role,last_contact_date,next_action_date,next_action,source_ref,notes',
+    // Older files have no such columns. They are added when a row first needs them.
+    optional: 'decline_type,decline_reason,decline_note,ask_again_date,try_differently',
   },
   events: {
     file: 'outreach/events.csv',
@@ -96,6 +98,7 @@ export const tables = {
     title: 'title',
     columns:
       'event_id,season,date,title,first_category,hours,people_reached,teams_impacted,evidence_id,verification_notes',
+    optional: '',
   },
   grants: {
     file: 'outreach/grants.csv',
@@ -106,6 +109,7 @@ export const tables = {
     title: 'grant_name',
     columns:
       'grant_id,grant_name,funder,region_scope,deadline,status,award_range,currency,owner_role,requirements_summary,source_url',
+    optional: '',
   },
   ledger: {
     file: 'sponsors/impact-ledger.csv',
@@ -116,6 +120,7 @@ export const tables = {
     title: 'internal_ref',
     columns:
       'entry_id,season,date,internal_ref,type,currency,amount,fx_rate_to_usd,fx_date,usd_equivalent,attribution,shared_to_openteamhq,verification_ref,notes',
+    optional: '',
   },
 } as const
 export const notes = {
@@ -299,11 +304,21 @@ export function linkedVersions(d: Content, w: Workspace) {
 export function isHeld(row: Row) {
   return !/^(false|no|0)$/i.test((row.do_not_contact ?? '').trim())
 }
+export const declineTypes = ['never', 'not_now'] as const
+export const declineReasons = ['budget_cycle', 'not_a_fit', 'supports_another_team', 'other'] as const
+/** A "not now" opens again on its date. Every other refusal, including older ones without a type, stays closed. */
 export function noContact(row: Row) {
-  return isHeld(row) || ['declined', 'bounced'].includes(row.stage)
+  if (isHeld(row) || row.stage === 'bounced') return true
+  if (row.stage !== 'declined') return false
+  const date = row.ask_again_date ?? ''
+  return row.decline_type !== 'not_now' || !/^\d{4}-\d\d-\d\d$/.test(date) || date > day()
+}
+export function optionalColumns(table: Table) {
+  return tables[table].optional.split(',').filter(Boolean)
 }
 export function byName(a: string) {
   if (a === 'in_kind_fmv') return 'In-kind fair market value'
+  if (a === 'never') return 'Do not ask again'
   return a.replace(/_/g, ' ').replace(/^./, (x) => x.toLocaleUpperCase())
 }
 export function wordCount(body: string) {

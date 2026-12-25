@@ -17,6 +17,7 @@ import {
   snapshot,
   linkedVersions,
   noContact,
+  optionalColumns,
   type Draft,
   type Row,
   type Table,
@@ -52,8 +53,16 @@ const noteNames = Object.keys(notes) as Note[]
 const relative = (file: string) => 'knowledge/' + file
 const draftFile = (id: string) => draftDir + '/' + id + '.json'
 const teamFile = (id: string) => teamDir + '/' + id + '.json'
+const optional = new Set(tableNames.flatMap(optionalColumns))
+// A new, empty optional column must not make every earlier check look out of date.
 const rowVersion = (row: Row) =>
-  digest(JSON.stringify(Object.entries(row).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))))
+  digest(
+    JSON.stringify(
+      Object.entries(row)
+        .filter(([c, value]) => value || !optional.has(c))
+        .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)),
+    ),
+  )
 const contentVersion = (d: Draft) => digest(JSON.stringify(snapshot(d)))
 function checkReview(d: Draft, w: Workspace) {
   if (d.historyChecked && d.sponsorId && d.contactVersion !== w.rowVersions.sponsors[d.sponsorId])
@@ -375,6 +384,9 @@ export class Project {
     const fresh = emptyRow(table, rows)
     const update: Row = { ...existing }
     for (const c of spec.columns.split(',')) update[c] = row[c] ?? ''
+    for (const c of optionalColumns(table)) if (row[c] !== undefined) update[c] = row[c]
+    if (table === 'sponsors' && update.stage === 'declined' && update.decline_type === 'never')
+      update.do_not_contact = 'true'
     update[spec.key] = existingId || fresh[spec.key]
     if (
       table === 'events' &&

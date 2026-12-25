@@ -138,6 +138,16 @@ export function upcoming(w: Workspace) {
         owner: r.owner_role,
         date: r.next_action_date,
       })
+  for (const r of w.data.sponsors)
+    if (r.stage === 'declined' && r.decline_type === 'not_now' && !isHeld(r) && r.ask_again_date)
+      items.push({
+        type: 'sponsors',
+        id: r.sponsor_id,
+        title: r.organization,
+        action: 'Ask again',
+        owner: r.owner_role,
+        date: r.ask_again_date,
+      })
   for (const r of w.data.grants)
     if (!['submitted', 'awarded', 'declined'].includes(r.status) && r.deadline)
       items.push({

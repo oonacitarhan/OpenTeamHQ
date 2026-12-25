@@ -43,6 +43,7 @@ import { applyEdit, locate, onHold, review, selectedEvents } from '../shared/rev
 import { useDesk, type Tab } from './desk'
 import { ActionMenu, Alert, Button, dateLabel, Empty, IconButton, timeLabel, Toggle } from './common'
 import { Writer } from './writer'
+import { PastDecline } from './compose'
 
 function Headers({ d, locked }: { d: Draft; locked: boolean }) {
   const { change } = useDesk()
@@ -665,6 +666,7 @@ export function EditorScreen() {
                 </button>
               )}
             </div>
+            {sponsor && <PastDecline row={sponsor} />}
             {hold && (
               <Alert>
                 {uiText(
