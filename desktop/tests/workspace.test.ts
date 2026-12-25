@@ -1,11 +1,20 @@
 import { test } from 'node:test'
 import { strict as assert } from 'node:assert'
-import { mkdtempSync, readFileSync, writeFileSync, mkdirSync, symlinkSync, rmSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
+import {
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+  mkdirSync,
+  symlinkSync,
+  rmSync,
+} from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { initialize, Project, sampleTeam } from '../src/main/workspace'
 import { csvTable, csvText } from '../src/main/files'
-import { day, newDraft, tables, linkedVersions, stamp, type Table } from '../src/shared/model'
+import { day, newDraft, tables, linkedVersions, stamp, type Row, type Table } from '../src/shared/model'
 import { calendar } from '../src/main/calendar'
 import { uncheckedNumbers } from '../src/shared/claims'
 import { applyEdit, review, contactError } from '../src/shared/review'
@@ -309,6 +318,116 @@ test('CSV missing IDs and duplicate headers fail safely', () => {
   const template = emptyRow('grants', [])
   assert.throws(() => csvTable('grants', csvText('grants', [template, template])), /duplicate/)
   assert.throws(() => csvTable('grants', tables.grants.columns + ',grant_id\n'), /duplicate/)
+})
+test('two copies that both add an activity can be merged and repaired', () => {
+  const p = project(false)
+  const base = p.load().folder
+  const other = path.join(temp(), 'copy')
+  const git = (cwd: string, ...args: string[]) =>
+    spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.org', ...args], {
+      cwd,
+      encoding: 'utf8',
+    })
+  git(base, 'init', '-q', '-b', 'main')
+  git(base, 'add', '.')
+  git(base, 'commit', '-qm', 'base')
+  git(base, 'clone', '-q', base, other)
+  const add = (q: Project, title: string) => {
+    const w = q.load()
+    const row = { ...emptyRow('events', w.data.events), title, verification_notes: 'Sign-in sheet' }
+    q.saveRow('events', row, '', w.revisions.events)
+    git(q.root, 'commit', '-qam', title)
+  }
+  add(p, 'Library day')
+  const q = new Project(other)
+  add(q, 'Science fair')
+  git(base, 'pull', '-q', '--no-rebase', '--no-edit', other, 'main')
+  const file = path.join(base, 'knowledge/outreach/events.csv')
+  const marked = readFileSync(file, 'utf8')
+  assert.match(marked, /^<{7} /m)
+  const bothKept = marked.replace(/^(?:<{7}|={7}|>{7}).*\n/gm, '')
+  for (const text of [marked, marked.replaceAll('\n', '\r\n'), bothKept]) {
+    writeFileSync(file, text)
+    const w = p.load()
+    assert.equal(w.broken.events?.clashes?.length, 1)
+    const sponsor = { ...emptyRow('sponsors', []), organization: 'Demo ' + text.length }
+    p.saveRow('sponsors', sponsor, '', w.revisions.sponsors)
+    assert.throws(() => p.saveRow('events', emptyRow('events', []), '', w.revisions.events))
+    const [a, b] = w.broken.events!.clashes![0].map((c) => c.index)
+    assert.throws(() => p.repairTable('events', [], w.revisions.events), /at least one/)
+    const fixed = p.repairTable('events', [a, b], w.revisions.events)
+    assert.deepEqual(fixed.broken, {})
+    assert.deepEqual(
+      fixed.data.events.map((e) => [e.event_id, e.evidence_id, e.title]),
+      [
+        ['OUT-001', 'ID-001', 'Library day'],
+        ['OUT-002', 'ID-002', 'Science fair'],
+      ],
+    )
+    writeFileSync(file, text)
+    const one = p.repairTable('events', [b], w.revisions.events)
+    assert.deepEqual(
+      one.data.events.map((e) => e.title),
+      ['Science fair'],
+    )
+  }
+  const backups = path.join(base, 'raw/private/openteamhq/backups')
+  assert.ok(readdirSync(backups).some((f) => readFileSync(path.join(backups, f), 'utf8') === marked))
+})
+test('repairing clashing sponsors never lifts a contact hold', () => {
+  const p = project()
+  let w = p.load()
+  const open: Row = { ...emptyRow('sponsors', w.data.sponsors), organization: 'Demo open' }
+  w = p.saveRow('sponsors', open, '', w.revisions.sponsors)
+  const file = path.join(w.folder, 'knowledge/sponsors/pipeline.csv')
+  const text = readFileSync(file, 'utf8')
+  const line = text.split('\n').find((l) => l.includes('Demo open'))!
+  const stage = line.replace('prospect', 'declined').replace('Demo open', 'Demo refused')
+  assert.notEqual(stage, line.replace('Demo open', 'Demo refused'))
+  writeFileSync(file, text.trimEnd() + '\n' + stage + '\n')
+  w = p.load()
+  const [a, b] = w.broken.sponsors!.clashes![0].map((c) => c.index)
+  assert.throws(() => p.repairTable('sponsors', [a], w.revisions.sponsors), /must not be contacted/)
+  const { sponsors } = p.repairTable('sponsors', [a, b], w.revisions.sponsors).data
+  const id = open.sponsor_id
+  assert.equal(sponsors.find((s) => s.sponsor_id === id)?.organization, 'Demo refused')
+  assert.ok(sponsors.some((s) => s.organization === 'Demo open' && s.sponsor_id !== id))
+  writeFileSync(file, text.trimEnd() + '\n' + line.replace('prospect', 'declined') + '\n')
+  const revision = p.load().revisions.sponsors
+  assert.throws(() => p.repairTable('sponsors', [a, b], revision), /same sponsor/)
+  const one = p.repairTable('sponsors', [b], revision).data.sponsors
+  assert.deepEqual(
+    one.filter((s) => s.organization === 'Demo open').map((s) => s.stage),
+    ['declined'],
+  )
+})
+test('an unreadable table stays closed without locking the others, and broken sponsors stop contact', () => {
+  const p = project()
+  const { folder } = p.load()
+  const file = path.join(folder, 'knowledge/sponsors/pipeline.csv')
+  const good = readFileSync(file, 'utf8')
+  writeFileSync(file, good + '"open quote,\n')
+  let w = p.load()
+  assert.equal(w.broken.sponsors?.clashes, null)
+  assert.ok(w.data.events.length)
+  assert.match(
+    contactError(
+      w.drafts.find((d) => d.sponsorId)!,
+      w,
+    ),
+    /needs repair/,
+  )
+  const row = good.trimEnd().split('\n').at(-1)!
+  writeFileSync(file, good + row.replace('true', 'false') + '\n')
+  w = p.load()
+  assert.equal(w.broken.sponsors?.clashes?.length, 1)
+  assert.match(
+    contactError(
+      w.drafts.find((d) => d.sponsorId)!,
+      w,
+    ),
+    /needs repair/,
+  )
 })
 test('Impact essays follow the 2027 season file', () => {
   const w = project().load()

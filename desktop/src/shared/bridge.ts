@@ -52,6 +52,7 @@ export interface Bridge {
   reveal(key: string): Promise<void>
   saveDraft(key: string, draft: Draft): Promise<Pick<Draft, 'revision' | 'updated'>>
   saveRow(key: string, table: Table, row: Row, existingId: string, revision: string): Promise<Workspace>
+  repairTable(key: string, table: Table, keep: number[], revision: string): Promise<Workspace>
   saveNote(key: string, note: Note, contents: string, revision: string): Promise<Workspace>
   importSource(key: string, name: string): Promise<string>
   importFile(): Promise<AttachmentData | null>
