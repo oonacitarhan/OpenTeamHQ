@@ -16,6 +16,10 @@ import {
   stamp,
   snapshot,
   linkedVersions,
+  notApplicableSchema,
+  optionalColumns,
+  type NotApplicable,
+  noContact,
   type Draft,
   type Row,
   type Table,
@@ -23,10 +27,13 @@ import {
   type Note,
   type Workspace,
 } from '../shared/model'
-import { assertValidRow, emptyRow, fundingRow } from '../shared/records'
+import { assertValidRow, emptyRow, fundingRow, normal } from '../shared/records'
+import { findPhone } from '../shared/phone'
 import { onHold, review, blockers } from '../shared/review'
+import { forTeam, teamCopy, type TeamCopy } from '../shared/exchange'
 import {
   Conflict,
+  csvMerged,
   csvTable,
   csvText,
   digest,
@@ -34,19 +41,33 @@ import {
   isTemplate,
   put,
   read,
+  remove,
   revision,
   rootOf,
 } from './files'
 import { examples } from './sample'
 
 const draftDir = 'raw/private/openteamhq/drafts'
+const gapDir = 'knowledge/impact/not-applicable'
+const teamDir = 'knowledge/comms/shared-drafts'
+const backupDir = 'raw/private/openteamhq/backups'
 const sourceDir = 'knowledge/comms/drafts'
 const tableNames = Object.keys(tables) as Table[]
 const noteNames = Object.keys(notes) as Note[]
 const relative = (file: string) => 'knowledge/' + file
 const draftFile = (id: string) => draftDir + '/' + id + '.json'
+const gapFile = (key: string) => gapDir + '/' + digest(key).slice(0, 40) + '.json'
+const teamFile = (id: string) => teamDir + '/' + id + '.json'
+const optional = new Set(tableNames.flatMap(optionalColumns))
+// A new, empty optional column must not make every earlier check look out of date.
 const rowVersion = (row: Row) =>
-  digest(JSON.stringify(Object.entries(row).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))))
+  digest(
+    JSON.stringify(
+      Object.entries(row)
+        .filter(([c, value]) => value || !optional.has(c))
+        .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)),
+    ),
+  )
 const contentVersion = (d: Draft) => digest(JSON.stringify(snapshot(d)))
 function checkReview(d: Draft, w: Workspace) {
   if (d.historyChecked && d.sponsorId && d.contactVersion !== w.rowVersions.sponsors[d.sponsorId])
@@ -213,13 +234,27 @@ export class Project {
       language: String(t.team_language || 'en'),
     }
     const warnings: string[] = []
+    const broken: Workspace['broken'] = {}
     const data = {} as Workspace['data']
     const rowVersions = {} as Workspace['rowVersions']
     const texts = {} as Workspace['notes']
     const revisions = {} as Workspace['revisions']
     for (const n of tableNames) {
       const value = read(this.root, relative(tables[n].file))
-      const rows = csvTable(n, value).rows
+      let rows: Row[]
+      try {
+        rows = csvTable(n, value).rows
+      } catch (e) {
+        // One damaged table must not lock the whole folder.
+        const merged = csvMerged(n, value!)
+        const clashing = new Set(merged?.clashes.flat())
+        rows = merged?.rows.filter((_, i) => !clashing.has(i)) ?? []
+        broken[n] = {
+          message: (e as Error).message,
+          clashes:
+            merged && merged.clashes.map((g) => g.map((index) => ({ index, row: merged.rows[index] }))),
+        }
+      }
       data[n] = rows.filter((r) => !isTemplate(n, r))
       rowVersions[n] = Object.fromEntries(data[n].map((row) => [row[tables[n].key], rowVersion(row)]))
       if (rows.length !== data[n].length)
@@ -243,6 +278,31 @@ export class Project {
         warnings.push('Could not load ' + file + '. The original file has been left untouched.')
       }
     }
+    const notApplicable: NotApplicable[] = []
+    for (const file of skipDrafts ? [] : filenames(this.root, gapDir)) {
+      if (!/^[a-f0-9]{40}\.json$/.test(file)) continue
+      try {
+        const x = notApplicableSchema.parse(JSON.parse(read(this.root, gapDir + '/' + file)!))
+        if (gapFile(x.key) !== gapDir + '/' + file) throw Error('Filename does not match.')
+        if (x.reason) notApplicable.push(x)
+      } catch {
+        warnings.push('Could not load ' + file + '. The original file has been left untouched.')
+      }
+    }
+    const teamCopies: TeamCopy[] = []
+    const sharedIds: string[] = []
+    for (const file of skipDrafts ? [] : filenames(this.root, teamDir)) {
+      if (!file.endsWith('.json')) continue
+      sharedIds.push(file.slice(0, -5))
+      try {
+        const copy = teamCopy.parse(JSON.parse(read(this.root, teamDir + '/' + file)!))
+        if (copy.id + '.json' !== file) throw Error('Filename does not match draft ID.')
+        teamCopies.push(copy)
+      } catch {
+        warnings.push('Could not load ' + file + '. The original file has been left untouched.')
+      }
+    }
+    teamCopies.sort((a, b) => b.sharedAt.localeCompare(a.sharedAt))
     drafts.sort((a, b) => b.updated.localeCompare(a.updated))
     const imports = skipDrafts
       ? []
@@ -257,8 +317,12 @@ export class Project {
       notes: texts,
       revisions,
       rowVersions,
+      notApplicable,
       drafts,
+      teamCopies,
+      sharedIds,
       warnings,
+      broken,
       imports,
     }
     for (const d of drafts) checkReview(d, workspace)
@@ -307,6 +371,19 @@ export class Project {
     d.revision = put(this.root, file, serialize(d), d.revision)
     return { revision: d.revision, updated: d.updated }
   }
+  shareDraft(id: string, share: boolean, expected: string) {
+    const w = this.load()
+    const d = w.drafts.find((x) => x.id === id)
+    const file = teamFile(id)
+    // Withdrawing a copy always works, also during a contact hold.
+    if (share) {
+      if (!d || d.revision !== expected)
+        throw Error('The draft changed. Reload the folder and check it before sharing.')
+      if (onHold(d, w)) throw Error('Contact is on hold.')
+      put(this.root, file, JSON.stringify(forTeam(d), null, 2) + '\n', revision(read(this.root, file)))
+    } else remove(this.root, file)
+    return this.load()
+  }
   private privateRules() {
     const rules = 'raw/private/.gitignore'
     if (read(this.root, rules) === null) put(this.root, rules, '*\n', '')
@@ -324,6 +401,9 @@ export class Project {
     const fresh = emptyRow(table, rows)
     const update: Row = { ...existing }
     for (const c of spec.columns.split(',')) update[c] = row[c] ?? ''
+    for (const c of optionalColumns(table)) if (row[c] !== undefined) update[c] = row[c]
+    if (table === 'sponsors' && update.stage === 'declined' && update.decline_type === 'never')
+      update.do_not_contact = 'true'
     update[spec.key] = existingId || fresh[spec.key]
     if (
       table === 'events' &&
@@ -333,12 +413,74 @@ export class Project {
       update.evidence_id = fresh.evidence_id
     if (table === 'ledger' && update.currency !== 'USD' && update.fx_date && !update.fx_rate_to_usd)
       throw Error('Add a rate for this date or leave both fields blank.')
+    if (table === 'handover' && existing?.person && update.person && update.person !== existing.person) {
+      update.handed_over_from = existing.person
+      update.handover_date = day()
+      // The leaving season belonged to the previous person.
+      if (update.leaving_season === existing.leaving_season) update.leaving_season = ''
+      if (normal(update.backup) === normal(update.person)) update.backup = ''
+    }
     const saved = table === 'ledger' ? fundingRow(update) : update
     assertValidRow(table, saved, rows, existing)
     if (existing) rows[index] = saved
     else rows.push(saved)
     const next = csvText(table, rows, source)
     put(this.root, file, next, expected)
+    return this.load()
+  }
+  /** Shared with the team, one file for each gap. A blank reason puts the gap back. */
+  setAside(value: NotApplicable) {
+    const x = notApplicableSchema.parse(value)
+    if (findPhone(x.reason) || /\S+@\S+\.\S+/.test(x.reason))
+      throw Error('Remove phone numbers and email addresses from the reason.')
+    const file = gapFile(x.key)
+    put(this.root, file, JSON.stringify(x, null, 2) + '\n', revision(read(this.root, file)))
+    return this.load()
+  }
+  /** Rebuilds a table after a merge. `keep` lists the clashing rows to keep; extra ones get a new ID. */
+  repairTable(table: Table, keep: number[], expected: string) {
+    const spec = tables[table]
+    const file = relative(spec.file)
+    const source = read(this.root, file)
+    if (source === null || revision(source) !== expected) throw new Conflict(file)
+    const merged = csvMerged(table, source)
+    if (!merged) throw Error('Open this file in a text editor or restore an earlier version.')
+    const { rows, clashes } = merged
+    const kept = new Set(keep)
+    if (clashes.some((g) => !g.some((i) => kept.has(i))))
+      throw Error('Keep at least one version of every record.')
+    // A repair must not lift a contact hold: the held row stays and keeps the ID drafts point to.
+    const held = (i: number) => table === 'sponsors' && noContact(rows[i])
+    if (clashes.flat().some((i) => held(i) && !kept.has(i)))
+      throw Error('Keep every sponsor that must not be contacted.')
+    // Two versions of one organization: the open one would get a new ID and escape the hold.
+    const name = (i: number) => normal(rows[i].organization)
+    if (
+      clashes.some((g) =>
+        g.some((i) => kept.has(i) && !held(i) && g.some((j) => held(j) && name(i) === name(j))),
+      )
+    )
+      throw Error('These rows are the same sponsor. Keep only the version that must not be contacted.')
+    const clashing = new Set(clashes.flat())
+    const next = rows.filter((_, i) => !clashing.has(i))
+    for (const group of clashes)
+      for (const [n, i] of group
+        .filter((i) => kept.has(i))
+        .sort((a, b) => +held(b) - +held(a))
+        .entries()) {
+        const row = { ...rows[i] }
+        if (n || !row[spec.key].trim()) {
+          const fresh = emptyRow(table, [...rows, ...next])
+          row[spec.key] = fresh[spec.key]
+          if (table === 'events' && next.some((r) => r.evidence_id === row.evidence_id))
+            row.evidence_id = fresh.evidence_id
+        }
+        next.push(row)
+      }
+    next.sort((a, b) => a[spec.key].localeCompare(b[spec.key], 'en', { numeric: true }))
+    this.privateRules()
+    put(this.root, backupDir + '/' + stamp().replace(/[:.]/g, '-') + '-' + table + '.csv', source, '')
+    put(this.root, file, csvText(table, next, merged.text, true), expected)
     return this.load()
   }
   saveNote(n: Note, value: string, expected: string) {

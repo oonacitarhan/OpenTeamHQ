@@ -17,8 +17,9 @@ import type { ReportResult, ReportState } from '../../../registry/choices.mjs'
 import { reportMessages, type Language } from '../../../registry/language.mjs'
 import { activate, language, local, errorMessage } from './i18n'
 import type { Exchange } from '../shared/exchange'
+import { findGaps } from '../shared/gaps'
 import type { Connections } from '../main/providers'
-export type Page = 'editor' | 'drafts' | 'week' | 'brief' | 'settings' | 'ai' | Table
+export type Page = 'editor' | 'drafts' | 'week' | 'brief' | 'settings' | 'ai' | 'gaps' | Table
 export type Popup =
   | {
       type:
@@ -28,6 +29,7 @@ export type Popup =
   | { type: 'row'; table: Table; id?: string }
   | { type: 'status'; state: Draft['state'] }
   | { type: 'dismiss'; id: string }
+  | { type: 'gap'; key: string }
   | { type: 'exchange'; file: Exchange }
   | { type: 'restore'; index: number }
 export type Tab = 'review' | 'sources' | 'history'
@@ -58,6 +60,7 @@ export function useModel() {
   const [note, setNote] = useState<Note>('brief')
   const [popup, setPopup] = useState<Popup | null>(null)
   const [noteRevision, resetNote] = useState(0)
+  const [gaps, setGaps] = useState<ReturnType<typeof findGaps>>({ open: [], set_aside: [] })
   const [id, setId] = useState(''),
     [active, setActive] = useState(''),
     [operator, setOperator] = useState('PR lead')
@@ -171,6 +174,55 @@ export function useModel() {
     const n = setTimeout(() => setNotice(''), 3600)
     return () => clearTimeout(n)
   }, [notice])
+  // Gaps follow every change, but wait until typing stops.
+  const gapsBefore = useRef<{ workspace: string; keys: Set<string> } | null>(null)
+  useEffect(() => {
+    // A table that waits for repair has no rows, which would look like closed gaps.
+    if (!w || w.broken.events) return
+    const first = gapsBefore.current?.workspace !== w.key
+    const compare = () => {
+      const next = findGaps(w)
+      const keys = new Set(next.open.map((g) => g.key))
+      const old = gapsBefore.current
+      setGaps(next)
+      gapsBefore.current = { workspace: w.key, keys }
+      if (first || !old) return
+      const added = [...keys].filter((k) => !old.keys.has(k)).length
+      const closed = [...old.keys].filter((k) => !keys.has(k)).length
+      if (added || closed) tell(uiText('Gaps: {0} new, {1} closed', added, closed))
+    }
+    if (first) return compare()
+    const n = window.setTimeout(compare, 1500)
+    return () => window.clearTimeout(n)
+  }, [workspace])
+  // Bring in changes from disk only when no form or unsaved note could be overwritten.
+  const [changedOnDisk, setChangedOnDisk] = useState(0)
+  useEffect(
+    () => window.hq.onChange((key) => key === current.current?.key && setChangedOnDisk((n) => n + 1)),
+    [],
+  )
+  useEffect(() => {
+    if (!changedOnDisk || popup || unsavedPanel.current) return
+    let active = true
+    const load = async () => {
+      let before, next
+      do {
+        await flush()
+        before = current.current!
+        next = await window.hq.reload(before.key)
+        if (!active || unsavedPanel.current) return
+      } while (before !== current.current)
+      const records = (x: Workspace) => JSON.stringify([x.revisions, x.notApplicable, x.teamCopies])
+      if (records(before) === records(next)) return
+      update(next)
+      if (page === 'brief') resetNote((n) => n + 1)
+    }
+    // A failed save already shows its own message.
+    void load().catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [changedOnDisk, popup, page])
   async function drain() {
     try {
       while (pending.current.size) {
@@ -324,6 +376,19 @@ export function useModel() {
     const file = await window.hq.openReview(w.key)
     if (file) show({ type: 'exchange', file })
   }
+  async function shareDraft(share: boolean) {
+    await flush()
+    const d = current.current!.drafts.find((d) => d.id === id)!
+    update(await window.hq.shareDraft(w.key, d.id, share, d.revision))
+    show(null)
+    tell(
+      uiText(
+        share
+          ? 'Copy saved to knowledge/comms/shared-drafts. Commit and push it to reach the team.'
+          : 'Shared copy removed. Earlier Git commits can still contain it.',
+      ),
+    )
+  }
   async function output(format: Format) {
     await flush()
     const personal = ['markdown', 'email', 'text', 'pdf', 'review'].includes(format)
@@ -407,6 +472,7 @@ export function useModel() {
     checking,
     showReceipt,
     openReview,
+    shareDraft,
     output,
     active,
     setActive,
@@ -419,6 +485,7 @@ export function useModel() {
     note,
     setNote,
     noteRevision,
+    gaps,
     connections,
     setConnections,
     provider,

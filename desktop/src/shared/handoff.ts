@@ -1,4 +1,13 @@
-import { findSponsor, isHeld, isRetired, kinds, states, type Draft, type Workspace } from './model'
+import {
+  findSponsor,
+  isHeld,
+  kinds,
+  states,
+  tables,
+  type Draft,
+  type Workspace,
+  isRetired,
+} from './model'
 import { uncheckedNumbers } from './claims'
 import { onHold, review, selectedEvents } from './review'
 import { fundingTotals } from './records'
@@ -92,6 +101,11 @@ export function evidenceReport(w: Workspace) {
   return [
     '# ' + w.team.name + ' · Evidence report',
     w.demo ? 'Fictional sample workspace' : 'Private team report',
+    ...(['events', 'ledger'] as const)
+      .filter((t) => w.broken[t])
+      .map(
+        (t) => 'INCOMPLETE. ' + tables[t].file + ' needs repair, so some of its rows are missing here.',
+      ),
     'Check the primary evidence before using these figures. A blank count means unknown. Repeat participants can attend more than one event.',
     ...w.data.events.map((e) =>
       [
@@ -140,6 +154,16 @@ export function upcoming(w: Workspace) {
         action: r.next_action || 'Review relationship',
         owner: r.owner_role,
         date: r.next_action_date,
+      })
+  for (const r of w.data.sponsors)
+    if (r.stage === 'declined' && r.decline_type === 'not_now' && !isHeld(r) && r.ask_again_date)
+      items.push({
+        type: 'sponsors',
+        id: r.sponsor_id,
+        title: r.organization,
+        action: 'Ask again',
+        owner: r.owner_role,
+        date: r.ask_again_date,
       })
   for (const r of w.data.grants)
     if (!['submitted', 'awarded', 'declined'].includes(r.status) && r.deadline)

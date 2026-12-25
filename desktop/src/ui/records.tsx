@@ -1,4 +1,4 @@
-import { local, locale } from './i18n'
+import { errorMessage, fieldLabels, local, locale } from './i18n'
 import { t as uiText } from './i18n'
 import { useEffect, useRef, useState } from 'react'
 import {
@@ -17,6 +17,7 @@ import {
   Save,
   Search,
   UserRound,
+  UsersRound,
 } from 'lucide-react'
 import {
   byName,
@@ -25,6 +26,8 @@ import {
   grantStates,
   impactRules,
   isHeld,
+  noContact,
+  optionalColumns,
   isRetired,
   kinds,
   notes,
@@ -38,6 +41,7 @@ import {
 import { fundingTotals, normal } from '../shared/records'
 import { onHold, review } from '../shared/review'
 import { upcoming } from '../shared/handoff'
+import { handoverMap, type Work } from '../shared/handover'
 import {
   Alert,
   Button,
@@ -46,7 +50,9 @@ import {
   dateLabel,
   icons,
   pageIcons,
+  pages,
   timeLabel,
+  Toggle,
   useTask,
 } from './common'
 import { useDesk } from './desk'
@@ -62,6 +68,7 @@ export function DraftList() {
         ),
     )
     .sort((a, b) => b.updated.localeCompare(a.updated))
+  const fromTeam = w.teamCopies.filter((c) => !w.drafts.some((d) => d.id === c.id))
   return (
     <section className="surface">
       <div className="section-head">
@@ -166,6 +173,27 @@ export function DraftList() {
           )}
         </>
       )}
+      {fromTeam.length > 0 && (
+        <>
+          <h2>{uiText('Shared by the team')}</h2>
+          {fromTeam.map((file) => (
+            <button
+              className="agenda-item"
+              key={file.id}
+              onClick={() => show({ type: 'exchange', file })}
+            >
+              <UsersRound />
+              <span className="two-lines">
+                <strong>{file.title || uiText('Untitled draft')}</strong>
+                <small>{uiText(kinds[file.kind])}</small>
+              </span>
+              <span>{file.owner}</span>
+              <span>{dateLabel(file.sharedAt)}</span>
+              <ChevronRight />
+            </button>
+          ))}
+        </>
+      )}
       {w.imports.length > 0 && (
         <Button skin="line" onClick={() => show({ type: 'new' })}>
           <FolderOpen />
@@ -181,12 +209,14 @@ const headers: Record<Table, string[]> = {
   events: ['Activity', 'Category', 'People', 'Hours', 'Evidence', 'Date'],
   grants: ['Grant', 'Status', 'Owner', 'Range', 'Deadline'],
   ledger: ['Reference', 'Funding type', 'Status', 'Amount', 'Season', 'Date'],
+  handover: ['Role', 'Person', 'Leaving after', 'Backup', 'Handover date'],
 }
 const options: Record<Table, readonly string[]> = {
   sponsors: [...stages, 'on hold'],
   events: [...categories, ...impactRules.retiredDefinitions],
   grants: grantStates,
   ledger: ['cash', 'grant', 'in_kind_fmv'],
+  handover: ['leaving', 'no backup'],
 }
 const detail: Record<Table, string> = {
   sponsors:
@@ -196,6 +226,8 @@ const detail: Record<Table, string> = {
   events: 'Log completed outreach with a counting method and evidence ID. Leave unknown counts blank.',
   ledger:
     'Keep pledges separate from deliveries. Use a receipt or written confirmation for each record.',
+  handover:
+    'See which work needs a new owner before someone graduates. This page lists work, not performance.',
 }
 function rowValues(t: Table, r: Row) {
   switch (t) {
@@ -224,6 +256,14 @@ function rowValues(t: Table, r: Row) {
         [r.award_range, r.currency].filter(Boolean).join(' '),
         dateLabel(r.deadline, true),
       ]
+    case 'handover':
+      return [
+        r.role_id,
+        r.person || '—',
+        r.leaving_season || '—',
+        r.backup || '—',
+        dateLabel(r.handover_date, true),
+      ]
     case 'ledger':
       return [
         r.entry_id,
@@ -238,7 +278,125 @@ function rowValues(t: Table, r: Row) {
 function matches(t: Table, r: Row, key: string) {
   if (!key) return true
   if (key === 'on hold') return isHeld(r)
+  if (t === 'handover') return !key || (key === 'leaving' ? !!r.leaving_season : !r.backup)
   return r[{ sponsors: 'stage', events: 'first_category', grants: 'status', ledger: 'type' }[t]] === key
+}
+export function Repair({ table }: { table: Table }) {
+  const { w, update, tell, flush } = useDesk()
+  const { message, clashes } = w.broken[table]!
+  const [dropped, setDropped] = useState<number[]>([])
+  const task = useTask()
+  const columns = [...tables[table].columns.split(','), ...optionalColumns(table)]
+  const save = () =>
+    task.run(async () => {
+      await flush()
+      const keep = clashes!.flat().flatMap(({ index }) => (dropped.includes(index) ? [] : [index]))
+      update(await window.hq.repairTable(w.key, table, keep, w.revisions[table]))
+      tell(uiText('Table repaired. The earlier file is in raw/private/openteamhq/backups.'))
+    })
+  return (
+    <>
+      <Alert>
+        <strong>{uiText('This table is read-only until it is repaired.')}</strong>{' '}
+        {errorMessage(message)}{' '}
+        {clashes
+          ? uiText(
+              'Two people probably added records at the same time. Keep both if they are different records: the second gets a new ID. If they are two versions of one record, clear the one you do not want.',
+            )
+          : uiText('Open this file in a text editor or restore an earlier version.')}
+      </Alert>
+      {clashes?.map((group, g) => (
+        <fieldset className="repair" key={g}>
+          <legend>{group[0].row[tables[table].key] || uiText('Missing ID')}</legend>
+          {group.map(({ index, row }) => (
+            <Toggle
+              key={index}
+              checked={!dropped.includes(index)}
+              disabled={table === 'sponsors' && noContact(row)}
+              onChange={(keep) =>
+                setDropped(keep ? dropped.filter((i) => i !== index) : [...dropped, index])
+              }
+            >
+              <strong>{row[tables[table].title]}</strong>
+              {table === 'sponsors' && noContact(row) && (
+                <small>{uiText('Must stay: this sponsor must not be contacted.')}</small>
+              )}
+              <small>
+                {columns
+                  .slice(1)
+                  .filter((c) => row[c] && c !== tables[table].title)
+                  .map((c) => uiText(fieldLabels[c] ?? c) + ': ' + row[c])
+                  .join(' · ')}
+              </small>
+            </Toggle>
+          ))}
+        </fieldset>
+      ))}
+      {clashes && (
+        <>
+          <p className="hint">
+            {uiText(
+              'Drafts keep pointing to the record that keeps the ID. Check linked drafts afterwards.',
+            )}
+          </p>
+          {task.error && <Alert>{task.error}</Alert>}
+          <Button
+            skin="primary"
+            disabled={task.busy || clashes.some((g) => g.every(({ index }) => dropped.includes(index)))}
+            onClick={save}
+          >
+            <Save />
+            {uiText('Save repaired table')}
+          </Button>
+        </>
+      )}
+    </>
+  )
+}
+function HandoverWork() {
+  const { w, go, show } = useDesk()
+  const { roles, unlisted } = handoverMap(w)
+  const open = (x: Work) =>
+    x.type === 'drafts'
+      ? go('editor', x.id)
+      : x.type === 'loops'
+        ? go('brief', '', 'loops')
+        : show({ type: 'row', table: x.type, id: x.id })
+  return (
+    <>
+      {roles
+        .filter((r) => r.leaving)
+        .map((r) => (
+          <section key={r.role.role_id}>
+            <h2>
+              {r.role.role} · {r.role.leaving_season}
+            </h2>
+            {r.uncovered && (
+              <Alert>
+                {uiText('No backup. {0} items lose their owner after this season.', r.work.length)}
+              </Alert>
+            )}
+            {!r.work.length && <p>{uiText('No open work is linked to this role.')}</p>}
+            {r.work.map((x) => {
+              const Icon = x.type === 'loops' ? ListChecks : pageIcons[x.type]
+              return (
+                <button className="agenda-item" key={x.type + x.id} onClick={() => open(x)}>
+                  <Icon />
+                  <span>{x.title || uiText('Untitled draft')}</span>
+                  <span>{uiText(x.type === 'loops' ? 'Open loops' : pages[x.type])}</span>
+                  <ChevronRight />
+                </button>
+              )
+            })}
+          </section>
+        ))}
+      {unlisted.length > 0 && (
+        <p className="hint">
+          {uiText('Roles in your records without a person here:')} {unlisted.join(', ')}
+        </p>
+      )}
+    </>
+  )
 }
 export function Records({ table: t }: { table: Table }) {
   const { w, show, query, filter, setFilter, run, output, go } = useDesk()
@@ -253,6 +411,7 @@ export function Records({ table: t }: { table: Table }) {
     grants: 'deadline',
     events: 'date',
     ledger: 'date',
+    handover: 'handover_date',
   }
   const get = (r: Row) =>
     sort.index === 0
@@ -262,6 +421,7 @@ export function Records({ table: t }: { table: Table }) {
         : rowValues(t, r)[sort.index]
   if (sort.index >= 0)
     rows.sort((a, b) => get(a).localeCompare(get(b), undefined, { numeric: true }) * sort.order)
+  const broken = !!w.broken[t]
   const add = () => show({ type: 'row', table: t })
   const totals = t === 'ledger' ? fundingTotals(rows) : []
   return (
@@ -275,13 +435,24 @@ export function Records({ table: t }: { table: Table }) {
               {uiText('Evidence report')}
             </Button>
           )}
-          <Button skin="primary" onClick={add}>
+          {t === 'handover' && (
+            <Button
+              skin="line"
+              disabled={!w.data.handover.some((r) => r.leaving_season)}
+              onClick={() => run(() => output('handover'))}
+            >
+              <Download />
+              {uiText('Interview questions')}
+            </Button>
+          )}
+          <Button skin="primary" disabled={broken} onClick={add}>
             <Plus />
             {uiText('Add ' + meta.singular)}
           </Button>
         </div>
       </div>
       <p className="description">{uiText(detail[t])}</p>
+      {broken && <Repair key={w.revisions[t]} table={t} />}
       <div className="toolbar">
         <FilterBox
           label={local('Search ' + meta.label.toLowerCase(), uiText(meta.label) + ' içinde ara')}
@@ -346,7 +517,7 @@ export function Records({ table: t }: { table: Table }) {
             <tbody>
               {rows.map((r) => {
                 const [sub, ...values] = rowValues(t, r),
-                  held = t === 'sponsors' && (isHeld(r) || ['bounced', 'declined'].includes(r.stage))
+                  held = t === 'sponsors' && noContact(r)
                 const overdue =
                   ['sponsors', 'grants'].includes(t) &&
                   r[dates[t]] &&
@@ -355,9 +526,9 @@ export function Records({ table: t }: { table: Table }) {
                   !['declined', 'submitted', 'awarded'].includes(r.status || r.stage)
                 const open = () => show({ type: 'row', table: t, id: r[meta.key] })
                 return (
-                  <tr key={r[meta.key]} onClick={open}>
+                  <tr key={r[meta.key]} onClick={broken ? undefined : open}>
                     <td>
-                      <button className="row-main">
+                      <button className="row-main" disabled={broken}>
                         {held ? <LockKeyhole /> : <Icon />}
                         <span>
                           {r[meta.title]}
@@ -367,7 +538,7 @@ export function Records({ table: t }: { table: Table }) {
                     </td>
                     {values.map((v, i) => (
                       <td key={i} className={overdue && i === values.length - 1 ? 'overdue' : ''}>
-                        {i === 0 && t !== 'events' && t !== 'ledger' ? (
+                        {i === 0 && t !== 'events' && t !== 'ledger' && t !== 'handover' ? (
                           <span className={'state ' + (held ? 'hold' : '')}>
                             <span className={'dot ' + (held ? 'hold' : r.stage || r.status)} />
                             {v}
@@ -378,11 +549,12 @@ export function Records({ table: t }: { table: Table }) {
                       </td>
                     ))}
                     <td className="actions-cell">
-                      {held || t === 'ledger' ? (
+                      {held || t === 'ledger' || t === 'handover' ? (
                         <ChevronRight />
                       ) : (
                         <Button
                           skin="quiet"
+                          disabled={broken}
                           onClick={(e) => {
                             e.stopPropagation()
                             show(
@@ -412,7 +584,7 @@ export function Records({ table: t }: { table: Table }) {
             w.data[t].length ? uiText('No matching records') : uiText('Add your first ' + meta.singular)
           }
           action={
-            <Button skin="line" onClick={add}>
+            <Button skin="line" disabled={broken} onClick={add}>
               <Plus />
               {uiText('Add ' + meta.singular)}
             </Button>
@@ -432,6 +604,7 @@ export function Records({ table: t }: { table: Table }) {
         </span>
         <span>knowledge/{meta.file}</span>
       </div>
+      {t === 'handover' && <HandoverWork />}
       {t === 'ledger' && !!totals.length && (
         <>
           <h2>{uiText('Totals in original currencies')}</h2>
@@ -527,7 +700,7 @@ export function Week() {
                   >
                     <Icon />
                     <span className="two-lines">
-                      <strong>{item.action}</strong>
+                      <strong>{item.action === 'Ask again' ? uiText(item.action) : item.action}</strong>
                       <small>{item.title}</small>
                     </span>
                     <span className="row">

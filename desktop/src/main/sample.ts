@@ -3,7 +3,7 @@ import { emptyRow } from '../shared/records'
 import { turkishExamples } from './sample-tr'
 
 export function examples(language = 'en') {
-  const data: Record<Table, Row[]> = { sponsors: [], events: [], grants: [], ledger: [] }
+  const data: Record<Table, Row[]> = { sponsors: [], events: [], grants: [], ledger: [], handover: [] }
   const create = (t: Table, entry: Row) => data[t].push({ ...emptyRow(t, data[t]), ...entry })
   const byAge = (drafts: Draft[]) =>
     drafts.map((d, i) => ({ ...d, updated: new Date(Date.parse(stamp()) - i * 60000).toISOString() }))
@@ -72,12 +72,14 @@ export function examples(language = 'en') {
     date: day(-12),
     hours: '36',
     people_reached: '124',
+    evidence_level: 'verifiable',
     verification_notes: 'Library check-in count, one ticket per participant. Demo record LIB-14.',
   })
   create('events', {
     title: 'Rookie team office hours',
     first_category: 'Mentored',
     teams_impacted: '2',
+    evidence_level: 'team_record',
     date: day(-8),
     hours: '16',
     verification_notes: 'Regular weekly sessions. Partner confirmation pending.',
@@ -87,6 +89,7 @@ export function examples(language = 'en') {
     date: day(-20),
     hours: '28',
     people_reached: '86',
+    evidence_level: 'team_record',
     verification_notes: 'Count from individual activity cards, filed under MD-3.',
   })
   create('grants', {
@@ -107,6 +110,8 @@ export function examples(language = 'en') {
     requirements_summary: 'Check whether bus hire qualifies.',
     source_url: 'https://example.org/travel',
   })
+  create('handover', { role: 'PR lead', person: 'Deniz', leaving_season: season })
+  create('handover', { role: 'Partnerships', person: 'M.', backup: 'Ada' })
   create('ledger', {
     date: day(-4),
     internal_ref: 'SP-002',

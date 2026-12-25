@@ -1,8 +1,10 @@
 import { z } from 'zod'
+import type { TeamCopy } from './exchange'
 import season from '../../../seasons/current.json'
 
 // FIRST rules that change each season live in seasons/current.json, not here.
 export const impactRules = season.impact
+export const impactSeason = season.season
 
 export const stages = [
   'prospect',
@@ -20,6 +22,22 @@ export const stages = [
   'dormant',
 ] as const
 export const categories = impactRules.definitions.map((d) => d.name)
+/** This app's own scale, weakest first. It is not a FIRST rating. */
+export const evidenceLevels = [
+  'none',
+  'estimate',
+  'team_record',
+  'verifiable',
+  'partner_confirmed',
+] as const
+export type EvidenceLevel = (typeof evidenceLevels)[number]
+export const levelNames: Record<EvidenceLevel, string> = {
+  none: 'No evidence',
+  estimate: 'Estimate',
+  team_record: 'Team record',
+  verifiable: 'Verifiable record',
+  partner_confirmed: 'Confirmed by the partner',
+}
 export const isRetired = (category: string) => impactRules.retiredDefinitions.includes(category)
 export const grantStates = [
   'researching',
@@ -83,6 +101,8 @@ export const tables = {
     title: 'organization',
     columns:
       'sponsor_id,organization,category,stage,do_not_contact,warm_angle,owner_role,last_contact_date,next_action_date,next_action,source_ref,notes',
+    // Older files have no such columns. They are added when a row first needs them.
+    optional: 'decline_type,decline_reason,decline_note,ask_again_date,try_differently',
   },
   events: {
     file: 'outreach/events.csv',
@@ -93,6 +113,8 @@ export const tables = {
     title: 'title',
     columns:
       'event_id,season,date,title,first_category,hours,people_reached,teams_impacted,evidence_id,verification_notes',
+    // Older files have no such columns. They are added when a row first needs them.
+    optional: 'evidence_level',
   },
   grants: {
     file: 'outreach/grants.csv',
@@ -103,6 +125,7 @@ export const tables = {
     title: 'grant_name',
     columns:
       'grant_id,grant_name,funder,region_scope,deadline,status,award_range,currency,owner_role,requirements_summary,source_url',
+    optional: '',
   },
   ledger: {
     file: 'sponsors/impact-ledger.csv',
@@ -113,6 +136,17 @@ export const tables = {
     title: 'internal_ref',
     columns:
       'entry_id,season,date,internal_ref,type,currency,amount,fx_rate_to_usd,fx_date,usd_equivalent,attribution,shared_to_openteamhq,verification_ref,notes',
+    optional: '',
+  },
+  handover: {
+    file: 'people/handover.csv',
+    label: 'Handover',
+    singular: 'role',
+    key: 'role_id',
+    prefix: 'RL',
+    title: 'role',
+    columns: 'role_id,role,person,leaving_season,backup,handed_over_from,handover_date',
+    optional: '',
   },
 } as const
 export const notes = {
@@ -124,6 +158,14 @@ export const notes = {
   roles: { name: 'Team roles', file: 'people/roles.md' },
 } as const
 export type Table = keyof typeof tables
+export const notApplicableSchema = z.object({
+  key: z.string().min(1).max(25000),
+  // Blank puts the gap back in the list.
+  reason: z.string().trim().max(600),
+  by: short,
+  at: short,
+})
+export type NotApplicable = z.infer<typeof notApplicableSchema>
 export type Note = keyof typeof notes
 
 export const commentSchema = z.object({
@@ -210,6 +252,12 @@ export const newTeamSchema = z.object({
   language: z.string().regex(/^[a-z]{2,3}$/),
 })
 export type Team = z.infer<typeof newTeamSchema>
+/** A table that could not be read normally. Its other rows stay visible, but nothing can be saved to it. */
+export type BrokenTable = {
+  message: string
+  /** Null when only an editor can fix the file. */
+  clashes: { index: number; row: Row }[][] | null
+}
 export type Workspace = {
   key: string
   folder: string
@@ -220,9 +268,14 @@ export type Workspace = {
   notes: Record<Note, string>
   revisions: Record<Note | Table, string>
   drafts: Draft[]
+  teamCopies: TeamCopy[]
+  /** Every copy on disk, including files that cannot be read. */
+  sharedIds: string[]
   warnings: string[]
+  broken: Partial<Record<Table, BrokenTable>>
   imports: string[]
   rowVersions: Record<Table, Record<string, string>>
+  notApplicable: NotApplicable[]
 }
 export type Session = { workspace: Workspace | null; lastError: string; version: string }
 export function newDraft(kind: Kind, owner: string): Draft {
@@ -288,8 +341,21 @@ export function linkedVersions(d: Content, w: Workspace) {
 export function isHeld(row: Row) {
   return !/^(false|no|0)$/i.test((row.do_not_contact ?? '').trim())
 }
+export const declineTypes = ['never', 'not_now'] as const
+export const declineReasons = ['budget_cycle', 'not_a_fit', 'supports_another_team', 'other'] as const
+/** A "not now" opens again on its date. Every other refusal, including older ones without a type, stays closed. */
+export function noContact(row: Row) {
+  if (isHeld(row) || row.stage === 'bounced') return true
+  if (row.stage !== 'declined') return false
+  const date = row.ask_again_date ?? ''
+  return row.decline_type !== 'not_now' || !/^\d{4}-\d\d-\d\d$/.test(date) || date > day()
+}
+export function optionalColumns(table: Table) {
+  return tables[table].optional.split(',').filter(Boolean)
+}
 export function byName(a: string) {
   if (a === 'in_kind_fmv') return 'In-kind fair market value'
+  if (a === 'never') return 'Do not ask again'
   return a.replace(/_/g, ' ').replace(/^./, (x) => x.toLocaleUpperCase())
 }
 export function essayQuestion(d: Content) {

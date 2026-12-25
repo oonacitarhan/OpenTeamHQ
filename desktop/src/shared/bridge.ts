@@ -7,6 +7,7 @@ import {
   type Team,
   type Workspace,
   type Provider,
+  type NotApplicable,
 } from './model'
 import type { RequestOptions } from './assistant'
 import type { FeedbackFile, Exchange } from './exchange'
@@ -25,6 +26,7 @@ export const formats = [
   'review',
   'feedback',
   'calendar',
+  'handover',
 ] as const
 export type Format = (typeof formats)[number]
 export interface AttachmentData {
@@ -52,7 +54,10 @@ export interface Bridge {
   reveal(key: string): Promise<void>
   saveDraft(key: string, draft: Draft): Promise<Pick<Draft, 'revision' | 'updated'>>
   saveRow(key: string, table: Table, row: Row, existingId: string, revision: string): Promise<Workspace>
+  repairTable(key: string, table: Table, keep: number[], revision: string): Promise<Workspace>
   saveNote(key: string, note: Note, contents: string, revision: string): Promise<Workspace>
+  setAside(key: string, value: NotApplicable): Promise<Workspace>
+  onChange(handler: (key: string) => void): () => void
   importSource(key: string, name: string): Promise<string>
   importFile(): Promise<AttachmentData | null>
   attachments(): Promise<string[]>
@@ -63,6 +68,7 @@ export interface Bridge {
     feedback?: FeedbackFile,
   ): Promise<string | null>
   openReview(key: string): Promise<Exchange | null>
+  shareDraft(key: string, id: string, share: boolean, revision: string): Promise<Workspace>
   copyBody(key: string, id: string, revision: string): Promise<void>
   connections(): Promise<Connections>
   installGoogle(): Promise<void>

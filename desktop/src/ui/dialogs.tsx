@@ -1,7 +1,7 @@
 import { t as uiText } from './i18n'
 import { useState } from 'react'
 import { TeamFields, teamFor } from './welcome'
-import { language } from './i18n'
+import { errorMessage, language } from './i18n'
 import { validNumber } from '../../../registry/client.mjs'
 import { ListingOptions, useListingStep, PolicyLinks } from './sharing'
 import {
@@ -17,6 +17,7 @@ import {
   MessageSquarePlus,
   RotateCcw,
   Search,
+  UsersRound,
 } from 'lucide-react'
 import { stamp, kinds, states, tables, linkedVersions, type Draft, type Team } from '../shared/model'
 import type { Format } from '../shared/bridge'
@@ -35,10 +36,12 @@ import {
   Toggle,
   useTask,
 } from './common'
+import { GapDialog } from './gaps'
 import { RowDialog } from './row-dialog'
 import { Compose } from './compose'
 import { Diff } from './editor'
 import { ExchangeDialog } from './exchange'
+import { forTeam, sameCopy, type TeamCopy } from '../shared/exchange'
 
 function WorkspaceDialog() {
   const { w, switchTeam, reports, setupTeam } = useDesk()
@@ -285,9 +288,20 @@ function Operator() {
   )
 }
 function ExportDialog() {
-  const { draft, w, output, show, tell, flush, getDraft } = useDesk()
+  const { draft, w, output, show, tell, flush, getDraft, shareDraft } = useDesk()
   const d = draft!
-  const [chosen, select] = useState<Format>('pdf')
+  const [chosen, select] = useState<Format | 'team'>('pdf')
+  const [checked, setChecked] = useState(false)
+  const shared = w.sharedIds.includes(d.id)
+  const onDisk = w.teamCopies.find((c) => c.id === d.id)
+  let copyForTeam: TeamCopy | null = null
+  let problem = ''
+  try {
+    copyForTeam = forTeam(d)
+  } catch (e) {
+    problem = (e as Error).message
+  }
+  const current = !!onDisk && !!copyForTeam && sameCopy(onDisk, copyForTeam)
   const task = useTask()
   const canEmail =
     d.state === 'reviewed' &&
@@ -305,6 +319,16 @@ function ExportDialog() {
       icon: MessageSquarePlus,
       heading: 'Review file',
       detail: 'One .othq file for someone to annotate and return. Includes title, subject and body.',
+    },
+    {
+      id: 'team',
+      icon: UsersRound,
+      heading: 'Share with the team',
+      detail: shared
+        ? current
+          ? 'A copy is in the team folder.'
+          : 'The team folder has an earlier or unreadable version.'
+        : 'Off. Puts a read-only copy in the team folder, where Git can carry it.',
     },
     {
       id: 'markdown',
@@ -352,7 +376,7 @@ function ExportDialog() {
               key={c.id}
               disabled={c.id === 'email' && !canEmail}
               aria-pressed={c.id === chosen}
-              onClick={() => select(c.id as Format)}
+              onClick={() => select(c.id as Format | 'team')}
             >
               <c.icon />
               <span>
@@ -369,6 +393,35 @@ function ExportDialog() {
               'Share privately. The reviewer opens the .othq file in Drafts → Open review file, even in the demo workspace. Import their feedback from the same menu.',
             )}
           </p>
+        )}
+        {chosen === 'team' && (
+          <>
+            <Alert>
+              {uiText(
+                'This app cannot tell whether your repository is private. Everyone who can open it, and its history, can read this copy.',
+              )}
+            </Alert>
+            <p>
+              {uiText(
+                'The copy has no recipients, attachments, comments or history. Email addresses and phone numbers in the text are masked. Names and private details are not, so read it first.',
+              )}
+            </p>
+            {problem && <Alert>{errorMessage(problem)}</Alert>}
+            {copyForTeam && (
+              <textarea
+                className="review-text"
+                aria-label={uiText('Copy for the team')}
+                readOnly
+                rows={6}
+                value={[copyForTeam.title, copyForTeam.owner, copyForTeam.subject, copyForTeam.body]
+                  .filter(Boolean)
+                  .join('\n\n')}
+              />
+            )}
+            <Toggle checked={checked} onChange={setChecked}>
+              {uiText('Only our team can open this repository or folder, and I read the copy.')}
+            </Toggle>
+          </>
         )}
         {d.attachments.length > 0 && (
           <p>
@@ -391,14 +444,32 @@ function ExportDialog() {
           <ClipboardCopy />
           {uiText('Copy body')}
         </Button>
-        <Button
-          skin="primary"
-          disabled={task.busy || onHold(d, w)}
-          onClick={() => task.run(() => output(chosen))}
-        >
-          <Download />
-          {task.busy ? uiText('Saving…') : uiText('Save file')}
-        </Button>
+        {chosen === 'team' ? (
+          <>
+            {shared && (
+              <Button disabled={task.busy} onClick={() => task.run(() => shareDraft(false))}>
+                {uiText('Stop sharing')}
+              </Button>
+            )}
+            <Button
+              skin="primary"
+              disabled={task.busy || !checked || !copyForTeam || current || onHold(d, w)}
+              onClick={() => task.run(() => shareDraft(true))}
+            >
+              <UsersRound />
+              {shared ? uiText('Update shared copy') : uiText('Share copy')}
+            </Button>
+          </>
+        ) : (
+          <Button
+            skin="primary"
+            disabled={task.busy || onHold(d, w)}
+            onClick={() => task.run(() => output(chosen))}
+          >
+            <Download />
+            {task.busy ? uiText('Saving…') : uiText('Save file')}
+          </Button>
+        )}
       </div>
     </Dialog>
   )
@@ -564,6 +635,7 @@ export function Popups() {
   if (popup.type === 'operator') return <Operator />
   if (popup.type === 'search') return <SearchDialog />
   if (popup.type === 'row') return <RowDialog table={popup.table} id={popup.id} />
+  if (popup.type === 'gap') return <GapDialog id={popup.key} />
   if (popup.type === 'new') return <Compose start={popup} />
   if (!draft) return null
   if (popup.type === 'metadata') return <Compose start={undefined} />

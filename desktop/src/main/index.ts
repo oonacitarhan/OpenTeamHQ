@@ -117,8 +117,29 @@ function useProject(project: Project): Workspace {
   const before = read(root, 'workspace.json')
   if (before !== JSON.stringify({ folder: data.folder }))
     put(root, 'workspace.json', JSON.stringify({ folder: data.folder }), revision(before))
+  if (current?.key !== project.key) watchRecords(project)
   current = project
   return data
+}
+let watcher: fs.FSWatcher | null = null
+/** Someone else's edit, a folder sync or a git pull. The window reloads and compares the records. */
+function watchRecords(project: Project) {
+  watcher?.close()
+  watcher = null
+  let timer: NodeJS.Timeout | undefined
+  try {
+    watcher = fs.watch(path.join(project.root, 'knowledge'), { recursive: true }, () => {
+      clearTimeout(timer)
+      timer = setTimeout(() => {
+        if (current === project && !window.isDestroyed())
+          window.webContents.send('workspace:changed', project.key)
+      }, 700)
+    })
+    // Some network folders cannot be watched. The reload button still works there.
+    watcher.on('error', () => watcher?.close())
+  } catch {
+    watcher = null
+  }
 }
 function demo() {
   const name = samplePath()
@@ -180,7 +201,7 @@ const trusted = (e: IpcMainInvokeEvent) =>
   e.sender === window.webContents &&
   e.senderFrame === window.webContents.mainFrame &&
   e.senderFrame.url === homeURL
-function bind<K extends Exclude<keyof Bridge, 'dirty' | 'onDownload'>>(
+function bind<K extends Exclude<keyof Bridge, 'dirty' | 'onDownload' | 'onChange'>>(
   name: K,
   fn: (...args: Parameters<Bridge[K]>) => ReturnType<Bridge[K]> | Awaited<ReturnType<Bridge[K]>>,
 ) {
@@ -266,6 +287,7 @@ function register() {
     if (r) throw Error('Could not open this folder.')
   })
   bind('saveDraft', (key, d) => project(key).saveDraft(draftSchema.parse(d)))
+  bind('setAside', (key, value) => project(key).setAside(value))
   bind('saveNote', (key, n, text, v) =>
     project(key).saveNote(
       z.enum(Object.keys(notes) as (keyof typeof notes)[]).parse(n),
@@ -278,6 +300,13 @@ function register() {
       z.enum(Object.keys(tables) as (keyof typeof tables)[]).parse(t),
       z.record(z.string().max(150), z.string().max(20000)).parse(r),
       z.string().max(300).parse(id),
+      v,
+    ),
+  )
+  bind('repairTable', (key, t, keep, v) =>
+    project(key).repairTable(
+      z.enum(Object.keys(tables) as (keyof typeof tables)[]).parse(t),
+      z.array(z.number().int().nonnegative()).max(10000).parse(keep),
       v,
     ),
   )
@@ -333,6 +362,9 @@ function register() {
       format === 'feedback' ? feedbackFile.parse(feedback) : undefined,
       interfaceLanguage,
     ),
+  )
+  bind('shareDraft', (key, id, share, version) =>
+    project(key).shareDraft(draftSchema.shape.id.parse(id), z.boolean().parse(share), version),
   )
   bind('copyBody', (key, id, version) => {
     const w = project(key).load()

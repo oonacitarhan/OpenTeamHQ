@@ -3,7 +3,7 @@ import path from 'node:path'
 import { createHash, randomUUID } from 'node:crypto'
 import { parse } from 'csv-parse/sync'
 import { stringify } from 'csv-stringify/sync'
-import { tables, type Row, type Table } from '../shared/model'
+import { optionalColumns, tables, type Row, type Table } from '../shared/model'
 
 export function digest(value: string) {
   return createHash('sha256').update(value).digest('hex')
@@ -84,6 +84,10 @@ export function put(root: string, file: string, value: string, expected: string)
     if (fs.existsSync(staging)) fs.unlinkSync(staging)
   }
 }
+export function remove(root: string, file: string) {
+  if (rootOf(root) !== root) throw Error('The workspace moved. Open the folder again.')
+  fs.rmSync(resolveInside(root, file), { force: true })
+}
 export function filenames(root: string, dir: string) {
   const target = resolveInside(root, dir)
   if (!fs.existsSync(target)) return []
@@ -93,7 +97,7 @@ export function filenames(root: string, dir: string) {
     .map((v) => v.name)
 }
 
-export function csvTable(t: Table, input: string | null) {
+export function csvTable(t: Table, input: string | null, allowClashes = false) {
   const spec = tables[t]
   const required = spec.columns.split(',')
   if (input === null || !input.trim()) return { columns: required, rows: [] as Row[] }
@@ -122,15 +126,56 @@ export function csvTable(t: Table, input: string | null) {
   const rows = cells.map((c) => {
     const row = Object.fromEntries(cols.map((name, i) => [name, c[i]]))
     const key = row[spec.key]
-    if (!key?.trim() || ids.has(key))
+    if (!allowClashes && (!key?.trim() || ids.has(key)))
       throw Error('Missing or duplicate ' + spec.key + ' in ' + spec.file + '.')
     ids.add(key)
     return row
   })
   return { columns: cols, rows }
 }
-export function csvText(t: Table, rows: Row[], previous: string | null = null) {
-  const cols = csvTable(t, previous).columns
+// Both sides of a git merge, without its markers. Null when the markers do not pair up.
+function withoutMarkers(input: string) {
+  let side: 'ours' | 'base' | 'theirs' | null = null
+  const kept: string[] = []
+  for (const line of input.split('\n')) {
+    if (/^<{7}(?:\s|$)/.test(line)) {
+      if (side) return null
+      side = 'ours'
+    } else if (side === 'ours' && /^\|{7}(?:\s|$)/.test(line)) side = 'base'
+    else if (side && side !== 'theirs' && /^={7}\r?$/.test(line)) side = 'theirs'
+    else if (/^>{7}(?:\s|$)/.test(line)) {
+      if (side !== 'theirs') return null
+      side = null
+    } else if (side !== 'base') kept.push(line)
+  }
+  return side ? null : kept.join('\n')
+}
+/** Reads a table that csvTable refuses, or returns null when the rows cannot be told apart. */
+export function csvMerged(t: Table, input: string) {
+  const text = withoutMarkers(input)
+  if (text === null) return null
+  let parsed: ReturnType<typeof csvTable>
+  try {
+    parsed = csvTable(t, text, true)
+  } catch {
+    return null
+  }
+  // The same row on both sides of a merge is one row.
+  const rows = Array.from(new Map(parsed.rows.map((r) => [JSON.stringify(r), r])).values())
+  const key = tables[t].key
+  const groups = new Map<string, number[]>()
+  rows.forEach((r, i) => {
+    const id = r[key].trim()
+    // Rows without an ID are separate problems, not copies of each other.
+    const name = id || '#' + i
+    groups.set(name, [...(groups.get(name) ?? []), i])
+  })
+  const clashes = Array.from(groups.values()).filter((g) => g.length > 1 || !rows[g[0]][key].trim())
+  return { columns: parsed.columns, rows, clashes, text }
+}
+export function csvText(t: Table, rows: Row[], previous: string | null = null, allowClashes = false) {
+  const cols = [...csvTable(t, previous, allowClashes).columns]
+  for (const c of optionalColumns(t)) if (!cols.includes(c) && rows.some((r) => r[c])) cols.push(c)
   return stringify(rows, {
     columns: cols,
     header: true,

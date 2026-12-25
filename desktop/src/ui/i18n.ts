@@ -5,6 +5,11 @@ export const fieldLabels: Record<string, string> = {
   organization: 'Organization',
   owner_role: 'Owner role',
   stage: 'Stage',
+  decline_type: 'What kind of no?',
+  decline_reason: 'Reason given',
+  decline_note: 'Short note',
+  ask_again_date: 'Ask again on',
+  try_differently: 'What to do differently next time',
   category: 'Category',
   warm_angle: 'Connection to the team',
   last_contact_date: 'Last contact',
@@ -37,6 +42,13 @@ export const fieldLabels: Record<string, string> = {
   fx_date: 'Rate date',
   attribution: 'OpenTeamHQ contribution',
   verification_ref: 'Confirmation reference',
+  evidence_level: 'Evidence level',
+  role: 'Role',
+  person: 'Person (first name or initials)',
+  leaving_season: 'Leaving after season',
+  backup: 'Backup (first name or initials)',
+  handed_over_from: 'Handed over from',
+  handover_date: 'Handover date',
 }
 
 const translated: Record<string, string> = messages
@@ -147,6 +159,8 @@ export function errorMessage(message: string) {
     return (
       formatting[1] + ' dosyasındaki tırnakları ve sütun sayılarını kontrol edin. Kayıtlar değişmedi.'
     )
+  const ids = /^Missing or duplicate (.+) in (.+)\.$/.exec(message)
+  if (ids) return ids[2] + ' dosyasında eksik veya aynı ' + ids[1] + ' var.'
   const encoding = /^(.+) must use UTF-8\. Save a UTF-8 copy and try again\.$/.exec(message)
   if (encoding) return encoding[1] + ' dosyasının UTF-8 kopyasını kaydedip yeniden deneyin.'
   return t(message)

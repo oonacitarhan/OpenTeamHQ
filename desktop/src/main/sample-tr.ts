@@ -58,12 +58,14 @@ export function turkishExamples(create: (t: Table, entry: Row) => void) {
     date: day(-12),
     hours: '36',
     people_reached: '124',
+    evidence_level: 'verifiable',
     verification_notes: 'Kütüphane giriş sayımı, kişi başına bir bilet. Örnek kayıt KT-14.',
   })
   create('events', {
     title: 'Yeni takımlarla haftalık buluşma',
     first_category: 'Mentored',
     teams_impacted: '2',
+    evidence_level: 'team_record',
     date: day(-8),
     hours: '16',
     verification_notes: 'Her hafta düzenli yapıldı. Takımların yazılı onayı bekliyor.',
@@ -73,6 +75,7 @@ export function turkishExamples(create: (t: Table, entry: Row) => void) {
     date: day(-20),
     hours: '28',
     people_reached: '86',
+    evidence_level: 'team_record',
     verification_notes: 'Ziyaretçi başına bir etkinlik kartı sayıldı. Örnek kayıt BŞ-3.',
   })
   create('grants', {
@@ -98,6 +101,8 @@ export function turkishExamples(create: (t: Table, entry: Row) => void) {
     source_url: 'https://example.org/yolculuk',
     owner_role: lead,
   })
+  create('handover', { role: lead, person: 'Deniz', leaving_season: season })
+  create('handover', { role: 'Sponsorluk ekibi', person: 'M.', backup: 'Ada' })
   create('ledger', {
     date: day(-4),
     internal_ref: 'SP-002',

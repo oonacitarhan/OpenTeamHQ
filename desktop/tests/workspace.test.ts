@@ -1,6 +1,15 @@
 import { test } from 'node:test'
 import { strict as assert } from 'node:assert'
-import { mkdtempSync, readFileSync, writeFileSync, mkdirSync, symlinkSync, rmSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
+import {
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+  mkdirSync,
+  symlinkSync,
+  rmSync,
+} from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { examples } from '../src/main/sample'
@@ -14,8 +23,15 @@ import {
   stamp,
   type Table,
   type Workspace,
+  isHeld,
+  noContact,
+  type Row,
 } from '../src/shared/model'
+import { findGaps } from '../src/shared/gaps'
 import { calendar } from '../src/main/calendar'
+import { handoverGuide, handoverMap } from '../src/shared/handover'
+import { upcoming } from '../src/shared/handoff'
+import { applyEdit, onHold, review, contactError } from '../src/shared/review'
 import { uncheckedNumbers } from '../src/shared/claims'
 import { applyEdit, localReview, review, contactError } from '../src/shared/review'
 import { assertValidRow, emptyRow, fundingTotals } from '../src/shared/records'
@@ -270,10 +286,76 @@ test('the Turkish demo is valid, catches 142 against 124 and flags the logo prom
   assert.ok(found.some((c) => c.id === 'local-promise' && c.quote.startsWith('logonuz')))
   assert.ok(!found.some((c) => c.id === 'local-length'))
 })
+test('gaps compare the evidence level with the claim, close by themselves and keep a reason', () => {
+  const p = project(false)
+  let w = p.load()
+  const save = (patch: Row, id = '') => {
+    const row = { ...(id ? w.data.events[0] : emptyRow('events', [])), ...patch }
+    w = p.saveRow('events', row, id, w.revisions.events)
+  }
+  const titles = () => findGaps(w).open.map((g) => g.title)
+  const file = path.join(p.root, 'knowledge/outreach/events.csv')
+  save({
+    title: 'Demo mentoring',
+    first_category: 'Mentored',
+    teams_impacted: '3',
+    verification_notes: 'Log 4, pending',
+  })
+  const version = w.rowVersions.events['OUT-001']
+  assert.doesNotMatch(readFileSync(file, 'utf8'), /evidence_level/)
+  assert.deepEqual(titles(), ['Evidence level not stated'])
+  assert.throws(() => save({ evidence_level: 'perfect' }, 'OUT-001'), /evidence level/)
+  save({ evidence_level: 'verifiable' }, 'OUT-001')
+  assert.notEqual(w.rowVersions.events['OUT-001'], version)
+  assert.deepEqual(titles(), ['Partner confirmation is missing'])
+
+  const { key } = findGaps(w).open[0]
+  const aside = (reason: string) => (w = p.setAside({ key, reason, by: 'PR lead', at: stamp() }))
+  assert.throws(() => aside('Ask role@team.example'), /email/)
+  aside('Same school, one letter covers all')
+  assert.deepEqual(titles(), [])
+  assert.equal(findGaps(w).set_aside[0].note, 'Same school, one letter covers all')
+  aside('')
+  assert.equal(titles().length, 1)
+  aside('Covered')
+  save({ teams_impacted: '5' }, 'OUT-001')
+  assert.equal(titles().length, 1, 'a changed record opens the gap again')
+  save({ evidence_level: 'partner_confirmed', verification_notes: 'Letter 4, confirmed' }, 'OUT-001')
+  assert.deepEqual(titles(), [])
+  save({ verification_notes: 'Letter pending' }, 'OUT-001')
+  assert.deepEqual(titles(), ['The record contradicts itself'])
+  // The form asks for the source. A row edited in a spreadsheet can still lack it.
+  const bare = { ...w.data.events[0], verification_notes: '' }
+  assert.equal(
+    findGaps({ ...w, data: { ...w.data, events: [bare] } }).open[0].title,
+    'Counting method or source is missing',
+  )
+
+  // Old work is a gap only while an Impact text uses it. The biggest claim comes first.
+  const row = { ...w.data.events[0], verification_notes: 'Log', first_category: 'Reached' }
+  const events = [
+    { ...row, event_id: 'A', season: '2024', people_reached: '9' },
+    { ...row, event_id: 'B', season: '2026', people_reached: '20', evidence_level: '' },
+    { ...row, event_id: 'C', season: '2026', people_reached: '1500', evidence_level: 'estimate' },
+  ]
+  const listed = (drafts: Workspace['drafts']) =>
+    findGaps({ ...w, drafts, data: { ...w.data, events } }).open.filter((g) => g.type === 'events')
+  assert.deepEqual(
+    listed([]).map((g) => g.id),
+    ['C', 'B'],
+  )
+  const text = { ...newDraft('impact', 'PR lead'), eventIds: ['A'], body: 'Text' }
+  assert.deepEqual(
+    listed([text]).map((g) => g.id),
+    ['C', 'B', 'A'],
+  )
+})
 test('real OpenTeamHQ template examples stay on disk and are excluded from team records', () => {
   const p = project(false)
   const folder = path.resolve('..')
-  for (const t of Object.keys(tables) as Table[]) {
+  // The handover list has no template: a folder without the file opens with an empty table.
+  rmSync(path.join(p.root, 'knowledge', tables.handover.file))
+  for (const t of ['sponsors', 'events', 'grants', 'ledger'] as const) {
     const file = path.join('knowledge', tables[t].file)
     writeFileSync(path.join(p.root, file), readFileSync(path.join(folder, file)))
   }
@@ -281,8 +363,9 @@ test('real OpenTeamHQ template examples stay on disk and are excluded from team 
   assert.equal(w.warnings.length, 4)
   assert.deepEqual(
     Object.values(w.data).map((rows) => rows.length),
-    [0, 0, 0, 0],
+    [0, 0, 0, 0, 0],
   )
+  p.saveRow('handover', { ...emptyRow('handover', []), role: 'PR lead' }, '', w.revisions.handover)
   const add = p.saveRow(
     'sponsors',
     { ...emptyRow('sponsors', []), organization: 'Test company' },
@@ -327,6 +410,253 @@ test('CSV missing IDs and duplicate headers fail safely', () => {
   const template = emptyRow('grants', [])
   assert.throws(() => csvTable('grants', csvText('grants', [template, template])), /duplicate/)
   assert.throws(() => csvTable('grants', tables.grants.columns + ',grant_id\n'), /duplicate/)
+})
+test('two copies that both add an activity can be merged and repaired', () => {
+  const p = project(false)
+  const base = p.load().folder
+  const other = path.join(temp(), 'copy')
+  const git = (cwd: string, ...args: string[]) =>
+    spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.org', ...args], {
+      cwd,
+      encoding: 'utf8',
+    })
+  git(base, 'init', '-q', '-b', 'main')
+  git(base, 'add', '.')
+  git(base, 'commit', '-qm', 'base')
+  git(base, 'clone', '-q', base, other)
+  const add = (q: Project, title: string) => {
+    const w = q.load()
+    const row = { ...emptyRow('events', w.data.events), title, verification_notes: 'Sign-in sheet' }
+    q.saveRow('events', row, '', w.revisions.events)
+    git(q.root, 'commit', '-qam', title)
+  }
+  add(p, 'Library day')
+  const q = new Project(other)
+  add(q, 'Science fair')
+  git(base, 'pull', '-q', '--no-rebase', '--no-edit', other, 'main')
+  const file = path.join(base, 'knowledge/outreach/events.csv')
+  const marked = readFileSync(file, 'utf8')
+  assert.match(marked, /^<{7} /m)
+  const bothKept = marked.replace(/^(?:<{7}|={7}|>{7}).*\n/gm, '')
+  for (const text of [marked, marked.replaceAll('\n', '\r\n'), bothKept]) {
+    writeFileSync(file, text)
+    const w = p.load()
+    assert.equal(w.broken.events?.clashes?.length, 1)
+    const sponsor = { ...emptyRow('sponsors', []), organization: 'Demo ' + text.length }
+    p.saveRow('sponsors', sponsor, '', w.revisions.sponsors)
+    assert.throws(() => p.saveRow('events', emptyRow('events', []), '', w.revisions.events))
+    const [a, b] = w.broken.events!.clashes![0].map((c) => c.index)
+    assert.throws(() => p.repairTable('events', [], w.revisions.events), /at least one/)
+    const fixed = p.repairTable('events', [a, b], w.revisions.events)
+    assert.deepEqual(fixed.broken, {})
+    assert.deepEqual(
+      fixed.data.events.map((e) => [e.event_id, e.evidence_id, e.title]),
+      [
+        ['OUT-001', 'ID-001', 'Library day'],
+        ['OUT-002', 'ID-002', 'Science fair'],
+      ],
+    )
+    writeFileSync(file, text)
+    const one = p.repairTable('events', [b], w.revisions.events)
+    assert.deepEqual(
+      one.data.events.map((e) => e.title),
+      ['Science fair'],
+    )
+  }
+  const backups = path.join(base, 'raw/private/openteamhq/backups')
+  assert.ok(readdirSync(backups).some((f) => readFileSync(path.join(backups, f), 'utf8') === marked))
+})
+test('a refusal keeps its reason, opens again only on its date, and old files gain no columns', () => {
+  const p = project()
+  let w = p.load()
+  const save = (row: Row, id = row.sponsor_id) =>
+    (w = p.saveRow('sponsors', row, id, w.revisions.sponsors))
+  const find = (name: string) => w.data.sponsors.find((s) => s.organization === name)!
+  const draft = w.drafts.find((d) => d.kind === 'sponsor')!
+  const linked = w.data.sponsors.find((s) => s.sponsor_id === draft.sponsorId)!
+  const file = path.join(w.folder, 'knowledge/sponsors/pipeline.csv')
+  const header = readFileSync(file, 'utf8').split('\n')[0]
+  assert.doesNotMatch(header, /decline_type/)
+  const before = w.rowVersions.sponsors[linked.sponsor_id]
+  const old = { ...emptyRow('sponsors', w.data.sponsors), organization: 'Demo old refusal' }
+  save(old, '')
+  writeFileSync(
+    file,
+    readFileSync(file, 'utf8').replace(/(Demo old refusal,[^,]*,)prospect/, '$1declined'),
+  )
+  w = p.load()
+  assert.equal(noContact(find('Demo old refusal')), true)
+  save({ ...find('Demo old refusal'), notes: 'Checked' })
+  assert.equal(readFileSync(file, 'utf8').split('\n')[0], header)
+  assert.throws(() => save({ ...find('Demo old refusal'), stage: 'prospect' }), /declined/)
+
+  const no = { stage: 'declined', source_ref: 'Reply', last_contact_date: day() }
+  assert.throws(() => save({ ...linked, ...no }), /decline type/)
+  assert.throws(() => save({ ...linked, ...no, decline_type: 'not_now' }), /choose a reason/)
+  const later = { ...no, decline_type: 'not_now', decline_reason: 'budget_cycle' }
+  save({ ...linked, ...later, ask_again_date: day(3), try_differently: 'Ask for offcuts' })
+  assert.equal(onHold(draft, w), true)
+  assert.ok(upcoming(w).some((i) => i.action === 'Ask again' && i.date === day(3)))
+  const other = w.data.sponsors.find((s) => s.stage === 'meeting')!
+  assert.equal(other.decline_type, '')
+  assert.throws(() => save({ ...find(linked.organization), stage: 'replied' }), /declined/)
+  save({ ...find(linked.organization), ask_again_date: day() })
+  assert.equal(onHold(draft, w), false)
+  save({ ...find(linked.organization), stage: 'replied' })
+  assert.equal(find(linked.organization).try_differently, 'Ask for offcuts')
+  save({
+    ...find(linked.organization),
+    stage: 'declined',
+    decline_type: 'never',
+    do_not_contact: 'false',
+  })
+  assert.equal(isHeld(find(linked.organization)), true)
+  assert.ok(!upcoming(w).some((i) => i.action === 'Ask again'))
+  assert.throws(
+    () => save({ ...find(linked.organization), do_not_contact: 'false', stage: 'replied' }),
+    /mentor/,
+  )
+  assert.notEqual(before, w.rowVersions.sponsors[linked.sponsor_id])
+})
+test('adding refusal columns leaves the checks of other sponsors valid', () => {
+  const p = project()
+  const w = p.load()
+  const [a, b] = w.data.sponsors.filter((s) => !noContact(s))
+  const refusal = {
+    stage: 'declined',
+    decline_type: 'never',
+    source_ref: 'Reply',
+    last_contact_date: day(),
+  }
+  const next = p.saveRow('sponsors', { ...a, ...refusal }, a.sponsor_id, w.revisions.sponsors)
+  assert.equal(next.rowVersions.sponsors[b.sponsor_id], w.rowVersions.sponsors[b.sponsor_id])
+})
+test('the handover map lists linked work, flags a missing backup and records a new owner', () => {
+  const p = project(false)
+  let w = p.load()
+  assert.deepEqual(w.data.handover, [])
+  const save = (table: Table, row: Row, id = '') => (w = p.saveRow(table, row, id, w.revisions[table]))
+  save('sponsors', { ...emptyRow('sponsors', []), organization: 'Demo Atölye' })
+  save('grants', {
+    ...emptyRow('grants', []),
+    grant_name: 'Demo hibe',
+    funder: 'Demo',
+    owner_role: 'Impact',
+  })
+  const role = { ...emptyRow('handover', []), role: 'pr LEAD', leaving_season: '2027' }
+  assert.throws(() => save('handover', { ...role, person: 'Ayşe Yılmaz' }), /surname/)
+  for (const person of ['05321234567', 'a@b.co'])
+    assert.throws(() => save('handover', { ...role, person }))
+  save('handover', { ...role, person: 'Ayşe' })
+  const loops =
+    '| ID | Görev | Sorumlu | Durum |\n| --- | --- | --- | --- |\n| 1 | Afiş | PR lead | Açık |\n| 2 | Eski | PR lead | Tamamlandı |\n'
+  w = p.saveNote('loops', loops, w.revisions.loops)
+  const map = handoverMap(w)
+  assert.deepEqual(
+    map.roles[0].work.map((x) => x.title),
+    ['Demo Atölye', 'Afiş'],
+  )
+  assert.equal(map.roles[0].uncovered, true)
+  assert.deepEqual(map.unlisted, ['Impact'])
+  assert.match(handoverGuide(w, 'tr'), /Demo Atölye: Ne söz verdik/)
+  const [saved] = w.data.handover
+  save('handover', { ...saved, person: 'A.K.', backup: 'Can' }, saved.role_id)
+  const { person, handed_over_from, handover_date, leaving_season } = w.data.handover[0]
+  assert.deepEqual(
+    [person, handed_over_from, handover_date, leaving_season],
+    ['A.K.', 'Ayşe', day(), ''],
+  )
+  assert.throws(() => handoverGuide(w, 'en'), /leaving season/)
+})
+test('a shared copy is off by default, leaves private fields behind and can be withdrawn', () => {
+  const p = project()
+  const w = p.load()
+  assert.deepEqual(w.teamCopies, [])
+  const d = w.drafts.find((x) => x.kind === 'sponsor' && x.to)!
+  d.body += '\nWrite to ayse@sponsor.example or call 0532 123 45 67.'
+  d.attachments = ['receipt.pdf']
+  d.owner = 'PR lead lead@team.example'
+  d.messages = [{ ref: 'status', by: 'PR lead', text: 'Private remark', at: stamp() }]
+  Object.assign(d, p.saveDraft({ ...d, state: 'editing' }))
+  assert.throws(() => p.shareDraft(d.id, true, 'older'), /draft changed/)
+  const shared = p.shareDraft(d.id, true, d.revision)
+  assert.equal(shared.teamCopies[0].id, d.id)
+  const file = path.join(w.folder, 'knowledge/comms/shared-drafts', d.id + '.json')
+  const text = readFileSync(file, 'utf8')
+  assert.match(text, /\[email removed\]/)
+  for (const secret of [
+    d.to,
+    d.from,
+    'ayse@',
+    'lead@',
+    '45 67',
+    'receipt.pdf',
+    'Private remark',
+    d.sponsorId,
+  ])
+    assert.ok(!text.includes(secret), secret)
+  writeFileSync(file, text.replace('{', '<<<<<<< ours\n{'))
+  assert.ok(p.load().warnings.some((x) => x.includes(d.id)))
+  assert.deepEqual(p.load().sharedIds, [d.id])
+  const held = w.data.sponsors.find((s) => s.sponsor_id === d.sponsorId)!
+  p.saveRow('sponsors', { ...held, do_not_contact: 'true' }, d.sponsorId, w.revisions.sponsors)
+  assert.throws(() => p.shareDraft(d.id, true, d.revision), /on hold/)
+  assert.deepEqual(p.shareDraft(d.id, false, '').sharedIds, [])
+})
+test('repairing clashing sponsors never lifts a contact hold', () => {
+  const p = project()
+  let w = p.load()
+  const open: Row = { ...emptyRow('sponsors', w.data.sponsors), organization: 'Demo open' }
+  w = p.saveRow('sponsors', open, '', w.revisions.sponsors)
+  const file = path.join(w.folder, 'knowledge/sponsors/pipeline.csv')
+  const text = readFileSync(file, 'utf8')
+  const line = text.split('\n').find((l) => l.includes('Demo open'))!
+  const stage = line.replace('prospect', 'declined').replace('Demo open', 'Demo refused')
+  assert.notEqual(stage, line.replace('Demo open', 'Demo refused'))
+  writeFileSync(file, text.trimEnd() + '\n' + stage + '\n')
+  w = p.load()
+  const [a, b] = w.broken.sponsors!.clashes![0].map((c) => c.index)
+  assert.throws(() => p.repairTable('sponsors', [a], w.revisions.sponsors), /must not be contacted/)
+  const { sponsors } = p.repairTable('sponsors', [a, b], w.revisions.sponsors).data
+  const id = open.sponsor_id
+  assert.equal(sponsors.find((s) => s.sponsor_id === id)?.organization, 'Demo refused')
+  assert.ok(sponsors.some((s) => s.organization === 'Demo open' && s.sponsor_id !== id))
+  writeFileSync(file, text.trimEnd() + '\n' + line.replace('prospect', 'declined') + '\n')
+  const revision = p.load().revisions.sponsors
+  assert.throws(() => p.repairTable('sponsors', [a, b], revision), /same sponsor/)
+  const one = p.repairTable('sponsors', [b], revision).data.sponsors
+  assert.deepEqual(
+    one.filter((s) => s.organization === 'Demo open').map((s) => s.stage),
+    ['declined'],
+  )
+})
+test('an unreadable table stays closed without locking the others, and broken sponsors stop contact', () => {
+  const p = project()
+  const { folder } = p.load()
+  const file = path.join(folder, 'knowledge/sponsors/pipeline.csv')
+  const good = readFileSync(file, 'utf8')
+  writeFileSync(file, good + '"open quote,\n')
+  let w = p.load()
+  assert.equal(w.broken.sponsors?.clashes, null)
+  assert.ok(w.data.events.length)
+  assert.match(
+    contactError(
+      w.drafts.find((d) => d.sponsorId)!,
+      w,
+    ),
+    /needs repair/,
+  )
+  const row = good.trimEnd().split('\n').at(-1)!
+  writeFileSync(file, good + row.replace('true', 'false') + '\n')
+  w = p.load()
+  assert.equal(w.broken.sponsors?.clashes?.length, 1)
+  assert.match(
+    contactError(
+      w.drafts.find((d) => d.sponsorId)!,
+      w,
+    ),
+    /needs repair/,
+  )
 })
 test('Impact essays follow the 2027 season file', () => {
   const w = project().load()

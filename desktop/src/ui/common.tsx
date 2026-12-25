@@ -32,6 +32,8 @@ import {
   Settings2,
   Unplug,
   type LucideIcon,
+  ListChecks,
+  UserRoundCog,
 } from 'lucide-react'
 import { day, type Kind, type Table } from '../shared/model'
 import { describeError, type Page, useDesk } from './desk'
@@ -49,12 +51,14 @@ export const pageIcons: Record<Page, LucideIcon> = {
   events: HandHeart,
   ledger: Coins,
   grants: FolderHeart,
+  gaps: ListChecks,
+  handover: UserRoundCog,
   brief: BookOpen,
   editor: PanelsTopLeft,
   settings: Settings2,
   ai: Unplug,
 }
-export const tableOrder: Table[] = ['sponsors', 'events', 'grants', 'ledger']
+export const tableOrder: Table[] = ['sponsors', 'events', 'grants', 'ledger', 'handover']
 export const pages: Record<Page, string> = {
   week: 'This week',
   drafts: 'Drafts',
@@ -62,6 +66,8 @@ export const pages: Record<Page, string> = {
   events: 'Impact',
   grants: 'Grants',
   ledger: 'Funding',
+  gaps: 'Gaps',
+  handover: 'Handover',
   brief: 'Team brief',
   ai: 'AI connections',
   settings: 'Settings',

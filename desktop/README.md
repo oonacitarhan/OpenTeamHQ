@@ -14,7 +14,7 @@ OpenTeamHQ Desktop is a PR workspace for *FIRST* Robotics Competition teams. Cre
 
 **Portable ZIP** — Extract the entire archive and open **OpenTeamHQ.exe**. The ZIP uses the same local profile as the installed app. On a new profile, the first screen offers the two notices, the team form, an existing folder or the demo. You can pick a private folder after reviewing the sharing choice.
 
-**Language** — Change the interface from **Settings**. Choose the writing language separately for the team. New Turkish-language workspaces start with Turkish PR notes. Switching the interface preserves team records, drafts, incoming feedback and the English sample text.
+**Language** — Change the interface from **Settings**. Choose the writing language separately for the team. New Turkish-language workspaces start with Turkish PR notes. Switching the interface preserves team records, drafts, incoming feedback and both practice folders.
 
 The local preview is unsigned. Confirm that your school permits the build and check its SHA-256 against the checksum list supplied with your copy. The installer leaves the team workspace on disk when you uninstall. Account profiles, practice records and downloaded connectors may also remain.
 
@@ -81,6 +81,7 @@ Sign-in, provider retention, telemetry, quotas and eligibility are governed by t
 - A fresh folder enables `core`, `pr-sponsors` and `impact-outreach`. Opening an existing folder leaves its other packs and tools in place. Desktop-created folders are working data folders, separate from this source distribution.
 - Team records use the existing `knowledge/sponsors/pipeline.csv`, `knowledge/sponsors/impact-ledger.csv`, `knowledge/outreach/events.csv` and `knowledge/outreach/grants.csv` files. Team notes are Markdown. Extra CSV columns are retained, and known example rows are hidden from live totals.
 - The app keeps drafts, review decisions, discussions and history in `raw/private/openteamhq/drafts/`. Those files are plain text. Git ignore rules do not encrypt files or restrict access to a shared drive.
+- **Export draft → Share with the team** is off for every draft. It puts a read-only copy of the title, subject and body in `knowledge/comms/shared-drafts/`, without recipients, attachments, comments or history. The app never commits or pushes. It cannot see whether a repository is private, so it asks you to confirm.
 - Choose **Settings → Show folder** to locate the workspace. The Windows app profile normally lives in `%APPDATA%\OpenTeamHQ`. Only the practice team uses the profile as its workspace. A personal Codex profile is separate from any team folder.
 - Imports are limited to 16 MB and 50,000 characters. PDFs are limited to 60 pages and require selectable text. There is no OCR. Attachment names are a checklist. File contents are never attached automatically.
 - Local checks are heuristics, including selected English and Turkish phrases. They cannot verify an entire claim, a funding decision, actual photo permissions or the state of an inbox. Check the primary source with the relationship owner.
