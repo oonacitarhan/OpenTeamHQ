@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import type { TeamCopy } from './exchange'
 import season from '../../../seasons/current.json'
 
 // FIRST rules that change each season live in seasons/current.json, not here.
@@ -226,6 +227,9 @@ export type Workspace = {
   notes: Record<Note, string>
   revisions: Record<Note | Table, string>
   drafts: Draft[]
+  teamCopies: TeamCopy[]
+  /** Every copy on disk, including files that cannot be read. */
+  sharedIds: string[]
   warnings: string[]
   broken: Partial<Record<Table, BrokenTable>>
   imports: string[]

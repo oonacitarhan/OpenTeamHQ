@@ -36,6 +36,7 @@ const api: Bridge = {
   attachments: invoke('attachments'),
   openReview: invoke('openReview'),
   exportFile: invoke('exportFile'),
+  shareDraft: invoke('shareDraft'),
   copyBody: invoke('copyBody'),
   connections: invoke('connections'),
   login: invoke('login'),
