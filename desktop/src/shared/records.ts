@@ -1,17 +1,21 @@
 import {
   categories,
   day,
+  declineReasons,
+  declineTypes,
   grantStates,
-  impactRules,
   isHeld,
+  noContact,
+  optionalColumns,
+  impactRules,
   isRetired,
   evidenceLevels,
-  optionalColumns,
   stages,
   tables,
   type Row,
   type Table,
 } from './model'
+import { firstNameOnly } from './handover'
 
 export function nextId(prefix: string, values: string[]) {
   const numbers = values
@@ -43,6 +47,8 @@ export function emptyRow(table: Table, existing: Row[]): Row {
       })
     case 'grants':
       return Object.assign(row, { currency: 'USD', status: 'researching', owner_role: 'PR lead' })
+    case 'handover':
+      return row
     case 'ledger':
       return Object.assign(row, {
         date: day(),
@@ -82,7 +88,15 @@ export function assertValidRow(table: Table, r: Row, rows: Row[], previous?: Row
     if (r[col] !== previous?.[col] && /^[\t\r\n ]*[=+@]|^\s*-\D/.test(r[col]))
       throw Error('Remove the leading formula character in ' + col.replaceAll('_', ' ') + '.')
     if (
-      ['date', 'next_action_date', 'last_contact_date', 'deadline', 'fx_date'].includes(col) &&
+      [
+        'date',
+        'next_action_date',
+        'last_contact_date',
+        'deadline',
+        'fx_date',
+        'ask_again_date',
+        'handover_date',
+      ].includes(col) &&
       r[col] &&
       !realDay(r[col])
     )
@@ -112,6 +126,20 @@ export function assertValidRow(table: Table, r: Row, rows: Row[], previous?: Row
         'Add the most recent contact date and a source for this change. Check Sent for outgoing messages.',
       )
     }
+    if (r.stage === 'declined') {
+      // An older refusal may stay without a type; it is treated as "do not contact again".
+      if (previous?.stage !== 'declined' || (r.decline_type ?? '') !== (previous.decline_type ?? ''))
+        inList('decline_type', declineTypes)
+      if (r.decline_reason) inList('decline_reason', declineReasons)
+      if (r.decline_type === 'not_now')
+        required(
+          ['decline_reason', 'ask_again_date'],
+          'For “not now”, choose a reason and a date to ask again.',
+        )
+    } else if (previous?.stage === 'declined' && noContact({ ...r, stage: 'declined' }))
+      throw Error(
+        'This sponsor declined. Set “not now” and wait for its date before changing the stage.',
+      )
     if (r.last_contact_date > day()) throw Error('The last contact date cannot be in the future.')
   }
   if (table === 'events') {
@@ -138,6 +166,13 @@ export function assertValidRow(table: Table, r: Row, rows: Row[], previous?: Row
       !/\bconfirmed\b|\bpending\b|teyit|bekliyor/iu.test(r.verification_notes)
     )
       throw Error('Include “confirmed” or “pending” for the partner team’s confirmation.')
+  }
+  if (table === 'handover') {
+    if (duplicate('role')) throw Error('This role is already in the list. Update its existing record.')
+    for (const k of ['person', 'backup', 'handed_over_from'])
+      if (r[k] && r[k] !== previous?.[k] && !firstNameOnly(r[k]))
+        throw Error('Use a first name or initials only, without a surname.')
+    if (r.leaving_season && !/^\d{4}$/.test(r.leaving_season)) throw Error('Enter a four-digit season.')
   }
   if (table === 'grants') {
     inList('status', grantStates)

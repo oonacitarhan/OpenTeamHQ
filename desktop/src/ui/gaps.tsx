@@ -4,6 +4,7 @@ import { stamp } from '../shared/model'
 import { findGaps } from '../shared/gaps'
 import { t as uiText } from './i18n'
 import { useDesk } from './desk'
+import { Repair } from './records'
 import { Alert, Button, Dialog, Empty, Field, Footer, pageIcons, useTask } from './common'
 
 export function Gaps() {
@@ -19,6 +20,7 @@ export function Gaps() {
           'What your Impact records and texts still lack. The evidence scale is this app’s own. It does not predict judging or awards.',
         )}
       </p>
+      {w.broken.events && <Repair key={w.revisions.events} table="events" />}
       <div className="agenda">
         {gaps.open.map((g) => {
           const Icon = pageIcons[g.type]
@@ -56,7 +58,7 @@ export function Gaps() {
             </section>
           )
         })}
-        {!gaps.open.length && (
+        {!gaps.open.length && !w.broken.events && (
           <Empty icon={Check} title={uiText('No gaps found')}>
             {uiText('The app checks again when a record or text changes.')}
           </Empty>

@@ -55,6 +55,7 @@ import {
   Toggle,
 } from './common'
 import { Writer } from './writer'
+import { PastDecline } from './compose'
 
 function Headers({ d, locked }: { d: Draft; locked: boolean }) {
   const { change } = useDesk()
@@ -576,6 +577,7 @@ export function EditorScreen() {
     collapsed,
     setCollapsed,
     openReview,
+    shareDraft,
     tell,
   } = useDesk()
   const d = draft!
@@ -621,6 +623,9 @@ export function EditorScreen() {
               <ActionMenu title={<Ellipsis />} className="more" label={uiText('Draft actions')}>
                 <Button onClick={meta}>{uiText('Edit details')}</Button>
                 <Button onClick={() => run(openReview)}>{uiText('Open review file')}</Button>
+                {w.sharedIds.includes(d.id) && (
+                  <Button onClick={() => run(() => shareDraft(false))}>{uiText('Stop sharing')}</Button>
+                )}
                 <Button onClick={() => change({}, 'Saved version')}>
                   <FileClock />
                   {uiText('Save version')}
@@ -683,6 +688,7 @@ export function EditorScreen() {
                 </button>
               )}
             </div>
+            {sponsor && <PastDecline row={sponsor} />}
             {hold && (
               <Alert>
                 {uiText(

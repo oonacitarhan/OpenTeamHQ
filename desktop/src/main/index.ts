@@ -300,6 +300,13 @@ function register() {
       v,
     ),
   )
+  bind('repairTable', (key, t, keep, v) =>
+    project(key).repairTable(
+      z.enum(Object.keys(tables) as (keyof typeof tables)[]).parse(t),
+      z.array(z.number().int().nonnegative()).max(10000).parse(keep),
+      v,
+    ),
+  )
   bind('importSource', (key, name) => project(key).importText(z.string().max(300).parse(name)))
   bind('importFile', async () => {
     const pick = await dialog.showOpenDialog(window, {
@@ -352,6 +359,9 @@ function register() {
       format === 'feedback' ? feedbackFile.parse(feedback) : undefined,
       interfaceLanguage,
     ),
+  )
+  bind('shareDraft', (key, id, share, version) =>
+    project(key).shareDraft(draftSchema.shape.id.parse(id), z.boolean().parse(share), version),
   )
   bind('copyBody', (key, id, version) => {
     const w = project(key).load()

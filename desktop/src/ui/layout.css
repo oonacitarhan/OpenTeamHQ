@@ -784,3 +784,9 @@ dialog.wide {
 .gap-detail .btn {
   margin-left: -12px;
 }
+.repair {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}

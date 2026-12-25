@@ -1,13 +1,47 @@
-import { t as uiText } from './i18n'
+import { fieldLabels, t as uiText } from './i18n'
 import { useRef, useState, type FormEvent } from 'react'
 import { ArrowRight, FileUp, Link2, Paperclip, Plus, Save } from 'lucide-react'
-import { intents, isHeld, kinds, newDraft, snapshot, type Kind, type Draft } from '../shared/model'
+import {
+  intents,
+  kinds,
+  newDraft,
+  noContact,
+  snapshot,
+  byName,
+  type Kind,
+  type Draft,
+  type Row,
+} from '../shared/model'
 import { contactError, onHold } from '../shared/review'
 import { useDesk, type Popup } from './desk'
-import { Alert, Button, Dialog, Field, Footer, icons, Toggle, useTask } from './common'
+import { Alert, Button, dateLabel, Dialog, Field, Footer, icons, Toggle, useTask } from './common'
 import { importCopy } from './import'
 import { RowDialog } from './row-dialog'
 
+export function PastDecline({ row }: { row: Row }) {
+  if (!row.decline_type && !row.decline_reason && !row.decline_note && !row.try_differently) return null
+  return (
+    <Alert>
+      <strong>
+        {row.organization} · {uiText(byName(row.decline_type || 'declined'))}
+      </strong>
+      {(['decline_reason', 'decline_note', 'try_differently', 'ask_again_date'] as const).map(
+        (key) =>
+          row[key] && (
+            <span key={key}>
+              <br />
+              {uiText(fieldLabels[key])}:{' '}
+              {key === 'decline_reason'
+                ? uiText(byName(row[key]))
+                : key === 'ask_again_date'
+                  ? dateLabel(row[key])
+                  : row[key]}
+            </span>
+          ),
+      )}
+    </Alert>
+  )
+}
 export function Compose({ start }: { start: Extract<Popup, { type: 'new' }> | undefined }) {
   const { w, operator, show, draft, change, save, go, flush, panelDirty, clean } = useDesk()
   const [values, setValues] = useState<Draft>(() => {
@@ -94,7 +128,7 @@ export function Compose({ start }: { start: Extract<Popup, { type: 'new' }> | un
           if (!row) return
           if (adding === 'grants')
             patch({ grantId: row.grant_id, owner: row.owner_role, due: values.due || row.deadline })
-          else if (!isHeld(row) && !['declined', 'bounced'].includes(row.stage))
+          else if (!noContact(row))
             patch({
               sponsorId: row.sponsor_id,
               owner: row.owner_role,
@@ -150,6 +184,7 @@ export function Compose({ start }: { start: Extract<Popup, { type: 'new' }> | un
               })}
             </div>
           )}
+          {s && <PastDecline row={s} />}
           <fieldset disabled={isLocked} className="fields">
             <Field label={uiText('Draft title')} wide>
               <input
@@ -183,15 +218,9 @@ export function Compose({ start }: { start: Extract<Popup, { type: 'new' }> | un
                   >
                     <option value="">{uiText('Choose an organization')}</option>
                     {w.data.sponsors.map((r) => (
-                      <option
-                        key={r.sponsor_id}
-                        value={r.sponsor_id}
-                        disabled={isHeld(r) || ['declined', 'bounced'].includes(r.stage)}
-                      >
+                      <option key={r.sponsor_id} value={r.sponsor_id} disabled={noContact(r)}>
                         {r.organization}
-                        {isHeld(r) || ['declined', 'bounced'].includes(r.stage)
-                          ? ' ' + uiText('(on hold)')
-                          : ''}
+                        {noContact(r) ? ' ' + uiText('(on hold)') : ''}
                       </option>
                     ))}
                   </select>

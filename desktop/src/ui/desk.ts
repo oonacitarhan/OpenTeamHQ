@@ -177,7 +177,8 @@ export function useModel() {
   // Gaps follow every change, but wait until typing stops.
   const gapsBefore = useRef<{ workspace: string; keys: Set<string> } | null>(null)
   useEffect(() => {
-    if (!w) return
+    // A table that waits for repair has no rows, which would look like closed gaps.
+    if (!w || w.broken.events) return
     const first = gapsBefore.current?.workspace !== w.key
     const compare = () => {
       const next = findGaps(w)
@@ -211,7 +212,7 @@ export function useModel() {
         next = await window.hq.reload(before.key)
         if (!active || unsavedPanel.current) return
       } while (before !== current.current)
-      const records = (x: Workspace) => JSON.stringify([x.revisions, x.notApplicable])
+      const records = (x: Workspace) => JSON.stringify([x.revisions, x.notApplicable, x.teamCopies])
       if (records(before) === records(next)) return
       update(next)
       if (page === 'brief') resetNote((n) => n + 1)
@@ -375,6 +376,19 @@ export function useModel() {
     const file = await window.hq.openReview(w.key)
     if (file) show({ type: 'exchange', file })
   }
+  async function shareDraft(share: boolean) {
+    await flush()
+    const d = current.current!.drafts.find((d) => d.id === id)!
+    update(await window.hq.shareDraft(w.key, d.id, share, d.revision))
+    show(null)
+    tell(
+      uiText(
+        share
+          ? 'Copy saved to knowledge/comms/shared-drafts. Commit and push it to reach the team.'
+          : 'Shared copy removed. Earlier Git commits can still contain it.',
+      ),
+    )
+  }
   async function output(format: Format) {
     await flush()
     const personal = ['markdown', 'email', 'text', 'pdf', 'review'].includes(format)
@@ -458,6 +472,7 @@ export function useModel() {
     checking,
     showReceipt,
     openReview,
+    shareDraft,
     output,
     active,
     setActive,
