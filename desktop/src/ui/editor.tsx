@@ -1,4 +1,4 @@
-import { t as uiText } from './i18n'
+import { local, locale, t as uiText } from './i18n'
 import { useEffect, useState } from 'react'
 import { diffWordsWithSpace } from 'diff'
 import {
@@ -32,6 +32,7 @@ import {
 import {
   characterCount,
   findSponsor,
+  impactRules,
   snapshot,
   stamp,
   states,
@@ -39,9 +40,20 @@ import {
   type Comment,
   type Draft,
 } from '../shared/model'
+import { uncheckedNumbers } from '../shared/claims'
 import { applyEdit, locate, onHold, review, selectedEvents } from '../shared/review'
 import { useDesk, type Tab } from './desk'
-import { ActionMenu, Alert, Button, dateLabel, Empty, IconButton, timeLabel, Toggle } from './common'
+import {
+  ActionMenu,
+  Alert,
+  Button,
+  dateLabel,
+  Empty,
+  Field,
+  IconButton,
+  timeLabel,
+  Toggle,
+} from './common'
 import { Writer } from './writer'
 
 function Headers({ d, locked }: { d: Draft; locked: boolean }) {
@@ -237,6 +249,7 @@ function Finding({
 function ReviewList({ d, jump }: { d: Draft; jump: (id: string) => void }) {
   const { w, active, setActive, change, show } = useDesk()
   const { open, stale, comments } = review(d, w)
+  const unchecked = uncheckedNumbers(d.body, w.team.number)
   const [closed, setClosed] = useState(false)
   const focus = open.some((c) => c.id === active) ? active : open[0]?.id
   const index = open.findIndex((c) => c.id === focus)
@@ -281,6 +294,11 @@ function ReviewList({ d, jump }: { d: Draft; jump: (id: string) => void }) {
       <div className="issues-scroll">
         {!closed ? (
           <>
+            {!!unchecked.length && (
+              <p className="hint">
+                {uiText('Numbers not checked ({0}): {1}', unchecked.length, unchecked.join(' · '))}
+              </p>
+            )}
             {open.map((c, i) => (
               <Finding
                 key={c.id}
@@ -302,7 +320,11 @@ function ReviewList({ d, jump }: { d: Draft; jump: (id: string) => void }) {
                   </Button>
                 }
               >
-                {uiText('Local checks are clear. A person should still check the wording and evidence.')}
+                {uiText(
+                  unchecked.length
+                    ? 'Some numbers could not be checked. Compare them with the evidence yourself.'
+                    : 'Local checks are clear. A person should still check the wording and evidence.',
+                )}
               </Empty>
             )}
           </>
@@ -706,6 +728,32 @@ export function EditorScreen() {
               <Toggle checked={false} onChange={(v) => change({ historyChecked: v })} disabled={locked}>
                 {uiText('I checked the latest exchange, including Sent, with the relationship owner.')}
               </Toggle>
+            )}
+            {d.kind === 'impact' && (
+              <Field
+                label={uiText('Essay question')}
+                hint={uiText(
+                  'Up to {0} characters, including spaces. Submissions close {1} (your local time).',
+                  impactRules.characterLimit.toLocaleString(locale()),
+                  new Date(impactRules.deadline).toLocaleString(locale(), {
+                    dateStyle: 'long',
+                    timeStyle: 'short',
+                  }),
+                )}
+              >
+                <select
+                  value={d.question ?? ''}
+                  disabled={locked}
+                  onChange={(e) => change({ question: e.target.value || undefined })}
+                >
+                  <option value="">{uiText('Choose a question')}</option>
+                  {impactRules.questions.map((q) => (
+                    <option key={q.id} value={q.id}>
+                      {local(q.en, q.tr)}
+                    </option>
+                  ))}
+                </select>
+              </Field>
             )}
             {d.kind === 'impact' && (
               <p className="hint">

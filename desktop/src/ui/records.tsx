@@ -23,8 +23,10 @@ import {
   categories,
   day,
   grantStates,
+  impactRules,
   isHeld,
   noContact,
+  isRetired,
   kinds,
   notes,
   stages,
@@ -184,7 +186,7 @@ const headers: Record<Table, string[]> = {
 }
 const options: Record<Table, readonly string[]> = {
   sponsors: [...stages, 'on hold'],
-  events: categories,
+  events: [...categories, ...impactRules.retiredDefinitions],
   grants: grantStates,
   ledger: ['cash', 'grant', 'in_kind_fmv'],
 }
@@ -210,7 +212,7 @@ function rowValues(t: Table, r: Row) {
     case 'events':
       return [
         r.season,
-        uiText(r.first_category),
+        uiText(r.first_category) + (isRetired(r.first_category) ? ' · ' + uiText('reclassify') : ''),
         r.people_reached || '—',
         r.hours || '—',
         r.evidence_id,

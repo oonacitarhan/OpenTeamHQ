@@ -1,2 +1,2 @@
 event_id,season,date,title,first_category,hours,people_reached,teams_impacted,evidence_id,verification_notes
-OUT-001,2026,2026-01-01,Example Local STEM Demo,Reached,0,0,0,ID-001,"first_category must use official FIRST Definitions: Started | Mentored | Assisted | Provided Published Resources | Reached | Advocated"
+OUT-001,2026,2026-01-01,Example Local STEM Demo,Reached,0,0,0,ID-001,"first_category must use official FIRST Definitions: Started | Sustained | Mentored | Provided Published Resources | Hosted | Supported | Reached | Advocated"
