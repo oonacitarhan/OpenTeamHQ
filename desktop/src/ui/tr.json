@@ -683,6 +683,7 @@
   "Missing ID": "Numara yok",
   "Drafts keep pointing to the record that keeps the ID. Check linked drafts afterwards.": "Taslaklar numarası değişmeyen kayda bağlı kalır. Sonra bağlı taslakları kontrol edin.",
   "Must stay: this sponsor must not be contacted.": "Kalmak zorunda: Bu sponsorla iletişime geçilmemeli.",
+  "These rows are the same sponsor. Keep only the version that must not be contacted.": "Bu satırlar aynı sponsora ait. Yalnızca iletişime geçilmemesi gereken sürümü tutun.",
   "Keep every sponsor that must not be contacted.": "İletişime geçilmemesi gereken sponsorların tümünü tutun.",
   "Save repaired table": "Onarılan tabloyu kaydet",
   "Table repaired. The earlier file is in raw/private/openteamhq/backups.": "Tablo onarıldı. Önceki dosya raw/private/openteamhq/backups klasöründe.",

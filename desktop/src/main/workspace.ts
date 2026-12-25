@@ -24,7 +24,7 @@ import {
   type Note,
   type Workspace,
 } from '../shared/model'
-import { assertValidRow, emptyRow, fundingRow } from '../shared/records'
+import { assertValidRow, emptyRow, fundingRow, normal } from '../shared/records'
 import { onHold, review, blockers } from '../shared/review'
 import {
   Conflict,
@@ -375,6 +375,14 @@ export class Project {
     const held = (i: number) => table === 'sponsors' && noContact(rows[i])
     if (clashes.flat().some((i) => held(i) && !kept.has(i)))
       throw Error('Keep every sponsor that must not be contacted.')
+    // Two versions of one organization: the open one would get a new ID and escape the hold.
+    const name = (i: number) => normal(rows[i].organization)
+    if (
+      clashes.some((g) =>
+        g.some((i) => kept.has(i) && !held(i) && g.some((j) => held(j) && name(i) === name(j))),
+      )
+    )
+      throw Error('These rows are the same sponsor. Keep only the version that must not be contacted.')
     const clashing = new Set(clashes.flat())
     const next = rows.filter((_, i) => !clashing.has(i))
     for (const group of clashes)

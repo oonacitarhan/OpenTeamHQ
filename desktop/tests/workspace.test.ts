@@ -391,6 +391,14 @@ test('repairing clashing sponsors never lifts a contact hold', () => {
   const id = open.sponsor_id
   assert.equal(sponsors.find((s) => s.sponsor_id === id)?.organization, 'Demo refused')
   assert.ok(sponsors.some((s) => s.organization === 'Demo open' && s.sponsor_id !== id))
+  writeFileSync(file, text.trimEnd() + '\n' + line.replace('prospect', 'declined') + '\n')
+  const revision = p.load().revisions.sponsors
+  assert.throws(() => p.repairTable('sponsors', [a, b], revision), /same sponsor/)
+  const one = p.repairTable('sponsors', [b], revision).data.sponsors
+  assert.deepEqual(
+    one.filter((s) => s.organization === 'Demo open').map((s) => s.stage),
+    ['declined'],
+  )
 })
 test('an unreadable table stays closed without locking the others, and broken sponsors stop contact', () => {
   const p = project()
