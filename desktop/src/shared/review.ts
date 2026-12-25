@@ -10,6 +10,7 @@ import {
   type Draft,
   type Workspace,
 } from './model'
+import { claims } from './claims'
 import { findPhone } from './phone'
 import { normal } from './records'
 
@@ -130,14 +131,9 @@ export function localReview(d: Draft, w: Workspace): Comment[] {
       '',
       'Outreach log',
     )
-  const claims = Array.from(
-    body.matchAll(
-      /\b(\d+(?:[,.]\d{3})*)[ \t]+(students?|people|participants?|visitors?|children|attendees?|kids?|öğrenci|çocuk|kişi|katılımcı|ziyaretçi)(?![\p{L}\p{M}])/giu,
-    ),
-  )
+  const counts = claims(body)
   const proof = events.filter((e) => e.people_reached.trim() !== '' && /^\d+$/.test(e.people_reached))
-  for (const [index, claim] of claims.slice(0, 40).entries()) {
-    const count = Number(claim[1].replace(/[,.]/g, ''))
+  for (const [index, claim] of counts.slice(0, 40).entries()) {
     const suffix = index ? '-' + index : ''
     const issue = (
       id: string,
@@ -145,7 +141,15 @@ export function localReview(d: Draft, w: Workspace): Comment[] {
       detail: string,
       source = 'Outreach log',
       suggestion = '',
-    ) => add(id + suffix, 'check', title, detail, claim[0], source, suggestion, claim.index)
+    ) => add(id + suffix, 'check', title, detail, claim.quote, source, suggestion, claim.index)
+    if (!claim.figure) {
+      issue(
+        'words',
+        'Check this number by hand',
+        'The number is written in words, so it was not compared with the outreach log.',
+      )
+      continue
+    }
     if (!proof.length) {
       issue(
         'no-count',
@@ -154,7 +158,12 @@ export function localReview(d: Draft, w: Workspace): Comment[] {
       )
       continue
     }
-    if (proof.some((e) => +e.people_reached === count)) continue
+    if (
+      proof.some((e) =>
+        claim.more ? +e.people_reached > claim.count : +e.people_reached === claim.count,
+      )
+    )
+      continue
     if (proof.length > 1) {
       issue(
         'unique',
@@ -165,10 +174,10 @@ export function localReview(d: Draft, w: Workspace): Comment[] {
     }
     const e = proof[0]
     // The outreach table counts people. A number alone never proves age or student status.
-    const tr = /^(?:öğrenci|çocuk|kişi|katılımcı|ziyaretçi)$/iu.test(claim[2])
-    const noun = tr ? 'katılımcı' : +e.people_reached === 1 ? 'participant' : 'participants'
+    const noun = claim.turkish ? 'katılımcı' : +e.people_reached === 1 ? 'participant' : 'participants'
     const specific =
-      claims.length === 1 &&
+      claim.plain &&
+      counts.length === 1 &&
       events.length === 1 &&
       !!e.verification_notes.trim() &&
       !/pending|bekliyor|unconfirmed|teyit edilmedi/i.test(e.verification_notes)
@@ -179,7 +188,7 @@ export function localReview(d: Draft, w: Workspace): Comment[] {
         ' records ' +
         e.people_reached +
         ' people. This sentence says ' +
-        claim[1] +
+        claim.figure +
         '. Check that both refer to the same activity.',
       e.evidence_id,
       specific ? e.people_reached + ' ' + noun : '',
