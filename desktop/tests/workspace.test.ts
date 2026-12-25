@@ -14,7 +14,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { initialize, Project, sampleTeam } from '../src/main/workspace'
 import { csvTable, csvText } from '../src/main/files'
-import { day, newDraft, tables, linkedVersions, stamp, type Table } from '../src/shared/model'
+import { day, newDraft, tables, linkedVersions, stamp, type Row, type Table } from '../src/shared/model'
 import { calendar } from '../src/main/calendar'
 import { applyEdit, review, contactError } from '../src/shared/review'
 import { emptyRow, fundingTotals } from '../src/shared/records'
@@ -376,7 +376,7 @@ test('two copies that both add an activity can be merged and repaired', () => {
 test('repairing clashing sponsors never lifts a contact hold', () => {
   const p = project()
   let w = p.load()
-  const open = { ...emptyRow('sponsors', w.data.sponsors), organization: 'Demo open' }
+  const open: Row = { ...emptyRow('sponsors', w.data.sponsors), organization: 'Demo open' }
   w = p.saveRow('sponsors', open, '', w.revisions.sponsors)
   const file = path.join(w.folder, 'knowledge/sponsors/pipeline.csv')
   const text = readFileSync(file, 'utf8')
@@ -388,9 +388,9 @@ test('repairing clashing sponsors never lifts a contact hold', () => {
   const [a, b] = w.broken.sponsors!.clashes![0].map((c) => c.index)
   assert.throws(() => p.repairTable('sponsors', [a], w.revisions.sponsors), /must not be contacted/)
   const { sponsors } = p.repairTable('sponsors', [a, b], w.revisions.sponsors).data
-  const id = open.opportunity_id
-  assert.equal(sponsors.find((s) => s.opportunity_id === id)?.organization, 'Demo refused')
-  assert.ok(sponsors.some((s) => s.organization === 'Demo open' && s.opportunity_id !== id))
+  const id = open.sponsor_id
+  assert.equal(sponsors.find((s) => s.sponsor_id === id)?.organization, 'Demo refused')
+  assert.ok(sponsors.some((s) => s.organization === 'Demo open' && s.sponsor_id !== id))
 })
 test('an unreadable table stays closed without locking the others, and broken sponsors stop contact', () => {
   const p = project()
