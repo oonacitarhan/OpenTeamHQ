@@ -10,9 +10,34 @@ import {
   type Draft,
   type Workspace,
 } from './model'
-import { claims } from './claims'
+import { claims, maxClaims, type Claim } from './claims'
 import { findPhone } from './phone'
 import { normal } from './records'
+
+const claimFields: Record<Claim['kind'], Record<string, string>> = {
+  people: {
+    column: 'people_reached',
+    label: 'people',
+    check: 'Check the headcount',
+    link: 'Link the headcount',
+    linkDetail:
+      'Attach an activity with a recorded headcount and counting method. Keep social impressions separate.',
+  },
+  teams: {
+    column: 'teams_impacted',
+    label: 'teams',
+    check: 'Check the number of teams',
+    link: 'Link the number of teams',
+    linkDetail: 'Attach an activity that records how many teams were involved.',
+  },
+  hours: {
+    column: 'hours',
+    label: 'hours',
+    check: 'Check the hours',
+    link: 'Link the hours',
+    linkDetail: 'Attach an activity with recorded volunteer hours.',
+  },
+}
 
 export function selectedEvents(d: Draft, w: Workspace) {
   return w.data.events.filter((e) => d.eventIds.includes(e.event_id))
@@ -131,10 +156,12 @@ export function localReview(d: Draft, w: Workspace): Comment[] {
       '',
       'Outreach log',
     )
-  const counts = claims(body)
-  const proof = events.filter((e) => e.people_reached.trim() !== '' && /^\d+$/.test(e.people_reached))
-  for (const [index, claim] of counts.slice(0, 40).entries()) {
+  // “FRC 4191 takımı” names the team, it does not count teams.
+  const counts = claims(body).filter((c) => c.kind !== 'teams' || c.figure !== w.team.number)
+  for (const [index, claim] of counts.slice(0, maxClaims).entries()) {
     const suffix = index ? '-' + index : ''
+    const { column, label, link, linkDetail, check } = claimFields[claim.kind]
+    const proof = events.filter((e) => /^\d+(\.\d+)?$/.test(e[column].trim()))
     const issue = (
       id: string,
       title: string,
@@ -151,20 +178,20 @@ export function localReview(d: Draft, w: Workspace): Comment[] {
       continue
     }
     if (!proof.length) {
-      issue(
-        'no-count',
-        'Link the headcount',
-        'Attach an activity with a recorded headcount and counting method. Keep social impressions separate.',
-      )
+      issue('no-count', link, linkDetail)
       continue
     }
-    if (
-      proof.some((e) =>
-        claim.more ? +e.people_reached > claim.count : +e.people_reached === claim.count,
-      )
-    )
-      continue
-    if (proof.length > 1) {
+    const recorded = proof.map((e) => Number(e[column]))
+    // Hours add up across activities. People and teams can repeat, so they do not.
+    if (claim.kind === 'hours') recorded.push(recorded.reduce((a, b) => a + b, 0))
+    const supports = (n: number) =>
+      claim.bound === 'above'
+        ? n > claim.count
+        : claim.bound === 'least'
+          ? n >= claim.count
+          : n === claim.count
+    if (recorded.some(supports)) continue
+    if (proof.length > 1 && claim.kind === 'people') {
       issue(
         'unique',
         'Check for repeat attendees',
@@ -172,10 +199,19 @@ export function localReview(d: Draft, w: Workspace): Comment[] {
       )
       continue
     }
+    if (proof.length > 1) {
+      issue(
+        'total',
+        check,
+        'No linked activity records this number. Check the sentence against the outreach log.',
+      )
+      continue
+    }
     const e = proof[0]
     // The outreach table counts people. A number alone never proves age or student status.
     const noun = claim.turkish ? 'katılımcı' : +e.people_reached === 1 ? 'participant' : 'participants'
     const specific =
+      claim.kind === 'people' &&
       claim.plain &&
       counts.length === 1 &&
       events.length === 1 &&
@@ -183,11 +219,13 @@ export function localReview(d: Draft, w: Workspace): Comment[] {
       !/pending|bekliyor|unconfirmed|teyit edilmedi/i.test(e.verification_notes)
     issue(
       'number',
-      'Check the headcount',
+      check,
       e.title +
         ' records ' +
-        e.people_reached +
-        ' people. This sentence says ' +
+        e[column] +
+        ' ' +
+        label +
+        '. This sentence says ' +
         claim.figure +
         '. Check that both refer to the same activity.',
       e.evidence_id,

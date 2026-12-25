@@ -1,10 +1,12 @@
 import { findSponsor, isHeld, isRetired, kinds, states, type Draft, type Workspace } from './model'
+import { uncheckedNumbers } from './claims'
 import { onHold, review, selectedEvents } from './review'
 import { fundingTotals } from './records'
 
 export function handoff(d: Draft, w: Workspace) {
   const sponsor = findSponsor(d, w)
   const flags = review(d, w)
+  const unchecked = uncheckedNumbers(d.body, w.team.number)
   return [
     '# ' + d.title,
     w.team.name + (w.demo ? ' (fictional sample)' : ' · Team ' + w.team.number),
@@ -59,6 +61,7 @@ export function handoff(d: Draft, w: Workspace) {
         .join('\n'),
     ),
     flags.stale.length ? flags.stale.length + ' comments refer to older wording.' : '',
+    unchecked.length ? 'Numbers no local check could compare: ' + unchecked.join(', ') : '',
     '## Review record',
     ...d.decisions.map(
       (a) =>
