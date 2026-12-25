@@ -64,7 +64,11 @@ function Sidebar() {
           {w.team.number === '4191' ? (
             <img className="team-emblem" src="./imc.svg" alt="IMC 4191" />
           ) : (
-            <span className="team-symbol">{w.demo ? 'NR' : w.team.name.slice(0, 2).toUpperCase()}</span>
+            <span className="team-symbol">
+              {w.demo
+                ? w.team.name.replace(/(\S)\S*\s*/g, '$1').slice(0, 2)
+                : w.team.name.slice(0, 2).toUpperCase()}
+            </span>
           )}
           <span className="two-lines">
             <strong>{w.team.name}</strong>

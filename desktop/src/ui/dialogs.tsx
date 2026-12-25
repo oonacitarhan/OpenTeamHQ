@@ -93,7 +93,7 @@ function WorkspaceDialog() {
               </span>
               <ArrowRight />
             </button>
-            {!w?.demo && (
+            {(!w?.demo || (w.team.language === 'tr') !== (language() === 'tr')) && (
               <button onClick={() => task.run(() => switchTeam('demo'))}>
                 <FileText />
                 <span>
