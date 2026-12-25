@@ -8,10 +8,13 @@ const dates = new RegExp(`^${date}(?:[\\s().-]+${date})*$`)
 const grouped = '[1-9]\\d{0,2}(?:\\.\\d{3})+'
 const range = new RegExp(`^${grouped}\\s+-\\s+${grouped}$`)
 // Next to a currency, plain and space-grouped amounts are also safe to read as money.
-const amount = `(?:${grouped}|[1-9]\\d{0,2}(?: \\d{3})+|[1-9]\\d{3,8})`
+// Space groups stay under ten digits, because that is also how many phone numbers are written.
+const amount = `(?:${grouped}|[1-9]\\d{0,2}(?: \\d{3}){1,2}|[1-9]\\d{3,8})`
 const money = new RegExp(`^${amount}(?:\\s*-\\s*${amount})?$`)
-const currencyAfter = /^\s*(?:TL|TRY|USD|EUR|GBP|lira|dolar|dollars?|euros?|[₺$€£])(?![\p{L}])/iu
-const currencyBefore = /(?:[₺$€£]|\b(?:TL|TRY|USD|EUR|GBP))\s*$/iu
+// Codes are case-sensitive: the English word “try” is not a currency.
+const currencyAfter =
+  /^\s*(?:TL|TRY|USD|EUR|GBP|[Ll]ira|[Dd]olar|[Dd]ollars?|[Ee]uros?|[₺$€£])(?![\p{L}])/u
+const currencyBefore = /(?:[₺$€£]|\b(?:TL|TRY|USD|EUR|GBP))\s*$/u
 
 // When a run could be either, treat it as a phone number: hiding a date costs less than leaking a contact.
 function isPhone(run: string, before: string, after: string) {
