@@ -47,6 +47,9 @@ jobs:
           node-version: 24
       - run: npm ci
       - run: npm run dist
+        env:
+          # The ad-hoc Mac signature uses no secret, so pull requests can sign and test it too.
+          CSC_FOR_PULL_REQUEST: 'true'
       # Ubuntu 24.04 blocks the user namespaces that the Electron sandbox needs.
       - name: Allow the Electron sandbox
         if: runner.os == 'Linux'
