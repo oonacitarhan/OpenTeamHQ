@@ -8,7 +8,9 @@ import axe from 'axe-core'
 
 // Drive the real desktop shell with a disposable profile. All native file pickers
 // and browser opens are replaced before use. Never request a live model response.
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'othq-desktop-'))
+// macOS reports the temporary folder through a symlink; the app returns the real path.
+const temp = fs.realpathSync(os.tmpdir())
+const dir = fs.mkdtempSync(path.join(temp, 'othq-desktop-'))
 const profile = path.join(dir, 'Profile')
 fs.mkdirSync(profile, { recursive: true })
 fs.writeFileSync(path.join(profile, 'ui-language-v1.txt'), 'en')
@@ -288,11 +290,11 @@ try {
   await click('Resolve')
   console.log('PASS private review copy, returned comment pin and duplicate detection')
   await body().click()
-  await win.keyboard.press('Control+End')
+  await win.keyboard.press('ControlOrMeta+End')
   await win.keyboard.insertText(' +')
   await saved()
   assert.equal(await button('Prepare for review').isVisible(), true)
-  await body().press('Control+Home')
+  await body().press('ControlOrMeta+Home')
   await win.keyboard.down('Shift')
   for (let i = 0; i < 5; i++) await win.keyboard.press('ArrowRight')
   await win.keyboard.up('Shift')
@@ -301,7 +303,7 @@ try {
   await field('Comment').fill('Read the greeting aloud.')
   await click('Save comment')
   await settle()
-  await body().press('Control+Home')
+  await body().press('ControlOrMeta+Home')
   for (let i = 0; i < 5; i++) await win.keyboard.press('Delete')
   await saved()
   await click(/^Closed /)
@@ -441,7 +443,7 @@ try {
   disk.body = 'Another editor saved this.'
   fs.writeFileSync(privateFile, JSON.stringify(disk))
   await body().click()
-  await win.keyboard.press('Control+End')
+  await win.keyboard.press('ControlOrMeta+End')
   await win.keyboard.insertText(' Local change')
   await win.locator('.conflict').waitFor()
   assert.equal(JSON.parse(fs.readFileSync(privateFile, 'utf8')).body, disk.body)
@@ -527,6 +529,6 @@ try {
   throw e
 } finally {
   if (app) await app.close().catch(() => {})
-  if (path.dirname(dir) === os.tmpdir() && path.basename(dir).startsWith('othq-desktop-'))
+  if (path.dirname(dir) === temp && path.basename(dir).startsWith('othq-desktop-'))
     fs.rmSync(dir, { force: true, recursive: true, maxRetries: 4 })
 }
