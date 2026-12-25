@@ -246,6 +246,7 @@ try {
   await win.locator('.shell').waitFor()
   await check('editor-tr')
   const content = await win.locator('.cm-content').innerText()
+  assert.match(content, /142 öğrenci/)
   await nav('Sponsorlar')
   await check('sponsors-tr')
   await nav('Hibeler')
@@ -257,11 +258,24 @@ try {
   await click('Türkçe')
   await nav('Taslaklar')
   await win
-    .getByRole('button', { name: /Workshop sponsorship request/ })
+    .getByRole('button', { name: /Atölye için malzeme talebi/ })
     .filter({ visible: true })
     .first()
     .click({ force: true })
   assert.equal(await win.locator('.cm-content').innerText(), content)
+  // The English demo is a separate folder, so an edit in the Turkish one survives a round trip.
+  const openOther = async (settings, language, team, demo) => {
+    await nav(settings)
+    await click(language)
+    await win.locator('.team-chooser').click()
+    await click(demo)
+    await win.locator('.team-chooser').filter({ hasText: team }).waitFor()
+  }
+  const tr = path.join(profile, 'Practice-tr/knowledge/open-loops.md')
+  fs.appendFileSync(tr, '\nTakımın kendi notu\n')
+  await openOther('Ayarlar', 'English', 'Northstar', /Practice with the demo team/)
+  await openOther('Settings', 'Türkçe', 'Kuzey', /Örnek takımı incele/)
+  assert.match(fs.readFileSync(tr, 'utf8'), /Takımın kendi notu/)
   assert.deepEqual(await requests(), [])
   await close()
   console.log('PASS Turkish PR screens and demo without registration or draft changes')
