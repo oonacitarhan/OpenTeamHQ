@@ -29,6 +29,7 @@ const api: Bridge = {
   reveal: invoke('reveal'),
   saveDraft: invoke('saveDraft'),
   saveRow: invoke('saveRow'),
+  repairTable: invoke('repairTable'),
   saveNote: invoke('saveNote'),
   importSource: invoke('importSource'),
   importFile: invoke('importFile'),

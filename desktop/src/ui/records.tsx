@@ -1,4 +1,4 @@
-import { local, locale } from './i18n'
+import { errorMessage, fieldLabels, local, locale } from './i18n'
 import { t as uiText } from './i18n'
 import { useEffect, useRef, useState } from 'react'
 import {
@@ -25,6 +25,7 @@ import {
   grantStates,
   impactRules,
   isHeld,
+  noContact,
   isRetired,
   kinds,
   notes,
@@ -47,6 +48,7 @@ import {
   icons,
   pageIcons,
   timeLabel,
+  Toggle,
   useTask,
 } from './common'
 import { useDesk } from './desk'
@@ -240,6 +242,78 @@ function matches(t: Table, r: Row, key: string) {
   if (key === 'on hold') return isHeld(r)
   return r[{ sponsors: 'stage', events: 'first_category', grants: 'status', ledger: 'type' }[t]] === key
 }
+function Repair({ table }: { table: Table }) {
+  const { w, update, tell, flush } = useDesk()
+  const { message, clashes } = w.broken[table]!
+  const [dropped, setDropped] = useState<number[]>([])
+  const task = useTask()
+  const columns = tables[table].columns.split(',')
+  const save = () =>
+    task.run(async () => {
+      await flush()
+      const keep = clashes!.flat().flatMap(({ index }) => (dropped.includes(index) ? [] : [index]))
+      update(await window.hq.repairTable(w.key, table, keep, w.revisions[table]))
+      tell(uiText('Table repaired. The earlier file is in raw/private/openteamhq/backups.'))
+    })
+  return (
+    <>
+      <Alert>
+        <strong>{uiText('This table is read-only until it is repaired.')}</strong>{' '}
+        {errorMessage(message)}{' '}
+        {clashes
+          ? uiText(
+              'Two people probably added records at the same time. Keep both if they are different records: the second gets a new ID. If they are two versions of one record, clear the one you do not want.',
+            )
+          : uiText('Open this file in a text editor or restore an earlier version.')}
+      </Alert>
+      {clashes?.map((group, g) => (
+        <fieldset className="repair" key={g}>
+          <legend>{group[0].row[tables[table].key] || uiText('Missing ID')}</legend>
+          {group.map(({ index, row }) => (
+            <Toggle
+              key={index}
+              checked={!dropped.includes(index)}
+              disabled={table === 'sponsors' && noContact(row)}
+              onChange={(keep) =>
+                setDropped(keep ? dropped.filter((i) => i !== index) : [...dropped, index])
+              }
+            >
+              <strong>{row[tables[table].title]}</strong>
+              {table === 'sponsors' && noContact(row) && (
+                <small>{uiText('Must stay: this sponsor must not be contacted.')}</small>
+              )}
+              <small>
+                {columns
+                  .slice(1)
+                  .filter((c) => row[c] && c !== tables[table].title)
+                  .map((c) => uiText(fieldLabels[c] ?? c) + ': ' + row[c])
+                  .join(' · ')}
+              </small>
+            </Toggle>
+          ))}
+        </fieldset>
+      ))}
+      {clashes && (
+        <>
+          <p className="hint">
+            {uiText(
+              'Drafts keep pointing to the record that keeps the ID. Check linked drafts afterwards.',
+            )}
+          </p>
+          {task.error && <Alert>{task.error}</Alert>}
+          <Button
+            skin="primary"
+            disabled={task.busy || clashes.some((g) => g.every(({ index }) => dropped.includes(index)))}
+            onClick={save}
+          >
+            <Save />
+            {uiText('Save repaired table')}
+          </Button>
+        </>
+      )}
+    </>
+  )
+}
 export function Records({ table: t }: { table: Table }) {
   const { w, show, query, filter, setFilter, run, output, go } = useDesk()
   const [sort, setSort] = useState({ index: -1, order: 1 })
@@ -262,6 +336,7 @@ export function Records({ table: t }: { table: Table }) {
         : rowValues(t, r)[sort.index]
   if (sort.index >= 0)
     rows.sort((a, b) => get(a).localeCompare(get(b), undefined, { numeric: true }) * sort.order)
+  const broken = !!w.broken[t]
   const add = () => show({ type: 'row', table: t })
   const totals = t === 'ledger' ? fundingTotals(rows) : []
   return (
@@ -275,13 +350,14 @@ export function Records({ table: t }: { table: Table }) {
               {uiText('Evidence report')}
             </Button>
           )}
-          <Button skin="primary" onClick={add}>
+          <Button skin="primary" disabled={broken} onClick={add}>
             <Plus />
             {uiText('Add ' + meta.singular)}
           </Button>
         </div>
       </div>
       <p className="description">{uiText(detail[t])}</p>
+      {broken && <Repair key={w.revisions[t]} table={t} />}
       <div className="toolbar">
         <FilterBox
           label={local('Search ' + meta.label.toLowerCase(), uiText(meta.label) + ' içinde ara')}
@@ -355,9 +431,9 @@ export function Records({ table: t }: { table: Table }) {
                   !['declined', 'submitted', 'awarded'].includes(r.status || r.stage)
                 const open = () => show({ type: 'row', table: t, id: r[meta.key] })
                 return (
-                  <tr key={r[meta.key]} onClick={open}>
+                  <tr key={r[meta.key]} onClick={broken ? undefined : open}>
                     <td>
-                      <button className="row-main">
+                      <button className="row-main" disabled={broken}>
                         {held ? <LockKeyhole /> : <Icon />}
                         <span>
                           {r[meta.title]}
@@ -383,6 +459,7 @@ export function Records({ table: t }: { table: Table }) {
                       ) : (
                         <Button
                           skin="quiet"
+                          disabled={broken}
                           onClick={(e) => {
                             e.stopPropagation()
                             show(
@@ -412,7 +489,7 @@ export function Records({ table: t }: { table: Table }) {
             w.data[t].length ? uiText('No matching records') : uiText('Add your first ' + meta.singular)
           }
           action={
-            <Button skin="line" onClick={add}>
+            <Button skin="line" disabled={broken} onClick={add}>
               <Plus />
               {uiText('Add ' + meta.singular)}
             </Button>

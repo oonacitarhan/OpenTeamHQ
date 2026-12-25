@@ -44,6 +44,8 @@ export function selectedEvents(d: Draft, w: Workspace) {
 }
 export function onHold(d: Draft, w: Workspace) {
   if (!d.sponsorId) return false
+  // A clashing row could carry a contact hold, so no sponsor is safe to contact until it is fixed.
+  if (w.broken.sponsors) return true
   const sponsor = findSponsor(d, w)
   return (
     !sponsor ||
@@ -54,6 +56,8 @@ export function onHold(d: Draft, w: Workspace) {
   )
 }
 export function contactError(d: Draft, w: Workspace) {
+  if (d.sponsorId && w.broken.sponsors)
+    return 'The sponsor table needs repair. Fix it on the Sponsors page before contacting anyone.'
   const s = findSponsor(d, w)
   if (s && ['bounced', 'declined'].includes(s.stage))
     return 'This contact bounced or declined. Resolve the contact status with the owner first.'
