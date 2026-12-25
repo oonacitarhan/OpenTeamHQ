@@ -207,7 +207,7 @@ test('Gemini key is memory only, with no automatic validation request', async (t
   assert.equal(await p.status('gemini'), 'signed-out')
 })
 test('prompt contains only selected evidence and strips examples of sensitive text', () => {
-  const w = { ...examples(), team: sampleTeam } as Workspace
+  const w = { ...examples(), team: sampleTeam, broken: {} } as unknown as Workspace
   const d = w.drafts[0]
   d.body += '\nReply to role@team.example or +90 500 123 45 67'
   d.attachments = ['private-page.pdf']
@@ -223,7 +223,7 @@ test('prompt contains only selected evidence and strips examples of sensitive te
   assert.throws(() => promptFor(d, w, requestDefaults()), /hold/)
 })
 test('unmatched or repeated quotes cannot modify the draft, and Impact content stays student-written', () => {
-  const w = { ...examples(), team: sampleTeam } as Workspace
+  const w = { ...examples(), team: sampleTeam, broken: {} } as unknown as Workspace
   const d = w.drafts[2]
   const c = {
     quote: '16 hours',

@@ -27,6 +27,7 @@ import { assertValidRow, emptyRow, fundingRow } from '../shared/records'
 import { onHold, review, blockers } from '../shared/review'
 import {
   Conflict,
+  csvMerged,
   csvTable,
   csvText,
   digest,
@@ -40,6 +41,7 @@ import {
 import { examples } from './sample'
 
 const draftDir = 'raw/private/openteamhq/drafts'
+const backupDir = 'raw/private/openteamhq/backups'
 const sourceDir = 'knowledge/comms/drafts'
 const tableNames = Object.keys(tables) as Table[]
 const noteNames = Object.keys(notes) as Note[]
@@ -213,13 +215,27 @@ export class Project {
       language: String(t.team_language || 'en'),
     }
     const warnings: string[] = []
+    const broken: Workspace['broken'] = {}
     const data = {} as Workspace['data']
     const rowVersions = {} as Workspace['rowVersions']
     const texts = {} as Workspace['notes']
     const revisions = {} as Workspace['revisions']
     for (const n of tableNames) {
       const value = read(this.root, relative(tables[n].file))
-      const rows = csvTable(n, value).rows
+      let rows: Row[]
+      try {
+        rows = csvTable(n, value).rows
+      } catch (e) {
+        // One damaged table must not lock the whole folder.
+        const merged = csvMerged(n, value!)
+        const clashing = new Set(merged?.clashes.flat())
+        rows = merged?.rows.filter((_, i) => !clashing.has(i)) ?? []
+        broken[n] = {
+          message: (e as Error).message,
+          clashes:
+            merged && merged.clashes.map((g) => g.map((index) => ({ index, row: merged.rows[index] }))),
+        }
+      }
       data[n] = rows.filter((r) => !isTemplate(n, r))
       rowVersions[n] = Object.fromEntries(data[n].map((row) => [row[tables[n].key], rowVersion(row)]))
       if (rows.length !== data[n].length)
@@ -259,6 +275,7 @@ export class Project {
       rowVersions,
       drafts,
       warnings,
+      broken,
       imports,
     }
     for (const d of drafts) checkReview(d, workspace)
@@ -339,6 +356,37 @@ export class Project {
     else rows.push(saved)
     const next = csvText(table, rows, source)
     put(this.root, file, next, expected)
+    return this.load()
+  }
+  /** Rebuilds a table after a merge. `keep` lists the clashing rows to keep; extra ones get a new ID. */
+  repairTable(table: Table, keep: number[], expected: string) {
+    const spec = tables[table]
+    const file = relative(spec.file)
+    const source = read(this.root, file)
+    if (source === null || revision(source) !== expected) throw new Conflict(file)
+    const merged = csvMerged(table, source)
+    if (!merged) throw Error('Open this file in a text editor or restore an earlier version.')
+    const { rows, clashes } = merged
+    const kept = new Set(keep)
+    if (clashes.some((g) => !g.some((i) => kept.has(i))))
+      throw Error('Keep at least one version of every record.')
+    const clashing = new Set(clashes.flat())
+    const next = rows.filter((_, i) => !clashing.has(i))
+    for (const group of clashes)
+      for (const [n, i] of group.filter((i) => kept.has(i)).entries()) {
+        const row = { ...rows[i] }
+        if (n || !row[spec.key].trim()) {
+          const fresh = emptyRow(table, [...rows, ...next])
+          row[spec.key] = fresh[spec.key]
+          if (table === 'events' && next.some((r) => r.evidence_id === row.evidence_id))
+            row.evidence_id = fresh.evidence_id
+        }
+        next.push(row)
+      }
+    next.sort((a, b) => a[spec.key].localeCompare(b[spec.key], 'en', { numeric: true }))
+    this.privateRules()
+    put(this.root, backupDir + '/' + stamp().replace(/[:.]/g, '-') + '-' + table + '.csv', source, '')
+    put(this.root, file, csvText(table, next, merged.text, true), expected)
     return this.load()
   }
   saveNote(n: Note, value: string, expected: string) {

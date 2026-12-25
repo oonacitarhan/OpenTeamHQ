@@ -132,6 +132,8 @@ export function errorMessage(message: string) {
     return (
       formatting[1] + ' dosyasındaki tırnakları ve sütun sayılarını kontrol edin. Kayıtlar değişmedi.'
     )
+  const ids = /^Missing or duplicate (.+) in (.+)\.$/.exec(message)
+  if (ids) return ids[2] + ' dosyasında eksik veya aynı ' + ids[1] + ' var.'
   const encoding = /^(.+) must use UTF-8\. Save a UTF-8 copy and try again\.$/.exec(message)
   if (encoding) return encoding[1] + ' dosyasının UTF-8 kopyasını kaydedip yeniden deneyin.'
   return t(message)

@@ -1,6 +1,15 @@
 import { test } from 'node:test'
 import { strict as assert } from 'node:assert'
-import { mkdtempSync, readFileSync, writeFileSync, mkdirSync, symlinkSync, rmSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
+import {
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+  mkdirSync,
+  symlinkSync,
+  rmSync,
+} from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { initialize, Project, sampleTeam } from '../src/main/workspace'
@@ -308,4 +317,87 @@ test('CSV missing IDs and duplicate headers fail safely', () => {
   const template = emptyRow('grants', [])
   assert.throws(() => csvTable('grants', csvText('grants', [template, template])), /duplicate/)
   assert.throws(() => csvTable('grants', tables.grants.columns + ',grant_id\n'), /duplicate/)
+})
+test('two copies that both add an activity can be merged and repaired', () => {
+  const p = project(false)
+  const base = p.load().folder
+  const other = path.join(temp(), 'copy')
+  const git = (cwd: string, ...args: string[]) =>
+    spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.org', ...args], {
+      cwd,
+      encoding: 'utf8',
+    })
+  git(base, 'init', '-q', '-b', 'main')
+  git(base, 'add', '.')
+  git(base, 'commit', '-qm', 'base')
+  git(base, 'clone', '-q', base, other)
+  const add = (q: Project, title: string) => {
+    const w = q.load()
+    const row = { ...emptyRow('events', w.data.events), title, verification_notes: 'Sign-in sheet' }
+    q.saveRow('events', row, '', w.revisions.events)
+    git(q.root, 'commit', '-qam', title)
+  }
+  add(p, 'Library day')
+  const q = new Project(other)
+  add(q, 'Science fair')
+  git(base, 'pull', '-q', '--no-rebase', '--no-edit', other, 'main')
+  const file = path.join(base, 'knowledge/outreach/events.csv')
+  const marked = readFileSync(file, 'utf8')
+  assert.match(marked, /^<{7} /m)
+  const bothKept = marked.replace(/^(?:<{7}|={7}|>{7}).*\n/gm, '')
+  for (const text of [marked, marked.replaceAll('\n', '\r\n'), bothKept]) {
+    writeFileSync(file, text)
+    const w = p.load()
+    assert.equal(w.broken.events?.clashes?.length, 1)
+    const sponsor = { ...emptyRow('sponsors', []), organization: 'Demo ' + text.length }
+    p.saveRow('sponsors', sponsor, '', w.revisions.sponsors)
+    assert.throws(() => p.saveRow('events', emptyRow('events', []), '', w.revisions.events))
+    const [a, b] = w.broken.events!.clashes![0].map((c) => c.index)
+    assert.throws(() => p.repairTable('events', [], w.revisions.events), /at least one/)
+    const fixed = p.repairTable('events', [a, b], w.revisions.events)
+    assert.deepEqual(fixed.broken, {})
+    assert.deepEqual(
+      fixed.data.events.map((e) => [e.event_id, e.evidence_id, e.title]),
+      [
+        ['OUT-001', 'ID-001', 'Library day'],
+        ['OUT-002', 'ID-002', 'Science fair'],
+      ],
+    )
+    writeFileSync(file, text)
+    const one = p.repairTable('events', [b], w.revisions.events)
+    assert.deepEqual(
+      one.data.events.map((e) => e.title),
+      ['Science fair'],
+    )
+  }
+  const backups = path.join(base, 'raw/private/openteamhq/backups')
+  assert.ok(readdirSync(backups).some((f) => readFileSync(path.join(backups, f), 'utf8') === marked))
+})
+test('an unreadable table stays closed without locking the others, and broken sponsors stop contact', () => {
+  const p = project()
+  const { folder } = p.load()
+  const file = path.join(folder, 'knowledge/sponsors/pipeline.csv')
+  const good = readFileSync(file, 'utf8')
+  writeFileSync(file, good + '"open quote,\n')
+  let w = p.load()
+  assert.equal(w.broken.sponsors?.clashes, null)
+  assert.ok(w.data.events.length)
+  assert.match(
+    contactError(
+      w.drafts.find((d) => d.sponsorId)!,
+      w,
+    ),
+    /needs repair/,
+  )
+  const row = good.trimEnd().split('\n').at(-1)!
+  writeFileSync(file, good + row.replace('true', 'false') + '\n')
+  w = p.load()
+  assert.equal(w.broken.sponsors?.clashes?.length, 1)
+  assert.match(
+    contactError(
+      w.drafts.find((d) => d.sponsorId)!,
+      w,
+    ),
+    /needs repair/,
+  )
 })

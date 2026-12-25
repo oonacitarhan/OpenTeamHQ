@@ -210,6 +210,12 @@ export const newTeamSchema = z.object({
   language: z.string().regex(/^[a-z]{2,3}$/),
 })
 export type Team = z.infer<typeof newTeamSchema>
+/** A table that could not be read normally. Its other rows stay visible, but nothing can be saved to it. */
+export type BrokenTable = {
+  message: string
+  /** Null when only an editor can fix the file. */
+  clashes: { index: number; row: Row }[][] | null
+}
 export type Workspace = {
   key: string
   folder: string
@@ -221,6 +227,7 @@ export type Workspace = {
   revisions: Record<Note | Table, string>
   drafts: Draft[]
   warnings: string[]
+  broken: Partial<Record<Table, BrokenTable>>
   imports: string[]
   rowVersions: Record<Table, Record<string, string>>
 }

@@ -1,4 +1,4 @@
-import { findSponsor, isHeld, kinds, states, type Draft, type Workspace } from './model'
+import { findSponsor, isHeld, kinds, states, tables, type Draft, type Workspace } from './model'
 import { onHold, review, selectedEvents } from './review'
 import { fundingTotals } from './records'
 
@@ -89,6 +89,11 @@ export function evidenceReport(w: Workspace) {
   return [
     '# ' + w.team.name + ' · Evidence report',
     w.demo ? 'Fictional sample workspace' : 'Private team report',
+    ...(['events', 'ledger'] as const)
+      .filter((t) => w.broken[t])
+      .map(
+        (t) => 'INCOMPLETE. ' + tables[t].file + ' needs repair, so some of its rows are missing here.',
+      ),
     'Check the primary evidence before using these figures. A blank count means unknown. Repeat participants can attend more than one event.',
     ...w.data.events.map((e) =>
       [
