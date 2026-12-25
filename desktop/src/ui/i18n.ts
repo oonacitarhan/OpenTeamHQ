@@ -60,7 +60,7 @@ export function t(key: string, ...values: (string | number)[]) {
     // These three sentences come from the local review engine. Leave quoted
     // activity titles exactly as the team entered them, even if they are English.
     const counts =
-      /^(.+) records (\d+) people\. This sentence says ([\d.,]+)\. Check that both refer to the same activity\.$/.exec(
+      /^(.+) records ([\d.]+) (people|teams|hours)\. This sentence says ([\d.,]+)\. Check that both refer to the same activity\.$/.exec(
         key,
       )
     if (counts)
@@ -69,8 +69,9 @@ export function t(key: string, ...values: (string | number)[]) {
         counts[1] +
         '” kaydında ' +
         counts[2] +
-        ' kişi var. Bu cümlede ' +
-        counts[3] +
+        { people: ' kişi', teams: ' takım', hours: ' saat' }[counts[3]] +
+        ' var. Bu cümlede ' +
+        counts[4] +
         ' yazıyor. İki sayının aynı etkinliğe ait olup olmadığını kontrol edin.'
       )
     const pending =
