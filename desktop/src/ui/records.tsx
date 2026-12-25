@@ -17,6 +17,7 @@ import {
   Save,
   Search,
   UserRound,
+  UsersRound,
 } from 'lucide-react'
 import {
   byName,
@@ -62,6 +63,7 @@ export function DraftList() {
         ),
     )
     .sort((a, b) => b.updated.localeCompare(a.updated))
+  const fromTeam = w.teamCopies.filter((c) => !w.drafts.some((d) => d.id === c.id))
   return (
     <section className="surface">
       <div className="section-head">
@@ -164,6 +166,27 @@ export function DraftList() {
               {uiText('Try another phrase or status.')}
             </Empty>
           )}
+        </>
+      )}
+      {fromTeam.length > 0 && (
+        <>
+          <h2>{uiText('Shared by the team')}</h2>
+          {fromTeam.map((file) => (
+            <button
+              className="agenda-item"
+              key={file.id}
+              onClick={() => show({ type: 'exchange', file })}
+            >
+              <UsersRound />
+              <span className="two-lines">
+                <strong>{file.title || uiText('Untitled draft')}</strong>
+                <small>{uiText(kinds[file.kind])}</small>
+              </span>
+              <span>{file.owner}</span>
+              <span>{dateLabel(file.sharedAt)}</span>
+              <ChevronRight />
+            </button>
+          ))}
         </>
       )}
       {w.imports.length > 0 && (

@@ -373,6 +373,27 @@ test('two copies that both add an activity can be merged and repaired', () => {
   const backups = path.join(base, 'raw/private/openteamhq/backups')
   assert.ok(readdirSync(backups).some((f) => readFileSync(path.join(backups, f), 'utf8') === marked))
 })
+test('a shared copy is off by default, leaves private fields behind and can be withdrawn', () => {
+  const p = project()
+  const w = p.load()
+  assert.deepEqual(w.teamCopies, [])
+  const d = w.drafts.find((x) => x.kind === 'sponsor' && x.to)!
+  d.body += '\nWrite to ayse@sponsor.example or call 0532 123 45 67.'
+  d.attachments = ['receipt.pdf']
+  d.messages = [{ ref: 'status', by: 'PR lead', text: 'Private remark', at: stamp() }]
+  Object.assign(d, p.saveDraft({ ...d, state: 'editing' }))
+  assert.throws(() => p.shareDraft(d.id, true, 'older'), /draft changed/)
+  const shared = p.shareDraft(d.id, true, d.revision)
+  assert.equal(shared.teamCopies[0].id, d.id)
+  const file = path.join(w.folder, 'knowledge/comms/shared-drafts', d.id + '.json')
+  const text = readFileSync(file, 'utf8')
+  assert.match(text, /\[email removed\]/)
+  for (const secret of [d.to, d.from, 'ayse@', '45 67', 'receipt.pdf', 'Private remark', d.sponsorId])
+    assert.ok(!text.includes(secret), secret)
+  writeFileSync(file, text.replace('{', '<<<<<<< ours\n{'))
+  assert.ok(p.load().warnings.some((x) => x.includes(d.id)))
+  assert.deepEqual(p.shareDraft(d.id, false, d.revision).teamCopies, [])
+})
 test('repairing clashing sponsors never lifts a contact hold', () => {
   const p = project()
   let w = p.load()

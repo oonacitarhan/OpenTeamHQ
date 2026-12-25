@@ -64,6 +64,7 @@ export interface Bridge {
     feedback?: FeedbackFile,
   ): Promise<string | null>
   openReview(key: string): Promise<Exchange | null>
+  shareDraft(key: string, id: string, share: boolean, revision: string): Promise<Workspace>
   copyBody(key: string, id: string, revision: string): Promise<void>
   connections(): Promise<Connections>
   installGoogle(): Promise<void>

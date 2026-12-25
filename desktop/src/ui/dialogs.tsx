@@ -17,6 +17,7 @@ import {
   MessageSquarePlus,
   RotateCcw,
   Search,
+  UsersRound,
 } from 'lucide-react'
 import { stamp, kinds, states, tables, linkedVersions, type Draft, type Team } from '../shared/model'
 import type { Format } from '../shared/bridge'
@@ -39,6 +40,7 @@ import { RowDialog } from './row-dialog'
 import { Compose } from './compose'
 import { Diff } from './editor'
 import { ExchangeDialog } from './exchange'
+import { forTeam, sameWording } from '../shared/exchange'
 
 function WorkspaceDialog() {
   const { w, switchTeam, reports, setupTeam } = useDesk()
@@ -285,9 +287,13 @@ function Operator() {
   )
 }
 function ExportDialog() {
-  const { draft, w, output, show, tell, flush, getDraft } = useDesk()
+  const { draft, w, output, show, tell, flush, getDraft, update } = useDesk()
   const d = draft!
-  const [chosen, select] = useState<Format>('pdf')
+  const [chosen, select] = useState<Format | 'team'>('pdf')
+  const [checked, setChecked] = useState(false)
+  const shared = w.teamCopies.find((c) => c.id === d.id)
+  const copyForTeam = d.body.trim() ? forTeam(d) : null
+  const current = !!shared && !!copyForTeam && sameWording(shared, copyForTeam)
   const task = useTask()
   const canEmail =
     d.state === 'reviewed' &&
@@ -305,6 +311,16 @@ function ExportDialog() {
       icon: MessageSquarePlus,
       heading: 'Review file',
       detail: 'One .othq file for someone to annotate and return. Includes title, subject and body.',
+    },
+    {
+      id: 'team',
+      icon: UsersRound,
+      heading: 'Share with the team',
+      detail: shared
+        ? current
+          ? 'A copy is in the team folder.'
+          : 'The team folder has an earlier version.'
+        : 'Off. Puts a read-only copy in the team folder, where Git can carry it.',
     },
     {
       id: 'markdown',
@@ -331,6 +347,18 @@ function ExportDialog() {
         ]
       : []),
   ] as const
+  const share = async (on: boolean) => {
+    await flush()
+    update(await window.hq.shareDraft(w.key, d.id, on, getDraft().revision))
+    show(null)
+    tell(
+      uiText(
+        on
+          ? 'Copy saved to knowledge/comms/shared-drafts. Commit and push it to reach the team.'
+          : 'Shared copy removed. Earlier Git commits can still contain it.',
+      ),
+    )
+  }
   const copy = async () => {
     if (onHold(d, w)) throw Error(uiText('Contact is on hold.'))
     await flush()
@@ -352,7 +380,7 @@ function ExportDialog() {
               key={c.id}
               disabled={c.id === 'email' && !canEmail}
               aria-pressed={c.id === chosen}
-              onClick={() => select(c.id as Format)}
+              onClick={() => select(c.id as Format | 'team')}
             >
               <c.icon />
               <span>
@@ -369,6 +397,34 @@ function ExportDialog() {
               'Share privately. The reviewer opens the .othq file in Drafts → Open review file, even in the demo workspace. Import their feedback from the same menu.',
             )}
           </p>
+        )}
+        {chosen === 'team' && (
+          <>
+            <Alert>
+              {uiText(
+                'This app cannot tell whether your repository is private. Everyone who can open it, and its history, can read this copy.',
+              )}
+            </Alert>
+            <p>
+              {uiText(
+                'The copy has no recipients, attachments, comments or history. Email addresses and phone numbers in the text are masked. Names and private details are not, so read it first.',
+              )}
+            </p>
+            {copyForTeam && (
+              <textarea
+                className="review-text"
+                aria-label={uiText('Copy for the team')}
+                readOnly
+                rows={6}
+                value={[copyForTeam.title, copyForTeam.subject, copyForTeam.body]
+                  .filter(Boolean)
+                  .join('\n\n')}
+              />
+            )}
+            <Toggle checked={checked} onChange={setChecked}>
+              {uiText('Only our team can open this repository or folder, and I read the copy.')}
+            </Toggle>
+          </>
         )}
         {d.attachments.length > 0 && (
           <p>
@@ -391,14 +447,32 @@ function ExportDialog() {
           <ClipboardCopy />
           {uiText('Copy body')}
         </Button>
-        <Button
-          skin="primary"
-          disabled={task.busy || onHold(d, w)}
-          onClick={() => task.run(() => output(chosen))}
-        >
-          <Download />
-          {task.busy ? uiText('Saving…') : uiText('Save file')}
-        </Button>
+        {chosen === 'team' ? (
+          <>
+            {shared && (
+              <Button disabled={task.busy} onClick={() => task.run(() => share(false))}>
+                {uiText('Stop sharing')}
+              </Button>
+            )}
+            <Button
+              skin="primary"
+              disabled={task.busy || !checked || !copyForTeam || current || onHold(d, w)}
+              onClick={() => task.run(() => share(true))}
+            >
+              <UsersRound />
+              {shared ? uiText('Update shared copy') : uiText('Share copy')}
+            </Button>
+          </>
+        ) : (
+          <Button
+            skin="primary"
+            disabled={task.busy || onHold(d, w)}
+            onClick={() => task.run(() => output(chosen))}
+          >
+            <Download />
+            {task.busy ? uiText('Saving…') : uiText('Save file')}
+          </Button>
+        )}
       </div>
     </Dialog>
   )

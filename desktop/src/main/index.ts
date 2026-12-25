@@ -338,6 +338,9 @@ function register() {
       interfaceLanguage,
     ),
   )
+  bind('shareDraft', (key, id, share, version) =>
+    project(key).shareDraft(draftSchema.shape.id.parse(id), z.boolean().parse(share), version),
+  )
   bind('copyBody', (key, id, version) => {
     const w = project(key).load()
     const saved = w.drafts.find((d) => d.id === id)

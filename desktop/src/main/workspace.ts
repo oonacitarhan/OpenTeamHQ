@@ -26,6 +26,7 @@ import {
 } from '../shared/model'
 import { assertValidRow, emptyRow, fundingRow, normal } from '../shared/records'
 import { onHold, review, blockers } from '../shared/review'
+import { forTeam, teamCopy, type TeamCopy } from '../shared/exchange'
 import {
   Conflict,
   csvMerged,
@@ -36,18 +37,21 @@ import {
   isTemplate,
   put,
   read,
+  remove,
   revision,
   rootOf,
 } from './files'
 import { examples } from './sample'
 
 const draftDir = 'raw/private/openteamhq/drafts'
+const teamDir = 'knowledge/comms/shared-drafts'
 const backupDir = 'raw/private/openteamhq/backups'
 const sourceDir = 'knowledge/comms/drafts'
 const tableNames = Object.keys(tables) as Table[]
 const noteNames = Object.keys(notes) as Note[]
 const relative = (file: string) => 'knowledge/' + file
 const draftFile = (id: string) => draftDir + '/' + id + '.json'
+const teamFile = (id: string) => teamDir + '/' + id + '.json'
 const rowVersion = (row: Row) =>
   digest(JSON.stringify(Object.entries(row).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))))
 const contentVersion = (d: Draft) => digest(JSON.stringify(snapshot(d)))
@@ -260,6 +264,18 @@ export class Project {
         warnings.push('Could not load ' + file + '. The original file has been left untouched.')
       }
     }
+    const teamCopies: TeamCopy[] = []
+    for (const file of skipDrafts ? [] : filenames(this.root, teamDir)) {
+      if (!file.endsWith('.json')) continue
+      try {
+        const copy = teamCopy.parse(JSON.parse(read(this.root, teamDir + '/' + file)!))
+        if (copy.id + '.json' !== file) throw Error('Filename does not match draft ID.')
+        teamCopies.push(copy)
+      } catch {
+        warnings.push('Could not load ' + file + '. The original file has been left untouched.')
+      }
+    }
+    teamCopies.sort((a, b) => b.sharedAt.localeCompare(a.sharedAt))
     drafts.sort((a, b) => b.updated.localeCompare(a.updated))
     const imports = skipDrafts
       ? []
@@ -275,6 +291,7 @@ export class Project {
       revisions,
       rowVersions,
       drafts,
+      teamCopies,
       warnings,
       broken,
       imports,
@@ -324,6 +341,18 @@ export class Project {
     d.updated = stamp()
     d.revision = put(this.root, file, serialize(d), d.revision)
     return { revision: d.revision, updated: d.updated }
+  }
+  shareDraft(id: string, share: boolean, expected: string) {
+    const w = this.load()
+    const d = w.drafts.find((x) => x.id === id)
+    if (!d || d.revision !== expected)
+      throw Error('The draft changed. Reload the folder and check it before sharing.')
+    const file = teamFile(d.id)
+    if (share) {
+      if (onHold(d, w)) throw Error('Contact is on hold.')
+      put(this.root, file, JSON.stringify(forTeam(d), null, 2) + '\n', revision(read(this.root, file)))
+    } else remove(this.root, file)
+    return this.load()
   }
   private privateRules() {
     const rules = 'raw/private/.gitignore'

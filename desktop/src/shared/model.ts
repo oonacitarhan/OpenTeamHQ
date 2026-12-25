@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import type { TeamCopy } from './exchange'
 
 export const stages = [
   'prospect',
@@ -226,6 +227,7 @@ export type Workspace = {
   notes: Record<Note, string>
   revisions: Record<Note | Table, string>
   drafts: Draft[]
+  teamCopies: TeamCopy[]
   warnings: string[]
   broken: Partial<Record<Table, BrokenTable>>
   imports: string[]
