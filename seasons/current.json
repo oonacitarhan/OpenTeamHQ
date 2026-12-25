@@ -1,0 +1,40 @@
+{
+  "season": 2027,
+  "sources": [
+    "https://www.firstinspires.org/resources/library/frc/submitted-awards",
+    "https://community.firstinspires.org/hubfs/web/program/frc/awards/fia-definitions.pdf"
+  ],
+  "impact": {
+    "deadline": "2027-02-11T15:00:00-05:00",
+    "characterLimit": 4000,
+    "forbiddenCharacters": "<>",
+    "questions": [
+      {
+        "id": "mission",
+        "en": "How does your team spread the FIRST Mission?",
+        "tr": "Takımınız FIRST misyonunu nasıl yayıyor?"
+      },
+      {
+        "id": "community",
+        "en": "How does your team have an impact on the FIRST community?",
+        "tr": "Takımınızın FIRST topluluğuna etkisi nedir?"
+      },
+      {
+        "id": "future",
+        "en": "How does your team inspire the STEM Future with a focus on sustainability of your team?",
+        "tr": "Takımınız, kendi sürdürülebilirliğine odaklanarak STEM’in geleceğine nasıl ilham veriyor?"
+      }
+    ],
+    "definitions": [
+      { "name": "Reached", "teamConfirms": false },
+      { "name": "Started", "teamConfirms": true },
+      { "name": "Sustained", "teamConfirms": true },
+      { "name": "Mentored", "teamConfirms": true },
+      { "name": "Provided Published Resources", "teamConfirms": false },
+      { "name": "Hosted", "teamConfirms": false },
+      { "name": "Supported", "teamConfirms": false },
+      { "name": "Advocated", "teamConfirms": false }
+    ],
+    "retiredDefinitions": ["Assisted"]
+  }
+}

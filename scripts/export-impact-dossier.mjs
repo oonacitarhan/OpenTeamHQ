@@ -2,14 +2,14 @@
 /**
  * scripts/export-impact-dossier.mjs
  *
- * Compiles community/*.json into a judge-ready 2026 Electronic FIRST Impact Award
+ * Compiles community/*.json into a judge-ready Electronic FIRST Impact Award
  * Documentation Form Markdown dossier with:
  * - Strict 4-Level Judge Evidence Credibility Separation (Evidence Level 0..3)
  * - Sequential Documentation IDs (ID-001..ID-NNN)
- * - Strict Official FIRST Definitions (Provided Published Resources vs Assisted)
+ * - Strict Official FIRST Definitions (see seasons/current.json)
  * - Strict Separation of Cash Sponsorships, Grants, and In-Kind Fair Market Value (FMV)
  * - Anti-Double-Counting Cumulative Season Resolution
- * - Anti-Credit-Stealing Catalytic Phrasing & 500-Char Executive Summary Draft
+ * - Anti-Credit-Stealing Catalytic Phrasing & a metric summary checked against the essay limit
  *
  * Usage:
  *   node scripts/export-impact-dossier.mjs [--out path/to/output.md] [--traffic path/to/traffic-summary.json]
@@ -21,6 +21,7 @@ import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
+const { impact: RULES } = JSON.parse(fs.readFileSync(path.join(ROOT, "seasons", "current.json"), "utf8"));
 
 function readJsonSafe(filePath, fallback) {
   if (!filePath || !fs.existsSync(filePath)) return fallback;
@@ -92,7 +93,7 @@ export function generateImpactDossier(options = {}) {
   ).sort();
   const returningTeams = externalTeams.filter(t => (t.active_seasons || []).length >= 2);
 
-  // Workshops & official FIRST "Assisted" records (require documented session + explicit mutual confirmation)
+  // Workshops & direct-help records (require documented session + explicit mutual confirmation)
   const workshops = workshopsData.workshops || [];
   const directAid = (workshopsData.direct_assistance_records || []).filter(r => r.direct_assistance_confirmed === true);
   const assistedTeamSet = new Set(directAid.map(r => Number(r.team_number)).filter(Boolean));
@@ -134,7 +135,7 @@ export function generateImpactDossier(options = {}) {
       id: nextId(),
       season: w.season || "2027",
       scope: `Virtual Workshop ${w.workshop_id}: ${w.title || "Onboarding Session"}`,
-      definition: "Hosted + Assisted",
+      definition: "Check: Hosted",
       summary: `Live 45-min YPP two-deep onboarding workshop (${w.mentors_present_count || 2} screened mentors); ${(w.attending_teams || []).length} teams attended.`,
       proof: `community/workshops.json (${w.workshop_id})`
     });
@@ -145,7 +146,7 @@ export function generateImpactDossier(options = {}) {
       id: nextId(),
       season: r.season || "2027",
       scope: `FRC Team ${r.team_number} (${r.country || "Global"})`,
-      definition: "Assisted",
+      definition: "Not a FIRST definition (direct help)",
       summary: `Direct two-way setup assistance (${r.workshop_id || r.record_id}) with explicit mutual confirmation from Team ${r.team_number}.`,
       proof: r.evidence_ref || `community/workshops.json (${r.record_id || r.workshop_id})`
     });
@@ -164,7 +165,7 @@ export function generateImpactDossier(options = {}) {
   }
 
   const lastDocId = docRows[docRows.length - 1]?.id || "ID-001";
-  const execSummary = `IMC 4191 open-sourced OpenTeamHQ, a local-first, MIT-licensed workspace helping FRC teams manage sponsorships, grants, outreach, and club memory. Across ${Math.max(1, seasonsPresent.length)} season(s), ${externalTeams.length} external teams in ${externalCountries.length} countries registered adoption, and we directly assisted ${assistedTeamSet.size} teams via YPP-supervised workshops. ${vWinTeams} verified teams reported our workflows assisted their students in securing ${fmtUsd(vCash)} cash, ${fmtUsd(vGrants)} grants, and ${fmtUsd(vInKind)} FMV in-kind materials (Docs ID-001 to ${lastDocId}).`;
+  const execSummary = `IMC 4191 open-sourced OpenTeamHQ, a local-first, MIT-licensed workspace helping FRC teams manage sponsorships, grants, outreach, and club memory. Across ${Math.max(1, seasonsPresent.length)} season(s), ${externalTeams.length} external teams in ${externalCountries.length} countries registered adoption, and we directly helped ${assistedTeamSet.size} teams via YPP-supervised workshops. ${vWinTeams} verified teams reported our workflows assisted their students in securing ${fmtUsd(vCash)} cash, ${fmtUsd(vGrants)} grants, and ${fmtUsd(vInKind)} FMV in-kind materials (Docs ID-001 to ${lastDocId}).`;
 
   const today = new Date().toISOString().slice(0, 10);
   const md = [
@@ -195,10 +196,10 @@ export function generateImpactDossier(options = {}) {
     `- **Estimated External Active Students and Mentors:** ${userEstExternal.min} to ${userEstExternal.max} *(sum of self-reported team headcount buckets, zero individual PII)*`,
     `- **Multi-Season Retention (3-Year Sustainability Indicator):** ${returningTeams.length} external teams active across 2+ seasons`,
     "",
-    "### Evidence Level 2: Directly Assisted Teams (Official *FIRST* `Assisted` Definition)",
+    "### Evidence Level 2: Teams Helped Directly (Not a *FIRST* Definition by Itself)",
     `- **YPP-Supervised Live Onboarding Workshops Hosted:** ${workshops.length}`,
-    `- **Unique Teams Directly Assisted (with Explicit Mutual Confirmation):** **${assistedTeamSet.size}**`,
-    "- *Rule enforced:* Self-service GitHub downloads and issue submissions are never auto-counted as `Assisted`; only teams with logged two-way assistance and explicit mutual confirmation appear here.",
+    `- **Unique Teams Helped Directly (with Explicit Mutual Confirmation):** **${assistedTeamSet.size}**`,
+    "- *Rule enforced:* Self-service GitHub downloads and issue submissions are never counted here; only teams with logged two-way assistance and explicit mutual confirmation appear here. Claim `Mentored` only for consistent communication that the other team agrees with.",
     "",
     "### Evidence Level 3: Verified Catalytic Outcomes (Mentor-Confirmed Ripple Impact)",
     "",
@@ -223,11 +224,11 @@ export function generateImpactDossier(options = {}) {
     "",
     "---",
     "",
-    "## 3. Ready-to-Edit 500-Character Executive Summary Draft",
+    "## 3. Metric Summary for the Impact Essays",
     "",
     `> ${execSummary}`,
     "",
-    `*(Character count: **${execSummary.length} / 500**${execSummary.length > 500 ? ", trim slightly before pasting into FIRST Dashboard" : ", fits inside the 500-character FIRST Dashboard limit"}. Remember to include mandatory *FIRST* AI attribution if AI assisted in drafting or organizing submission text.)*`,
+    `*(Character count: **${execSummary.length} / ${RULES.characterLimit}**${execSummary.length > RULES.characterLimit ? ", over the limit for one essay" : ", within the limit for one essay"}. Students write the essays; use this only as a fact list. Remember to include mandatory *FIRST* AI attribution if AI assisted in drafting or organizing submission text.)*`,
     "",
     "---",
     "",
@@ -247,7 +248,7 @@ export function generateImpactDossier(options = {}) {
     : path.join(ROOT, "community", "IMPACT_DOSSIER.md");
   fs.mkdirSync(path.dirname(outPath), { recursive: true });
   fs.writeFileSync(outPath, md, "utf8");
-  console.log(`[export-impact-dossier] Wrote ${docRows.length} Documentation IDs -> ${path.relative(ROOT, outPath)} (exec summary: ${execSummary.length} chars).`);
+  console.log(`[export-impact-dossier] Wrote ${docRows.length} Documentation IDs -> ${path.relative(ROOT, outPath)} (metric summary: ${execSummary.length} chars).`);
   return { outPath, docRows, execSummaryLength: execSummary.length };
 }
 
