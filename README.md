@@ -16,6 +16,12 @@ Read [Data privacy](PRIVACY.md) and the [User agreement](USER_AGREEMENT.md) befo
 
 **[Download for Windows x64 (EXE)](https://github.com/oonacitarhan/OpenTeamHQ/releases/download/v0.2.1-preview/OpenTeamHQ-Setup-0.2.1-x64.exe)** · [Release notes and checksum](https://github.com/oonacitarhan/OpenTeamHQ/releases/tag/v0.2.1-preview) · [English guide](desktop/README.md) · [Türkçe rehber](desktop/KURULUM.md)
 
+| System | Package |
+| :--- | :--- |
+| Windows x64 | Setup EXE or portable ZIP, linked above |
+| macOS, Apple Silicon and Intel | ZIP, from the next release. [Install steps](desktop/README.md#try-the-preview) |
+| Linux x64 | AppImage or `tar.gz`, from the next release. [Install steps](desktop/README.md#try-the-preview) |
+
 The desktop app is optional. You can also [install with one prompt or use the terminal](#install-with-one-prompt).
 
 This unsigned preview runs in English and Turkish. To try it without registering a team, leave the number blank during setup and choose **Explore demo** when the app opens.
