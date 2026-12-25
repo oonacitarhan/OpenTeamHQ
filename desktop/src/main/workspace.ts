@@ -265,8 +265,10 @@ export class Project {
       }
     }
     const teamCopies: TeamCopy[] = []
+    const sharedIds: string[] = []
     for (const file of skipDrafts ? [] : filenames(this.root, teamDir)) {
       if (!file.endsWith('.json')) continue
+      sharedIds.push(file.slice(0, -5))
       try {
         const copy = teamCopy.parse(JSON.parse(read(this.root, teamDir + '/' + file)!))
         if (copy.id + '.json' !== file) throw Error('Filename does not match draft ID.')
@@ -292,6 +294,7 @@ export class Project {
       rowVersions,
       drafts,
       teamCopies,
+      sharedIds,
       warnings,
       broken,
       imports,
@@ -345,10 +348,11 @@ export class Project {
   shareDraft(id: string, share: boolean, expected: string) {
     const w = this.load()
     const d = w.drafts.find((x) => x.id === id)
-    if (!d || d.revision !== expected)
-      throw Error('The draft changed. Reload the folder and check it before sharing.')
-    const file = teamFile(d.id)
+    const file = teamFile(id)
+    // Withdrawing a copy always works, also during a contact hold.
     if (share) {
+      if (!d || d.revision !== expected)
+        throw Error('The draft changed. Reload the folder and check it before sharing.')
       if (onHold(d, w)) throw Error('Contact is on hold.')
       put(this.root, file, JSON.stringify(forTeam(d), null, 2) + '\n', revision(read(this.root, file)))
     } else remove(this.root, file)

@@ -380,6 +380,7 @@ test('a shared copy is off by default, leaves private fields behind and can be w
   const d = w.drafts.find((x) => x.kind === 'sponsor' && x.to)!
   d.body += '\nWrite to ayse@sponsor.example or call 0532 123 45 67.'
   d.attachments = ['receipt.pdf']
+  d.owner = 'PR lead lead@team.example'
   d.messages = [{ ref: 'status', by: 'PR lead', text: 'Private remark', at: stamp() }]
   Object.assign(d, p.saveDraft({ ...d, state: 'editing' }))
   assert.throws(() => p.shareDraft(d.id, true, 'older'), /draft changed/)
@@ -388,11 +389,24 @@ test('a shared copy is off by default, leaves private fields behind and can be w
   const file = path.join(w.folder, 'knowledge/comms/shared-drafts', d.id + '.json')
   const text = readFileSync(file, 'utf8')
   assert.match(text, /\[email removed\]/)
-  for (const secret of [d.to, d.from, 'ayse@', '45 67', 'receipt.pdf', 'Private remark', d.sponsorId])
+  for (const secret of [
+    d.to,
+    d.from,
+    'ayse@',
+    'lead@',
+    '45 67',
+    'receipt.pdf',
+    'Private remark',
+    d.sponsorId,
+  ])
     assert.ok(!text.includes(secret), secret)
   writeFileSync(file, text.replace('{', '<<<<<<< ours\n{'))
   assert.ok(p.load().warnings.some((x) => x.includes(d.id)))
-  assert.deepEqual(p.shareDraft(d.id, false, d.revision).teamCopies, [])
+  assert.deepEqual(p.load().sharedIds, [d.id])
+  const held = w.data.sponsors.find((s) => s.sponsor_id === d.sponsorId)!
+  p.saveRow('sponsors', { ...held, do_not_contact: 'true' }, d.sponsorId, w.revisions.sponsors)
+  assert.throws(() => p.shareDraft(d.id, true, d.revision), /on hold/)
+  assert.deepEqual(p.shareDraft(d.id, false, '').sharedIds, [])
 })
 test('repairing clashing sponsors never lifts a contact hold', () => {
   const p = project()

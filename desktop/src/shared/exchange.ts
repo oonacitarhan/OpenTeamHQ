@@ -70,17 +70,20 @@ export function forReview(d: Draft): ReviewFile {
 /** Contact details typed into the text are masked. Names cannot be detected, so a person checks the copy. */
 export function forTeam(d: Draft): TeamCopy {
   const file = forReview(d)
-  return {
+  // Masking can lengthen the text, so check the limits again: a copy nobody can open is never written.
+  const copy = teamCopy.safeParse({
     ...file,
     title: redact(file.title),
     subject: redact(file.subject),
     body: redact(file.body),
-    owner: d.owner,
+    owner: redact(d.owner),
     sharedAt: day(),
-  }
+  })
+  if (!copy.success) throw Error('This draft is too long to share. Shorten it first.')
+  return copy.data
 }
-export function sameWording(a: ReviewFile, b: ReviewFile) {
-  return a.title === b.title && a.subject === b.subject && a.body === b.body
+export function sameCopy(a: TeamCopy, b: TeamCopy) {
+  return (['title', 'owner', 'subject', 'body'] as const).every((k) => a[k] === b[k])
 }
 export function forReturn(f: ReviewFile, author: string, comments: FileComment[]): FeedbackFile {
   return feedbackFile.parse({

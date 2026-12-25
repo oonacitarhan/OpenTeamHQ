@@ -324,6 +324,19 @@ export function useModel() {
     const file = await window.hq.openReview(w.key)
     if (file) show({ type: 'exchange', file })
   }
+  async function shareDraft(share: boolean) {
+    await flush()
+    const d = current.current!.drafts.find((d) => d.id === id)!
+    update(await window.hq.shareDraft(w.key, d.id, share, d.revision))
+    show(null)
+    tell(
+      uiText(
+        share
+          ? 'Copy saved to knowledge/comms/shared-drafts. Commit and push it to reach the team.'
+          : 'Shared copy removed. Earlier Git commits can still contain it.',
+      ),
+    )
+  }
   async function output(format: Format) {
     await flush()
     const personal = ['markdown', 'email', 'text', 'pdf', 'review'].includes(format)
@@ -407,6 +420,7 @@ export function useModel() {
     checking,
     showReceipt,
     openReview,
+    shareDraft,
     output,
     active,
     setActive,

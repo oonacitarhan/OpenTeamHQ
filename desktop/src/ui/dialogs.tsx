@@ -1,7 +1,7 @@
 import { t as uiText } from './i18n'
 import { useState } from 'react'
 import { TeamFields, teamFor } from './welcome'
-import { language } from './i18n'
+import { errorMessage, language } from './i18n'
 import { validNumber } from '../../../registry/client.mjs'
 import { ListingOptions, useListingStep, PolicyLinks } from './sharing'
 import {
@@ -40,7 +40,7 @@ import { RowDialog } from './row-dialog'
 import { Compose } from './compose'
 import { Diff } from './editor'
 import { ExchangeDialog } from './exchange'
-import { forTeam, sameWording } from '../shared/exchange'
+import { forTeam, sameCopy, type TeamCopy } from '../shared/exchange'
 
 function WorkspaceDialog() {
   const { w, switchTeam, reports, setupTeam } = useDesk()
@@ -287,13 +287,20 @@ function Operator() {
   )
 }
 function ExportDialog() {
-  const { draft, w, output, show, tell, flush, getDraft, update } = useDesk()
+  const { draft, w, output, show, tell, flush, getDraft, shareDraft } = useDesk()
   const d = draft!
   const [chosen, select] = useState<Format | 'team'>('pdf')
   const [checked, setChecked] = useState(false)
-  const shared = w.teamCopies.find((c) => c.id === d.id)
-  const copyForTeam = d.body.trim() ? forTeam(d) : null
-  const current = !!shared && !!copyForTeam && sameWording(shared, copyForTeam)
+  const shared = w.sharedIds.includes(d.id)
+  const onDisk = w.teamCopies.find((c) => c.id === d.id)
+  let copyForTeam: TeamCopy | null = null
+  let problem = ''
+  try {
+    copyForTeam = forTeam(d)
+  } catch (e) {
+    problem = (e as Error).message
+  }
+  const current = !!onDisk && !!copyForTeam && sameCopy(onDisk, copyForTeam)
   const task = useTask()
   const canEmail =
     d.state === 'reviewed' &&
@@ -319,7 +326,7 @@ function ExportDialog() {
       detail: shared
         ? current
           ? 'A copy is in the team folder.'
-          : 'The team folder has an earlier version.'
+          : 'The team folder has an earlier or unreadable version.'
         : 'Off. Puts a read-only copy in the team folder, where Git can carry it.',
     },
     {
@@ -347,18 +354,6 @@ function ExportDialog() {
         ]
       : []),
   ] as const
-  const share = async (on: boolean) => {
-    await flush()
-    update(await window.hq.shareDraft(w.key, d.id, on, getDraft().revision))
-    show(null)
-    tell(
-      uiText(
-        on
-          ? 'Copy saved to knowledge/comms/shared-drafts. Commit and push it to reach the team.'
-          : 'Shared copy removed. Earlier Git commits can still contain it.',
-      ),
-    )
-  }
   const copy = async () => {
     if (onHold(d, w)) throw Error(uiText('Contact is on hold.'))
     await flush()
@@ -410,13 +405,14 @@ function ExportDialog() {
                 'The copy has no recipients, attachments, comments or history. Email addresses and phone numbers in the text are masked. Names and private details are not, so read it first.',
               )}
             </p>
+            {problem && <Alert>{errorMessage(problem)}</Alert>}
             {copyForTeam && (
               <textarea
                 className="review-text"
                 aria-label={uiText('Copy for the team')}
                 readOnly
                 rows={6}
-                value={[copyForTeam.title, copyForTeam.subject, copyForTeam.body]
+                value={[copyForTeam.title, copyForTeam.owner, copyForTeam.subject, copyForTeam.body]
                   .filter(Boolean)
                   .join('\n\n')}
               />
@@ -450,14 +446,14 @@ function ExportDialog() {
         {chosen === 'team' ? (
           <>
             {shared && (
-              <Button disabled={task.busy} onClick={() => task.run(() => share(false))}>
+              <Button disabled={task.busy} onClick={() => task.run(() => shareDraft(false))}>
                 {uiText('Stop sharing')}
               </Button>
             )}
             <Button
               skin="primary"
               disabled={task.busy || !checked || !copyForTeam || current || onHold(d, w)}
-              onClick={() => task.run(() => share(true))}
+              onClick={() => task.run(() => shareDraft(true))}
             >
               <UsersRound />
               {shared ? uiText('Update shared copy') : uiText('Share copy')}

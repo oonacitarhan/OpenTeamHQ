@@ -228,6 +228,8 @@ export type Workspace = {
   revisions: Record<Note | Table, string>
   drafts: Draft[]
   teamCopies: TeamCopy[]
+  /** Every copy on disk, including files that cannot be read. */
+  sharedIds: string[]
   warnings: string[]
   broken: Partial<Record<Table, BrokenTable>>
   imports: string[]
