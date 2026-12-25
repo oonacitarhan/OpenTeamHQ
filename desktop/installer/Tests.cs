@@ -101,7 +101,7 @@ internal partial class Wizard {
             var reopened=new Wizard(profile,outputFolder,null);
             Await(reopened.Next());
             reopened.Find<TextBox>("Number").Text="12345";
-            Expect(reopened.Decision()==(lang=="tr"?"private:12345":"list:12345"),"Pending refusal on reinstall");
+            Expect(reopened.Decision()=="private:12345","Reinstall must start at No");
             File.WriteAllText(SysPath.Combine(profile,ReportsFile),"{\"privateDefault\":true,\"last\":\"12345\",\"records\":{\"12345\":\"private\"}}");
             var second=new Wizard(profile,outputFolder,null);
             Await(second.Next());

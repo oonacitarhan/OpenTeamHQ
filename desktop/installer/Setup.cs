@@ -96,6 +96,8 @@ internal partial class Wizard {
         Find<Button>("Back").Click += (o,e)=>Back();
         Find<Button>("Browse").Click += (o,e)=>Browse();
         Find<TextBox>("Number").TextChanged += (o,e)=> {
+            // A Yes belongs to the number it was given for.
+            touched=false;
             UpdateNumber();
         };
         Find<RadioButton>("Private").Click += (o,e)=>{ touched = true; UpdateNumber(); };
