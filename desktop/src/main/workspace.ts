@@ -16,6 +16,7 @@ import {
   stamp,
   snapshot,
   linkedVersions,
+  noContact,
   type Draft,
   type Row,
   type Table,
@@ -370,10 +371,17 @@ export class Project {
     const kept = new Set(keep)
     if (clashes.some((g) => !g.some((i) => kept.has(i))))
       throw Error('Keep at least one version of every record.')
+    // A repair must not lift a contact hold: the held row stays and keeps the ID drafts point to.
+    const held = (i: number) => table === 'sponsors' && noContact(rows[i])
+    if (clashes.flat().some((i) => held(i) && !kept.has(i)))
+      throw Error('Keep every sponsor that must not be contacted.')
     const clashing = new Set(clashes.flat())
     const next = rows.filter((_, i) => !clashing.has(i))
     for (const group of clashes)
-      for (const [n, i] of group.filter((i) => kept.has(i)).entries()) {
+      for (const [n, i] of group
+        .filter((i) => kept.has(i))
+        .sort((a, b) => +held(b) - +held(a))
+        .entries()) {
         const row = { ...rows[i] }
         if (n || !row[spec.key].trim()) {
           const fresh = emptyRow(table, [...rows, ...next])

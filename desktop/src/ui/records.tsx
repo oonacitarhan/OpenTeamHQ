@@ -24,6 +24,7 @@ import {
   day,
   grantStates,
   isHeld,
+  noContact,
   kinds,
   notes,
   stages,
@@ -270,11 +271,15 @@ function Repair({ table }: { table: Table }) {
             <Toggle
               key={index}
               checked={!dropped.includes(index)}
+              disabled={table === 'sponsors' && noContact(row)}
               onChange={(keep) =>
                 setDropped(keep ? dropped.filter((i) => i !== index) : [...dropped, index])
               }
             >
               <strong>{row[tables[table].title]}</strong>
+              {table === 'sponsors' && noContact(row) && (
+                <small>{uiText('Must stay: this sponsor must not be contacted.')}</small>
+              )}
               <small>
                 {columns
                   .slice(1)
@@ -290,7 +295,7 @@ function Repair({ table }: { table: Table }) {
         <>
           <p className="hint">
             {uiText(
-              'Drafts keep pointing to the first record with an ID. Check linked drafts afterwards.',
+              'Drafts keep pointing to the record that keeps the ID. Check linked drafts afterwards.',
             )}
           </p>
           {task.error && <Alert>{task.error}</Alert>}

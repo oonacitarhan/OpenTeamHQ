@@ -373,6 +373,25 @@ test('two copies that both add an activity can be merged and repaired', () => {
   const backups = path.join(base, 'raw/private/openteamhq/backups')
   assert.ok(readdirSync(backups).some((f) => readFileSync(path.join(backups, f), 'utf8') === marked))
 })
+test('repairing clashing sponsors never lifts a contact hold', () => {
+  const p = project()
+  let w = p.load()
+  const open = { ...emptyRow('sponsors', w.data.sponsors), organization: 'Demo open' }
+  w = p.saveRow('sponsors', open, '', w.revisions.sponsors)
+  const file = path.join(w.folder, 'knowledge/sponsors/pipeline.csv')
+  const text = readFileSync(file, 'utf8')
+  const line = text.split('\n').find((l) => l.includes('Demo open'))!
+  const stage = line.replace('prospect', 'declined').replace('Demo open', 'Demo refused')
+  assert.notEqual(stage, line.replace('Demo open', 'Demo refused'))
+  writeFileSync(file, text.trimEnd() + '\n' + stage + '\n')
+  w = p.load()
+  const [a, b] = w.broken.sponsors!.clashes![0].map((c) => c.index)
+  assert.throws(() => p.repairTable('sponsors', [a], w.revisions.sponsors), /must not be contacted/)
+  const { sponsors } = p.repairTable('sponsors', [a, b], w.revisions.sponsors).data
+  const id = open.opportunity_id
+  assert.equal(sponsors.find((s) => s.opportunity_id === id)?.organization, 'Demo refused')
+  assert.ok(sponsors.some((s) => s.organization === 'Demo open' && s.opportunity_id !== id))
+})
 test('an unreadable table stays closed without locking the others, and broken sponsors stop contact', () => {
   const p = project()
   const { folder } = p.load()

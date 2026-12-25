@@ -295,6 +295,9 @@ export function linkedVersions(d: Content, w: Workspace) {
 export function isHeld(row: Row) {
   return !/^(false|no|0)$/i.test((row.do_not_contact ?? '').trim())
 }
+export function noContact(row: Row) {
+  return isHeld(row) || ['declined', 'bounced'].includes(row.stage)
+}
 export function byName(a: string) {
   if (a === 'in_kind_fmv') return 'In-kind fair market value'
   return a.replace(/_/g, ' ').replace(/^./, (x) => x.toLocaleUpperCase())
