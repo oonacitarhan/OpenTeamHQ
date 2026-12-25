@@ -12,6 +12,7 @@ import {
   type Workspace,
   type Comment,
 } from './model'
+import { removePhones } from './phone'
 import { contactError, selectedEvents } from './review'
 
 export const requestSchema = z.object({
@@ -84,9 +85,7 @@ const responseSchema = z.object({
   proposedBody: safeString(18000).optional(),
 })
 export function redact(s: string) {
-  return s
-    .replace(/[\w.+'%-]+@[\w.-]+\.[a-zA-Z]{2,}/g, '[email removed]')
-    .replace(/(?:\+?\d[\s() .-]*){10,15}/g, '[phone removed] ')
+  return removePhones(s.replace(/[\w.+'%-]+@[\w.-]+\.[a-zA-Z]{2,}/g, '[email removed]'))
     .replace(
       /\b(?:sk-[a-z\d_-]{18,}|AIza[\w-]{20,}|gh[pousr]_[\w-]{16,}|Bearer\s+\S+|github_pat_\S+)\b/gi,
       '[private value removed]',
