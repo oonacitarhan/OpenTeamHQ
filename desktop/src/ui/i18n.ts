@@ -60,7 +60,7 @@ export function t(key: string, ...values: (string | number)[]) {
     // These three sentences come from the local review engine. Leave quoted
     // activity titles exactly as the team entered them, even if they are English.
     const counts =
-      /^(.+) records (\d+) people\. This sentence says (\d+)\. Check that both refer to the same activity\.$/.exec(
+      /^(.+) records (\d+) people\. This sentence says ([\d.,]+)\. Check that both refer to the same activity\.$/.exec(
         key,
       )
     if (counts)

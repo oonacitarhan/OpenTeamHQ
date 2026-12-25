@@ -674,6 +674,8 @@
   "Email details": "E-posta bilgileri",
   "Add evidence": "Kanıt ekleyin",
   "Link the outreach activities that support this statement. Include the season and how the team counted participants.": "Bu ifadeyi destekleyen etkinlikleri ekleyin. Sezonu ve katılımcıların nasıl sayıldığını belirtin.",
+  "Check this number by hand": "Bu sayıyı elle kontrol edin",
+  "The number is written in words, so it was not compared with the outreach log.": "Sayı yazıyla yazıldığı için etkinlik kaydıyla karşılaştırılmadı.",
   "Essay question": "Yazı sorusu",
   "Choose a question": "Soru seçin",
   "Up to {0} characters, including spaces. Submissions close {1} (your local time).": "Boşluklar dahil en fazla {0} karakter. Son teslim: {1} (yerel saatiniz).",
