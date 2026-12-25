@@ -243,6 +243,18 @@ try {
     JSON.stringify(payload),
     /mentors@northstar|community@atlas|Confirmed for practice|LIB-14/,
   )
+  await click('Export draft')
+  await click(/^Share with the team/, dialog())
+  assert.equal(await dialog().getByRole('button', { name: 'Share copy' }).isDisabled(), true)
+  await dialog().getByRole('checkbox').check()
+  await check('share-with-team')
+  await click('Share copy', dialog())
+  await dialog().waitFor({ state: 'hidden', timeout: 9000 })
+  await click('Export draft')
+  await win.getByText('A copy is in the team folder.').waitFor()
+  await click(/^Share with the team/, dialog())
+  await click('Stop sharing', dialog())
+  await dialog().waitFor({ state: 'hidden', timeout: 9000 })
   const txt = await exportAs(/Plain text/, 'txt')
   assert.match(fs.readFileSync(txt, 'utf8'), /aluminum linkage/)
   await click('Export draft')

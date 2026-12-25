@@ -576,6 +576,7 @@ export function EditorScreen() {
     collapsed,
     setCollapsed,
     openReview,
+    shareDraft,
     tell,
   } = useDesk()
   const d = draft!
@@ -621,6 +622,9 @@ export function EditorScreen() {
               <ActionMenu title={<Ellipsis />} className="more" label={uiText('Draft actions')}>
                 <Button onClick={meta}>{uiText('Edit details')}</Button>
                 <Button onClick={() => run(openReview)}>{uiText('Open review file')}</Button>
+                {w.sharedIds.includes(d.id) && (
+                  <Button onClick={() => run(() => shareDraft(false))}>{uiText('Stop sharing')}</Button>
+                )}
                 <Button onClick={() => change({}, 'Saved version')}>
                   <FileClock />
                   {uiText('Save version')}

@@ -1,5 +1,6 @@
 import { z } from 'zod'
-import { draftSchema, stamp, type Comment, type Draft } from './model'
+import { redact } from './assistant'
+import { day, draftSchema, stamp, type Comment, type Draft } from './model'
 import { locate } from './review'
 
 // A single-draft file deliberately excludes recipients, attachments, previous
@@ -19,6 +20,12 @@ const reviewFile = z
     body: z.string().min(1).max(50000),
   })
   .strict()
+/** The copy teammates see. It lives in knowledge/, so Git and sync services carry it. */
+export const teamCopy = reviewFile.extend({
+  owner: draftSchema.shape.owner,
+  sharedAt: z.string().regex(/^\d{4}-\d\d-\d\d$/),
+})
+export type TeamCopy = z.infer<typeof teamCopy>
 const entry = z
   .object({
     id: z.uuid(),
@@ -59,6 +66,24 @@ export function forReview(d: Draft): ReviewFile {
     subject: d.kind === 'sponsor' ? d.subject : '',
     body: d.body,
   })
+}
+/** Contact details typed into the text are masked. Names cannot be detected, so a person checks the copy. */
+export function forTeam(d: Draft): TeamCopy {
+  const file = forReview(d)
+  // Masking can lengthen the text, so check the limits again: a copy nobody can open is never written.
+  const copy = teamCopy.safeParse({
+    ...file,
+    title: redact(file.title),
+    subject: redact(file.subject),
+    body: redact(file.body),
+    owner: redact(d.owner),
+    sharedAt: day(),
+  })
+  if (!copy.success) throw Error('This draft is too long to share. Shorten it first.')
+  return copy.data
+}
+export function sameCopy(a: TeamCopy, b: TeamCopy) {
+  return (['title', 'owner', 'subject', 'body'] as const).every((k) => a[k] === b[k])
 }
 export function forReturn(f: ReviewFile, author: string, comments: FileComment[]): FeedbackFile {
   return feedbackFile.parse({

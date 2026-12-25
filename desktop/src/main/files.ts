@@ -84,6 +84,10 @@ export function put(root: string, file: string, value: string, expected: string)
     if (fs.existsSync(staging)) fs.unlinkSync(staging)
   }
 }
+export function remove(root: string, file: string) {
+  if (rootOf(root) !== root) throw Error('The workspace moved. Open the folder again.')
+  fs.rmSync(resolveInside(root, file), { force: true })
+}
 export function filenames(root: string, dir: string) {
   const target = resolveInside(root, dir)
   if (!fs.existsSync(target)) return []
