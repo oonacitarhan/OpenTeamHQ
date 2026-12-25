@@ -40,6 +40,7 @@ import {
   type Comment,
   type Draft,
 } from '../shared/model'
+import { uncheckedNumbers } from '../shared/claims'
 import { applyEdit, locate, onHold, review, selectedEvents } from '../shared/review'
 import { useDesk, type Tab } from './desk'
 import {
@@ -248,6 +249,7 @@ function Finding({
 function ReviewList({ d, jump }: { d: Draft; jump: (id: string) => void }) {
   const { w, active, setActive, change, show } = useDesk()
   const { open, stale, comments } = review(d, w)
+  const unchecked = uncheckedNumbers(d.body, w.team.number)
   const [closed, setClosed] = useState(false)
   const focus = open.some((c) => c.id === active) ? active : open[0]?.id
   const index = open.findIndex((c) => c.id === focus)
@@ -292,6 +294,11 @@ function ReviewList({ d, jump }: { d: Draft; jump: (id: string) => void }) {
       <div className="issues-scroll">
         {!closed ? (
           <>
+            {!!unchecked.length && (
+              <p className="hint">
+                {uiText('Numbers not checked ({0}): {1}', unchecked.length, unchecked.join(' · '))}
+              </p>
+            )}
             {open.map((c, i) => (
               <Finding
                 key={c.id}
@@ -313,7 +320,11 @@ function ReviewList({ d, jump }: { d: Draft; jump: (id: string) => void }) {
                   </Button>
                 }
               >
-                {uiText('Local checks are clear. A person should still check the wording and evidence.')}
+                {uiText(
+                  unchecked.length
+                    ? 'Some numbers could not be checked. Compare them with the evidence yourself.'
+                    : 'Local checks are clear. A person should still check the wording and evidence.',
+                )}
               </Empty>
             )}
           </>

@@ -7,6 +7,7 @@ import { initialize, Project, sampleTeam } from '../src/main/workspace'
 import { csvTable, csvText } from '../src/main/files'
 import { day, newDraft, tables, linkedVersions, stamp, type Table } from '../src/shared/model'
 import { calendar } from '../src/main/calendar'
+import { uncheckedNumbers } from '../src/shared/claims'
 import { applyEdit, review, contactError } from '../src/shared/review'
 import { emptyRow, fundingTotals } from '../src/shared/records'
 
@@ -376,4 +377,31 @@ test('Turkish headcounts are found with endings, adjectives and written numbers'
     'Son öğrenci de geldi.',
   ])
     assert.equal(find(body), undefined, body)
+})
+test('team and hour counts are compared, and other numbers are listed as unchecked', () => {
+  const w = project().load()
+  const d = { ...w.drafts[0], eventIds: ['OUT-001', 'OUT-002'] }
+  const flagged = (body: string) =>
+    review({ ...d, body }, w).open.some((c) => /number|unique|total|no-count/.test(c.id))
+  for (const body of [
+    '142 middle school students',
+    '142+ students',
+    'We mentored 5 teams',
+    'We started 3 FLL teams',
+    '500 saat gönüllülük',
+    '5 takıma mentorluk yaptık',
+  ]) {
+    assert.ok(flagged(body), body)
+    assert.deepEqual(uncheckedNumbers(body, '0000'), [], body)
+  }
+  for (const body of ['We mentored 2 rookie teams', '52 saat', '16 hours', '100+ students', '2 takımla'])
+    assert.ok(!flagged(body), body)
+  assert.ok(!flagged('FRC ' + w.team.number + ' takımı'))
+  assert.deepEqual(
+    uncheckedNumbers(
+      '1. On 15 March 2026 at 14:30, team 4191 cut 20 parts of 2.5 mm for $500. See ID-012, 2026-01-05.',
+      '4191',
+    ),
+    ['20', '2.5', '500'],
+  )
 })
