@@ -10,6 +10,7 @@ import {
   type Draft,
   type Workspace,
 } from './model'
+import { findPhone } from './phone'
 import { normal } from './records'
 
 export function selectedEvents(d: Draft, w: Workspace) {
@@ -110,7 +111,7 @@ export function localReview(d: Draft, w: Workspace): Comment[] {
       'Replace this with a verified detail before sharing the draft.',
       placeholder,
     )
-  const phone = body.match(/(?:\+?\d[() .-]*){10,15}/)?.[0]
+  const phone = findPhone(body)
   if (phone)
     add(
       'privacy',
