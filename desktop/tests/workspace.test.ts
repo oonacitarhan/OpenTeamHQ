@@ -26,6 +26,7 @@ import {
   type Table,
 } from '../src/shared/model'
 import { calendar } from '../src/main/calendar'
+import { handoverGuide, handoverMap } from '../src/shared/handover'
 import { upcoming } from '../src/shared/handoff'
 import { applyEdit, onHold, review, contactError } from '../src/shared/review'
 import { uncheckedNumbers } from '../src/shared/claims'
@@ -275,7 +276,9 @@ test('a claim that returns after correction is flagged again', () => {
 test('real OpenTeamHQ template examples stay on disk and are excluded from team records', () => {
   const p = project(false)
   const folder = path.resolve('..')
-  for (const t of Object.keys(tables) as Table[]) {
+  // The handover list has no template: a folder without the file opens with an empty table.
+  rmSync(path.join(p.root, 'knowledge', tables.handover.file))
+  for (const t of ['sponsors', 'events', 'grants', 'ledger'] as const) {
     const file = path.join('knowledge', tables[t].file)
     writeFileSync(path.join(p.root, file), readFileSync(path.join(folder, file)))
   }
@@ -283,8 +286,9 @@ test('real OpenTeamHQ template examples stay on disk and are excluded from team 
   assert.equal(w.warnings.length, 4)
   assert.deepEqual(
     Object.values(w.data).map((rows) => rows.length),
-    [0, 0, 0, 0],
+    [0, 0, 0, 0, 0],
   )
+  p.saveRow('handover', { ...emptyRow('handover', []), role: 'PR lead' }, '', w.revisions.handover)
   const add = p.saveRow(
     'sponsors',
     { ...emptyRow('sponsors', []), organization: 'Test company' },
@@ -449,6 +453,43 @@ test('adding refusal columns leaves the checks of other sponsors valid', () => {
   }
   const next = p.saveRow('sponsors', { ...a, ...refusal }, a.sponsor_id, w.revisions.sponsors)
   assert.equal(next.rowVersions.sponsors[b.sponsor_id], w.rowVersions.sponsors[b.sponsor_id])
+})
+test('the handover map lists linked work, flags a missing backup and records a new owner', () => {
+  const p = project(false)
+  let w = p.load()
+  assert.deepEqual(w.data.handover, [])
+  const save = (table: Table, row: Row, id = '') => (w = p.saveRow(table, row, id, w.revisions[table]))
+  save('sponsors', { ...emptyRow('sponsors', []), organization: 'Demo Atölye' })
+  save('grants', {
+    ...emptyRow('grants', []),
+    grant_name: 'Demo hibe',
+    funder: 'Demo',
+    owner_role: 'Impact',
+  })
+  const role = { ...emptyRow('handover', []), role: 'pr LEAD', leaving_season: '2027' }
+  assert.throws(() => save('handover', { ...role, person: 'Ayşe Yılmaz' }), /surname/)
+  for (const person of ['05321234567', 'a@b.co'])
+    assert.throws(() => save('handover', { ...role, person }))
+  save('handover', { ...role, person: 'Ayşe' })
+  const loops =
+    '| ID | Görev | Sorumlu | Durum |\n| --- | --- | --- | --- |\n| 1 | Afiş | PR lead | Açık |\n| 2 | Eski | PR lead | Tamamlandı |\n'
+  w = p.saveNote('loops', loops, w.revisions.loops)
+  const map = handoverMap(w)
+  assert.deepEqual(
+    map.roles[0].work.map((x) => x.title),
+    ['Demo Atölye', 'Afiş'],
+  )
+  assert.equal(map.roles[0].uncovered, true)
+  assert.deepEqual(map.unlisted, ['Impact'])
+  assert.match(handoverGuide(w, 'tr'), /Demo Atölye: Ne söz verdik/)
+  const [saved] = w.data.handover
+  save('handover', { ...saved, person: 'A.K.', backup: 'Can' }, saved.role_id)
+  const { person, handed_over_from, handover_date, leaving_season } = w.data.handover[0]
+  assert.deepEqual(
+    [person, handed_over_from, handover_date, leaving_season],
+    ['A.K.', 'Ayşe', day(), ''],
+  )
+  assert.throws(() => handoverGuide(w, 'en'), /leaving season/)
 })
 test('a shared copy is off by default, leaves private fields behind and can be withdrawn', () => {
   const p = project()
