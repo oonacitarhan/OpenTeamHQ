@@ -40,6 +40,9 @@ test('phone numbers are still caught, and doubt counts as a phone number', () =>
     '212.555.123 4567',
     '2026 0532 123 45 67',
     '2024 532 1234567',
+    'try 34 612 345 678',
+    '34 612 345 678 try after 5pm',
+    '34 612 345 678 TRY',
   ]) {
     assert.ok(findPhone('Call ' + s + ' today'), s)
     assert.doesNotMatch(redact('Call ' + s + ' today'), /\d{3}/, s)
