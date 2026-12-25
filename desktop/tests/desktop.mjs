@@ -367,6 +367,7 @@ try {
   await click('Does not apply')
   await field('Why does this not apply?').fill('One school letter covers both teams.')
   await click('Save reason', dialog())
+  await dialog().waitFor({ state: 'hidden' })
   await win.getByText('One school letter covers both teams.').waitFor()
   assert.equal(await win.getByText('Partner confirmation is missing').count(), 1)
   // Another program edits the record: the page follows without a reload click.

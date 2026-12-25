@@ -275,7 +275,7 @@ test('gaps compare the evidence level with the claim, close by themselves and ke
     title: 'Demo mentoring',
     first_category: 'Mentored',
     teams_impacted: '3',
-    verification_notes: 'Log 4',
+    verification_notes: 'Log 4, pending',
   })
   const version = w.rowVersions.events['OUT-001']
   assert.doesNotMatch(readFileSync(file, 'utf8'), /evidence_level/)
@@ -296,12 +296,16 @@ test('gaps compare the evidence level with the claim, close by themselves and ke
   aside('Covered')
   save({ teams_impacted: '5' }, 'OUT-001')
   assert.equal(titles().length, 1, 'a changed record opens the gap again')
-  save({ evidence_level: 'partner_confirmed' }, 'OUT-001')
+  save({ evidence_level: 'partner_confirmed', verification_notes: 'Letter 4, confirmed' }, 'OUT-001')
   assert.deepEqual(titles(), [])
   save({ verification_notes: 'Letter pending' }, 'OUT-001')
   assert.deepEqual(titles(), ['The record contradicts itself'])
-  save({ verification_notes: '' }, 'OUT-001')
-  assert.deepEqual(titles(), ['Counting method or source is missing'])
+  // The form asks for the source. A row edited in a spreadsheet can still lack it.
+  const bare = { ...w.data.events[0], verification_notes: '' }
+  assert.equal(
+    findGaps({ ...w, data: { ...w.data, events: [bare] } }).open[0].title,
+    'Counting method or source is missing',
+  )
 
   // Old work is a gap only while an Impact text uses it. The biggest claim comes first.
   const row = { ...w.data.events[0], verification_notes: 'Log', first_category: 'Reached' }

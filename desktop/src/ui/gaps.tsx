@@ -41,16 +41,18 @@ export function Gaps() {
                 <span />
                 <ChevronRight />
               </button>
-              <p>{uiText(g.reason, ...g.values.map((v) => uiText(v)))}</p>
-              <p>
-                <strong>{uiText(g.action)}</strong>
-              </p>
-              {/* A comment on a text is dismissed in that text, so its wording stays on this computer. */}
-              {g.type === 'events' && (
-                <Button skin="quiet" onClick={() => show({ type: 'gap', key: g.key })}>
-                  {uiText('Does not apply')}
-                </Button>
-              )}
+              <div className="gap-detail">
+                <p>{uiText(g.reason, ...g.values.map((v) => uiText(v)))}</p>
+                <p>
+                  <strong>{uiText(g.action)}</strong>
+                </p>
+                {/* A comment on a text is dismissed in that text, so its wording stays on this computer. */}
+                {g.type === 'events' && (
+                  <Button skin="quiet" onClick={() => show({ type: 'gap', key: g.key })}>
+                    {uiText('Does not apply')}
+                  </Button>
+                )}
+              </div>
             </section>
           )
         })}
