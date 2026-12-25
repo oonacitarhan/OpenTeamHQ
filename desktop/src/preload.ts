@@ -1,7 +1,7 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import type { Bridge } from './shared/bridge'
 
-function invoke<K extends Exclude<keyof Bridge, 'dirty' | 'onDownload'>>(name: K) {
+function invoke<K extends Exclude<keyof Bridge, 'dirty' | 'onDownload' | 'onChange'>>(name: K) {
   return async (...args: Parameters<Bridge[K]>) => {
     const result = await ipcRenderer.invoke('workspace:' + name, ...args)
     if (!result.ok) throw Error(result.message)
@@ -18,6 +18,14 @@ const api: Bridge = {
       ipcRenderer.off('workspace:download', tick)
     }
   },
+  onChange: (handler) => {
+    const tick = (_event: Electron.IpcRendererEvent, key: string) => handler(key)
+    ipcRenderer.on('workspace:changed', tick)
+    return () => {
+      ipcRenderer.off('workspace:changed', tick)
+    }
+  },
+  setAside: invoke('setAside'),
   session: invoke('session'),
   open: invoke('open'),
   create: invoke('create'),

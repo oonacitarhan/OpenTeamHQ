@@ -37,6 +37,7 @@ export const fieldLabels: Record<string, string> = {
   fx_date: 'Rate date',
   attribution: 'OpenTeamHQ contribution',
   verification_ref: 'Confirmation reference',
+  evidence_level: 'Evidence level',
 }
 
 const translated: Record<string, string> = messages

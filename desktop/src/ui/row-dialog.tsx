@@ -4,6 +4,9 @@ import { LockKeyhole, Save } from 'lucide-react'
 import {
   byName,
   categories,
+  evidenceLevels,
+  levelNames,
+  type EvidenceLevel,
   grantStates,
   isHeld,
   isRetired,
@@ -40,6 +43,7 @@ const order: Record<Table, string[]> = {
     'teams_impacted',
     'hours',
     'evidence_id',
+    'evidence_level',
     'verification_notes',
   ],
   grants: [
@@ -71,11 +75,14 @@ const order: Record<Table, string[]> = {
 const select: Record<string, readonly string[]> = {
   stage: stages,
   first_category: categories,
+  evidence_level: ['', ...evidenceLevels],
   status: grantStates,
   type: ['cash', 'grant', 'in_kind_fmv'],
   attribution: ['unassisted', 'direct_assist', 'workflow_assisted'],
 }
 const hints: Record<string, string> = {
+  evidence_level:
+    'What the count or claim rests on today. This is the app’s own scale, not a FIRST rating.',
   verification_notes:
     'Use a source reference only. For partner teams, include “confirmed” or “pending”.',
   owner_role: 'Keep the existing relationship owner.',
@@ -262,13 +269,17 @@ export function RowDialog({
                   hint={hint ? uiText(hint) : undefined}
                 >
                   {select[key] ? (
-                    <select value={values[key]} onChange={(e) => set(key, e.target.value)}>
-                      {!select[key].includes(values[key]) && (
+                    <select value={values[key] ?? ''} onChange={(e) => set(key, e.target.value)}>
+                      {!select[key].includes(values[key] ?? '') && (
                         <option value={values[key]}>{values[key]}</option>
                       )}
                       {select[key].map((t) => (
                         <option value={t} key={t}>
-                          {t === 'in_kind_fmv' ? uiText('In-kind fair market value') : uiText(byName(t))}
+                          {key === 'evidence_level'
+                            ? uiText(t ? levelNames[t as EvidenceLevel] : 'Not stated')
+                            : t === 'in_kind_fmv'
+                              ? uiText('In-kind fair market value')
+                              : uiText(byName(t))}
                         </option>
                       ))}
                     </select>

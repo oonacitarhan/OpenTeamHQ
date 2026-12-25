@@ -5,6 +5,8 @@ import {
   impactRules,
   isHeld,
   isRetired,
+  evidenceLevels,
+  optionalColumns,
   stages,
   tables,
   type Row,
@@ -71,8 +73,12 @@ export function assertValidRow(table: Table, r: Row, rows: Row[], previous?: Row
   const inList = (k: string, values: readonly string[]) => {
     if (!values.includes(r[k])) throw Error('Choose a valid ' + k.replaceAll('_', ' ') + '.')
   }
-  for (const col of def.columns.split(',')) {
-    if (!Object.hasOwn(r, col)) throw Error('Missing field ' + col + '.')
+  const extra = optionalColumns(table)
+  for (const col of [...def.columns.split(','), ...extra]) {
+    if (!Object.hasOwn(r, col)) {
+      if (extra.includes(col)) continue
+      throw Error('Missing field ' + col + '.')
+    }
     if (r[col] !== previous?.[col] && /^[\t\r\n ]*[=+@]|^\s*-\D/.test(r[col]))
       throw Error('Remove the leading formula character in ' + col.replaceAll('_', ' ') + '.')
     if (
@@ -144,6 +150,7 @@ export function assertValidRow(table: Table, r: Row, rows: Row[], previous?: Row
         'Record the source URL and a receipt or award reference in the notes.',
       )
   }
+  if (table === 'events' && r.evidence_level) inList('evidence_level', evidenceLevels)
   if (table === 'ledger') {
     inList('type', ['cash', 'grant', 'in_kind_fmv'])
     inList('attribution', ['direct_assist', 'workflow_assisted', 'unassisted'])

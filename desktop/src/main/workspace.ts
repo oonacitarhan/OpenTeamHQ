@@ -16,6 +16,9 @@ import {
   stamp,
   snapshot,
   linkedVersions,
+  notApplicableSchema,
+  optionalColumns,
+  type NotApplicable,
   type Draft,
   type Row,
   type Table,
@@ -24,6 +27,7 @@ import {
   type Workspace,
 } from '../shared/model'
 import { assertValidRow, emptyRow, fundingRow } from '../shared/records'
+import { findPhone } from '../shared/phone'
 import { onHold, review, blockers } from '../shared/review'
 import {
   Conflict,
@@ -40,13 +44,23 @@ import {
 import { examples } from './sample'
 
 const draftDir = 'raw/private/openteamhq/drafts'
+const gapDir = 'knowledge/impact/not-applicable'
 const sourceDir = 'knowledge/comms/drafts'
 const tableNames = Object.keys(tables) as Table[]
 const noteNames = Object.keys(notes) as Note[]
 const relative = (file: string) => 'knowledge/' + file
 const draftFile = (id: string) => draftDir + '/' + id + '.json'
+const gapFile = (key: string) => gapDir + '/' + digest(key).slice(0, 40) + '.json'
+const optional = new Set(tableNames.flatMap(optionalColumns))
+// A new, empty optional column must not make every earlier check look out of date.
 const rowVersion = (row: Row) =>
-  digest(JSON.stringify(Object.entries(row).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))))
+  digest(
+    JSON.stringify(
+      Object.entries(row)
+        .filter(([c, value]) => value || !optional.has(c))
+        .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)),
+    ),
+  )
 const contentVersion = (d: Draft) => digest(JSON.stringify(snapshot(d)))
 function checkReview(d: Draft, w: Workspace) {
   if (d.historyChecked && d.sponsorId && d.contactVersion !== w.rowVersions.sponsors[d.sponsorId])
@@ -243,6 +257,17 @@ export class Project {
         warnings.push('Could not load ' + file + '. The original file has been left untouched.')
       }
     }
+    const notApplicable: NotApplicable[] = []
+    for (const file of skipDrafts ? [] : filenames(this.root, gapDir)) {
+      if (!/^[a-f0-9]{40}\.json$/.test(file)) continue
+      try {
+        const x = notApplicableSchema.parse(JSON.parse(read(this.root, gapDir + '/' + file)!))
+        if (gapFile(x.key) !== gapDir + '/' + file) throw Error('Filename does not match.')
+        if (x.reason) notApplicable.push(x)
+      } catch {
+        warnings.push('Could not load ' + file + '. The original file has been left untouched.')
+      }
+    }
     drafts.sort((a, b) => b.updated.localeCompare(a.updated))
     const imports = skipDrafts
       ? []
@@ -257,6 +282,7 @@ export class Project {
       notes: texts,
       revisions,
       rowVersions,
+      notApplicable,
       drafts,
       warnings,
       imports,
@@ -324,6 +350,7 @@ export class Project {
     const fresh = emptyRow(table, rows)
     const update: Row = { ...existing }
     for (const c of spec.columns.split(',')) update[c] = row[c] ?? ''
+    for (const c of optionalColumns(table)) if (row[c] !== undefined) update[c] = row[c]
     update[spec.key] = existingId || fresh[spec.key]
     if (
       table === 'events' &&
@@ -339,6 +366,15 @@ export class Project {
     else rows.push(saved)
     const next = csvText(table, rows, source)
     put(this.root, file, next, expected)
+    return this.load()
+  }
+  /** Shared with the team, one file for each gap. A blank reason puts the gap back. */
+  setAside(value: NotApplicable) {
+    const x = notApplicableSchema.parse(value)
+    if (findPhone(x.reason) || /\S+@\S+\.\S+/.test(x.reason))
+      throw Error('Remove phone numbers and email addresses from the reason.')
+    const file = gapFile(x.key)
+    put(this.root, file, JSON.stringify(x, null, 2) + '\n', revision(read(this.root, file)))
     return this.load()
   }
   saveNote(n: Note, value: string, expected: string) {
