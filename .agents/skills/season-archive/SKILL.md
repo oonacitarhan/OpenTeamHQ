@@ -11,6 +11,7 @@ Use this skill after your final competition of the season (typically April–Jun
 
 Run structured 15-minute exit interviews with graduating leads (PR, Sponsorship, Impact, Mechanical/CAD, Controls/Software, Strategy, Operations) and archive sanitized notes via `ingest-comms`:
 - **Sponsor & Community Relationships:** Document every warm contact angle, sponsor preference, renewal timing, and school/booster paperwork quirk, and explicitly reassign `owner_role` in `knowledge/sponsors/pipeline.csv` to a returning underclassman.
+- **Handover list:** If `knowledge/people/handover.csv` exists (`role_id, role, person, leaving_season, backup, handed_over_from, handover_date`), start from the roles with a `leaving_season` and no `backup`. First names or initials only. List the work, never rate the person.
 - **What Worked vs Never Repeat:** Record top 5 season wins and top 5 painful mistakes (vendor lead times, customs delays, mechanism reliability lessons, print cutoffs) into `knowledge/decisions/YYYY-season-retrospective.md`.
 - **Credentials & Accounts Inventory (Zero Secrets in Git):** Verify with the lead mentor that club-owned accounts (GitHub org, official team email, CAD org, cloud drive, domain renewals, *FIRST* Dashboard) are owned by permanent club or mentor roles, never stranded on a graduating senior's personal school email.
 

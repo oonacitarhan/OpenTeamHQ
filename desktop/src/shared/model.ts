@@ -120,6 +120,16 @@ export const tables = {
       'entry_id,season,date,internal_ref,type,currency,amount,fx_rate_to_usd,fx_date,usd_equivalent,attribution,shared_to_openteamhq,verification_ref,notes',
     optional: '',
   },
+  handover: {
+    file: 'people/handover.csv',
+    label: 'Handover',
+    singular: 'role',
+    key: 'role_id',
+    prefix: 'RL',
+    title: 'role',
+    columns: 'role_id,role,person,leaving_season,backup,handed_over_from,handover_date',
+    optional: '',
+  },
 } as const
 export const notes = {
   brief: { name: 'Review brief', file: 'comms/review-brief.md' },

@@ -2,7 +2,7 @@ import { type Draft, type Note, type Row, type Table, day, newDraft, stamp } fro
 import { emptyRow } from '../shared/records'
 
 export function examples() {
-  const data: Record<Table, Row[]> = { sponsors: [], events: [], grants: [], ledger: [] }
+  const data: Record<Table, Row[]> = { sponsors: [], events: [], grants: [], ledger: [], handover: [] }
   const create = (t: Table, entry: Row) => data[t].push({ ...emptyRow(t, data[t]), ...entry })
   const season = day().slice(0, 4)
   create('sponsors', {
@@ -100,6 +100,8 @@ export function examples() {
     requirements_summary: 'Check whether bus hire qualifies.',
     source_url: 'https://example.org/travel',
   })
+  create('handover', { role: 'PR lead', person: 'Deniz', leaving_season: season })
+  create('handover', { role: 'Partnerships', person: 'M.', backup: 'Ada' })
   create('ledger', {
     date: day(-4),
     internal_ref: 'SP-002',

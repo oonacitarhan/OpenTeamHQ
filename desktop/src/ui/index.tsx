@@ -33,7 +33,7 @@ import './style.css'
 import './layout.css'
 import './responsive.css'
 
-const links: Page[] = ['drafts', 'week', 'sponsors', 'events', 'grants', 'ledger', 'brief']
+const links: Page[] = ['drafts', 'week', 'sponsors', 'events', 'grants', 'ledger', 'handover', 'brief']
 function Sidebar() {
   const { go, page, w, show, draft, sidebarHidden, operator, connections, provider } = useDesk()
   const recent = w.drafts

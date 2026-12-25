@@ -62,6 +62,7 @@ const order: Record<Table, string[]> = {
     'source_url',
     'requirements_summary',
   ],
+  handover: ['role', 'person', 'leaving_season', 'backup'],
   ledger: [
     'internal_ref',
     'type',
@@ -86,6 +87,10 @@ const select: Record<string, readonly string[]> = {
   attribution: ['unassisted', 'direct_assist', 'workflow_assisted'],
 }
 const hints: Record<string, string> = {
+  role: 'Write it exactly as in the Owner role field of sponsors and grants.',
+  person:
+    'No surname, phone number or personal email. A new person here records today as the handover date.',
+  leaving_season: 'Leave blank if not leaving.',
   decline_type: 'Not sure? Keep “Do not ask again”. No reply is not a refusal: use the Dormant stage.',
   decline_note: 'Write it so the company could read it. No names, phone numbers or private messages.',
   verification_notes:
