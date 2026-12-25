@@ -43,10 +43,10 @@ Uygulamayı değiştirdiyseniz `desktop/` içinde de:
 
 ```sh
 npm run check
-npx prettier --check <değiştirdiğiniz dosyalar>
+npx prettier --check .
 ```
 
-`npm run check`, arayüz testleri sırasında uygulamayı açar.
+`npm run check`, arayüz testleri sırasında uygulamayı açar. Aynı kontroller her PR'da GitHub Actions üzerinde de çalışır ([test.yml](.github/workflows/test.yml)).
 
 ## Kurallar
 

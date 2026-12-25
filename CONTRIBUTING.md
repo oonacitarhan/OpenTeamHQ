@@ -43,10 +43,10 @@ If you changed the app, also run in `desktop/`:
 
 ```sh
 npm run check
-npx prettier --check <files you changed>
+npx prettier --check .
 ```
 
-`npm run check` opens the app for its interface tests.
+`npm run check` opens the app for its interface tests. GitHub Actions runs the same checks on every pull request ([test.yml](.github/workflows/test.yml)).
 
 ## Rules
 
