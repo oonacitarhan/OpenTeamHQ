@@ -14,7 +14,7 @@ OpenTeamHQ Desktop is a PR workspace for *FIRST* Robotics Competition teams. Cre
 
 **Portable ZIP** — Extract the entire archive and open **OpenTeamHQ.exe**. The ZIP uses the same local profile as the installed app. On a new profile, the first screen offers the two notices, the team form, an existing folder or the demo. You can pick a private folder after reviewing the sharing choice.
 
-**Language** — Change the interface from **Settings**. Choose the writing language separately for the team. New Turkish-language workspaces start with Turkish PR notes. Switching the interface preserves team records, drafts, incoming feedback and both practice folders.
+**Language** — Change the interface from **Settings**. Choose the writing language separately for the team. New Turkish-language workspaces start with Turkish PR notes. Switching the interface preserves team records, drafts, incoming feedback and the English sample text.
 
 The local preview is unsigned. Confirm that your school permits the build and check its SHA-256 against the checksum list supplied with your copy. The installer leaves the team workspace on disk when you uninstall. Account profiles, practice records and downloaded connectors may also remain.
 

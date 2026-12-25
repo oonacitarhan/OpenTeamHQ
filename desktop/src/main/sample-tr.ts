@@ -49,6 +49,7 @@ export function turkishExamples(create: (t: Table, entry: Row) => void) {
     category: 'Malzeme',
     stage: 'declined',
     do_not_contact: 'true',
+    decline_type: 'never',
     source_ref: 'Yazılı ret dosyada',
     notes: 'Firmayla ilişkiyi okul yönetimi yürütüyor.',
     owner_role: lead,
