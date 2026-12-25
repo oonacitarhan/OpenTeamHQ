@@ -39,6 +39,7 @@ import {
 import { fundingTotals, normal } from '../shared/records'
 import { onHold, review } from '../shared/review'
 import { upcoming } from '../shared/handoff'
+import { handoverMap, type Work } from '../shared/handover'
 import {
   Alert,
   Button,
@@ -47,6 +48,7 @@ import {
   dateLabel,
   icons,
   pageIcons,
+  pages,
   timeLabel,
   Toggle,
   useTask,
@@ -205,12 +207,14 @@ const headers: Record<Table, string[]> = {
   events: ['Activity', 'Category', 'People', 'Hours', 'Evidence', 'Date'],
   grants: ['Grant', 'Status', 'Owner', 'Range', 'Deadline'],
   ledger: ['Reference', 'Funding type', 'Status', 'Amount', 'Season', 'Date'],
+  handover: ['Role', 'Person', 'Leaving after', 'Backup', 'Handover date'],
 }
 const options: Record<Table, readonly string[]> = {
   sponsors: [...stages, 'on hold'],
   events: categories,
   grants: grantStates,
   ledger: ['cash', 'grant', 'in_kind_fmv'],
+  handover: ['leaving', 'no backup'],
 }
 const detail: Record<Table, string> = {
   sponsors:
@@ -220,6 +224,8 @@ const detail: Record<Table, string> = {
   events: 'Log completed outreach with a counting method and evidence ID. Leave unknown counts blank.',
   ledger:
     'Keep pledges separate from deliveries. Use a receipt or written confirmation for each record.',
+  handover:
+    'See which work needs a new owner before someone graduates. This page lists work, not performance.',
 }
 function rowValues(t: Table, r: Row) {
   switch (t) {
@@ -248,6 +254,14 @@ function rowValues(t: Table, r: Row) {
         [r.award_range, r.currency].filter(Boolean).join(' '),
         dateLabel(r.deadline, true),
       ]
+    case 'handover':
+      return [
+        r.role_id,
+        r.person || '—',
+        r.leaving_season || '—',
+        r.backup || '—',
+        dateLabel(r.handover_date, true),
+      ]
     case 'ledger':
       return [
         r.entry_id,
@@ -262,6 +276,7 @@ function rowValues(t: Table, r: Row) {
 function matches(t: Table, r: Row, key: string) {
   if (!key) return true
   if (key === 'on hold') return isHeld(r)
+  if (t === 'handover') return !key || (key === 'leaving' ? !!r.leaving_season : !r.backup)
   return r[{ sponsors: 'stage', events: 'first_category', grants: 'status', ledger: 'type' }[t]] === key
 }
 function Repair({ table }: { table: Table }) {
@@ -336,6 +351,51 @@ function Repair({ table }: { table: Table }) {
     </>
   )
 }
+function HandoverWork() {
+  const { w, go, show } = useDesk()
+  const { roles, unlisted } = handoverMap(w)
+  const open = (x: Work) =>
+    x.type === 'drafts'
+      ? go('editor', x.id)
+      : x.type === 'loops'
+        ? go('brief', '', 'loops')
+        : show({ type: 'row', table: x.type, id: x.id })
+  return (
+    <>
+      {roles
+        .filter((r) => r.leaving)
+        .map((r) => (
+          <section key={r.role.role_id}>
+            <h2>
+              {r.role.role} · {r.role.leaving_season}
+            </h2>
+            {r.uncovered && (
+              <Alert>
+                {uiText('No backup. {0} items lose their owner after this season.', r.work.length)}
+              </Alert>
+            )}
+            {!r.work.length && <p>{uiText('No open work is linked to this role.')}</p>}
+            {r.work.map((x) => {
+              const Icon = x.type === 'loops' ? ListChecks : pageIcons[x.type]
+              return (
+                <button className="agenda-item" key={x.type + x.id} onClick={() => open(x)}>
+                  <Icon />
+                  <span>{x.title || uiText('Untitled draft')}</span>
+                  <span>{uiText(x.type === 'loops' ? 'Open loops' : pages[x.type])}</span>
+                  <ChevronRight />
+                </button>
+              )
+            })}
+          </section>
+        ))}
+      {unlisted.length > 0 && (
+        <p className="hint">
+          {uiText('Roles in your records without a person here:')} {unlisted.join(', ')}
+        </p>
+      )}
+    </>
+  )
+}
 export function Records({ table: t }: { table: Table }) {
   const { w, show, query, filter, setFilter, run, output, go } = useDesk()
   const [sort, setSort] = useState({ index: -1, order: 1 })
@@ -349,6 +409,7 @@ export function Records({ table: t }: { table: Table }) {
     grants: 'deadline',
     events: 'date',
     ledger: 'date',
+    handover: 'handover_date',
   }
   const get = (r: Row) =>
     sort.index === 0
@@ -370,6 +431,16 @@ export function Records({ table: t }: { table: Table }) {
             <Button skin="line" onClick={() => run(() => output('evidence'))}>
               <Download />
               {uiText('Evidence report')}
+            </Button>
+          )}
+          {t === 'handover' && (
+            <Button
+              skin="line"
+              disabled={!w.data.handover.some((r) => r.leaving_season)}
+              onClick={() => run(() => output('handover'))}
+            >
+              <Download />
+              {uiText('Interview questions')}
             </Button>
           )}
           <Button skin="primary" disabled={broken} onClick={add}>
@@ -465,7 +536,7 @@ export function Records({ table: t }: { table: Table }) {
                     </td>
                     {values.map((v, i) => (
                       <td key={i} className={overdue && i === values.length - 1 ? 'overdue' : ''}>
-                        {i === 0 && t !== 'events' && t !== 'ledger' ? (
+                        {i === 0 && t !== 'events' && t !== 'ledger' && t !== 'handover' ? (
                           <span className={'state ' + (held ? 'hold' : '')}>
                             <span className={'dot ' + (held ? 'hold' : r.stage || r.status)} />
                             {v}
@@ -531,6 +602,7 @@ export function Records({ table: t }: { table: Table }) {
         </span>
         <span>knowledge/{meta.file}</span>
       </div>
+      {t === 'handover' && <HandoverWork />}
       {t === 'ledger' && !!totals.length && (
         <>
           <h2>{uiText('Totals in original currencies')}</h2>

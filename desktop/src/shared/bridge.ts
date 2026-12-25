@@ -25,6 +25,7 @@ export const formats = [
   'review',
   'feedback',
   'calendar',
+  'handover',
 ] as const
 export type Format = (typeof formats)[number]
 export interface AttachmentData {

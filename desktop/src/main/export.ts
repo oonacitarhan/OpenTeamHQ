@@ -5,6 +5,7 @@ import { strToU8, zipSync, type Zippable } from 'fflate'
 import { BrowserWindow, dialog } from 'electron'
 import { buildEmlDraft } from '../../../adapters/email/make-eml-draft.mjs'
 import { notes, tables, type Draft, type Workspace } from '../shared/model'
+import { handoverGuide } from '../shared/handover'
 import { handoff, evidenceReport } from '../shared/handoff'
 import { blockers, onHold, review } from '../shared/review'
 import type { Format } from '../shared/bridge'
@@ -24,6 +25,7 @@ const suffix = {
   review: 'othq',
   feedback: 'othq',
   calendar: 'ics',
+  handover: 'md',
 }
 const escapeHTML = (s: string) =>
   s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
@@ -93,10 +95,11 @@ function archive(w: Workspace) {
   }
   return zipSync(fileMap, { level: 3 })
 }
-function exportContent(w: Workspace, format: Format, d: Draft | null) {
+function exportContent(w: Workspace, format: Format, d: Draft | null, language: 'en' | 'tr') {
   if (format === 'backup') return archive(w)
   if (format === 'calendar') return calendar(w)
   if (format === 'evidence') return evidenceReport(w)
+  if (format === 'handover') return handoverGuide(w, language)
   if (!d) throw Error('Open a draft to export it.')
   if (onHold(d, w)) throw Error('Contact is on hold. Export is locked.')
   if (format === 'review') return JSON.stringify(forReview(d), null, 2)
@@ -132,7 +135,7 @@ export async function exportFile(
     ? 'Feedback - ' + feedback.title
     : format === 'review'
       ? 'Review - ' + draft?.title
-      : ['calendar', 'backup', 'evidence'].includes(format)
+      : ['calendar', 'backup', 'evidence', 'handover'].includes(format)
         ? backupName(w.team)
         : draft?.title || 'Draft'
   const name =
@@ -175,7 +178,7 @@ export async function exportFile(
   if (related && onHold(related, fresh)) throw Error('Contact is on hold. File reviews are locked.')
   const bytes = feedback
     ? JSON.stringify(feedback, null, 2)
-    : await exportContent(fresh, format, saved ?? null)
+    : await exportContent(fresh, format, saved ?? null, language)
   fs.writeFileSync(target, bytes, { mode: 0o600, flush: true })
   return path.basename(target)
 }

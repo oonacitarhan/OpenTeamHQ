@@ -396,6 +396,13 @@ export class Project {
       update.evidence_id = fresh.evidence_id
     if (table === 'ledger' && update.currency !== 'USD' && update.fx_date && !update.fx_rate_to_usd)
       throw Error('Add a rate for this date or leave both fields blank.')
+    if (table === 'handover' && existing?.person && update.person && update.person !== existing.person) {
+      update.handed_over_from = existing.person
+      update.handover_date = day()
+      // The leaving season belonged to the previous person.
+      if (update.leaving_season === existing.leaving_season) update.leaving_season = ''
+      if (normal(update.backup) === normal(update.person)) update.backup = ''
+    }
     const saved = table === 'ledger' ? fundingRow(update) : update
     assertValidRow(table, saved, rows, existing)
     if (existing) rows[index] = saved

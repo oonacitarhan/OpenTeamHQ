@@ -12,6 +12,7 @@ import {
   type Row,
   type Table,
 } from './model'
+import { firstNameOnly } from './handover'
 
 export function nextId(prefix: string, values: string[]) {
   const numbers = values
@@ -43,6 +44,8 @@ export function emptyRow(table: Table, existing: Row[]): Row {
       })
     case 'grants':
       return Object.assign(row, { currency: 'USD', status: 'researching', owner_role: 'PR lead' })
+    case 'handover':
+      return row
     case 'ledger':
       return Object.assign(row, {
         date: day(),
@@ -89,6 +92,7 @@ export function assertValidRow(table: Table, r: Row, rows: Row[], previous?: Row
         'deadline',
         'fx_date',
         'ask_again_date',
+        'handover_date',
       ].includes(col) &&
       r[col] &&
       !realDay(r[col])
@@ -156,6 +160,13 @@ export function assertValidRow(table: Table, r: Row, rows: Row[], previous?: Row
       !/\bconfirmed\b|\bpending\b|teyit|bekliyor/iu.test(r.verification_notes)
     )
       throw Error('Include “confirmed” or “pending” for the partner team’s confirmation.')
+  }
+  if (table === 'handover') {
+    if (duplicate('role')) throw Error('This role is already in the list. Update its existing record.')
+    for (const k of ['person', 'backup', 'handed_over_from'])
+      if (r[k] && r[k] !== previous?.[k] && !firstNameOnly(r[k]))
+        throw Error('Use a first name or initials only, without a surname.')
+    if (r.leaving_season && !/^\d{4}$/.test(r.leaving_season)) throw Error('Enter a four-digit season.')
   }
   if (table === 'grants') {
     inList('status', grantStates)
