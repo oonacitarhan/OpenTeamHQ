@@ -1,7 +1,10 @@
 import {
   characterCount,
+  essayQuestion,
   findSponsor,
+  impactRules,
   isHeld,
+  isRetired,
   wordCount,
   type Comment,
   type Draft,
@@ -254,14 +257,40 @@ export function localReview(d: Draft, w: Workspace): Comment[] {
         '',
         'Evidence matrix',
       )
-    if (characterCount(body) > 500)
+    if (!essayQuestion(d))
       add(
-        'chars',
+        'question',
         'tip',
-        'Check the submission field',
-        'This is longer than 500 characters. Confirm the limit for this field and season.',
+        'Choose the essay question',
+        'Select the Impact question this text answers.',
         '',
         'Impact guide',
+      )
+    if (characterCount(body) > impactRules.characterLimit)
+      add(
+        'chars',
+        essayQuestion(d) ? 'blocker' : 'check',
+        'Over the character limit',
+        'This text has ' +
+          characterCount(body) +
+          ' characters. The limit for each answer is ' +
+          impactRules.characterLimit +
+          ', including spaces.',
+        '',
+        'Impact guide',
+      )
+    const forbidden = Array.from(impactRules.forbiddenCharacters).find((c) => body.includes(c))
+    if (forbidden)
+      add(
+        'symbols',
+        'check',
+        'Remove < and >',
+        'FIRST asks teams not to use < or > in the submission. The text may not save.',
+        forbidden,
+        'Impact guide',
+        '',
+        // Point at the first one even when it appears more than once.
+        body.indexOf(forbidden),
       )
     if (d.aiUsed)
       add(
@@ -274,6 +303,16 @@ export function localReview(d: Draft, w: Workspace): Comment[] {
       )
   }
   for (const event of events) {
+    if (isRetired(event.first_category))
+      add(
+        'retired-' + comments.length,
+        'check',
+        'Reclassify the activity',
+        event.title +
+          ' uses a category that is no longer a FIRST definition. Choose the current one that fits.',
+        '',
+        event.evidence_id,
+      )
     if (/pending|bekliyor|unconfirmed/i.test(event.verification_notes))
       add(
         'pending-' + comments.length,

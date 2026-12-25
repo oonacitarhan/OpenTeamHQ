@@ -275,7 +275,7 @@ jobs:
               `| Verified Adopting Teams | **${stats.adopting_teams_total}** | ${stats.adopting_teams_external} external plus IMC 4191 maintainer (\`ADOPTERS.md\`) |`,
               `| Countries Represented | **${stats.countries_count}** | ${stats.countries.join(", ") || "Türkiye"} |`,
               `| Estimated Active Users | **${stats.estimated_users_min} to ${stats.estimated_users_max}** | Sum of self-reported team size buckets (zero PII) |`,
-              `| Directly Assisted Teams (*FIRST* \`Assisted\`) | **${stats.directly_assisted_teams || 0}** | Requires logged YPP workshop or direct aid plus mutual confirmation |`,
+              `| Teams Helped Directly | **${stats.directly_assisted_teams || 0}** | Requires logged YPP workshop or direct aid plus mutual confirmation |`,
               `| Live YPP Workshops Hosted | **${stats.workshops_hosted || 0}** | Seasonal 45-minute virtual sessions (2+ screened mentors) |`,
               `| Verified Cash Sponsorships Assisted | **${fmtUsd(stats.verified_cash_sponsorships_usd)}** | Mentor-confirmed, excluding unassisted legacy sponsors |`,
               `| Verified Grants Assisted | **${fmtUsd(stats.verified_grants_usd)}** | Competitive grants assisted via OpenTeamHQ workflows |`,

@@ -309,3 +309,39 @@ test('CSV missing IDs and duplicate headers fail safely', () => {
   assert.throws(() => csvTable('grants', csvText('grants', [template, template])), /duplicate/)
   assert.throws(() => csvTable('grants', tables.grants.columns + ',grant_id\n'), /duplicate/)
 })
+test('Impact essays follow the 2027 season file', () => {
+  const w = project().load()
+  const d = { ...newDraft('impact', 'Outreach'), eventIds: ['OUT-001'] }
+  const ids = () => review(d, w).open.map((c) => c.id)
+  d.body = 'a'.repeat(3999) + 'ö'
+  assert.ok(ids().includes('local-question'))
+  assert.ok(!ids().includes('local-chars'))
+  d.question = 'mission'
+  assert.ok(!ids().includes('local-question'))
+  d.body += 'a'
+  const over = review(d, w).open.find((c) => c.id === 'local-chars')
+  assert.equal(over?.severity, 'blocker')
+  assert.match(over.detail, /4001 characters.*4000/)
+  d.body = 'We grew from <10 to 24 members and <5 to 9 mentors.'
+  assert.ok(ids().includes('local-symbols'))
+})
+test('new definitions need the partner team where FIRST asks for it, and old Assisted rows stay', () => {
+  const p = project()
+  const save = (w: ReturnType<Project['load']>, change: object, id = '') => {
+    const base = w.data.events.find((e) => e.event_id === id) ?? emptyRow('events', w.data.events)
+    return p.saveRow('events', { ...base, ...change }, id, w.revisions.events)
+  }
+  let w = p.load()
+  const row = { title: 'Kickoff', verification_notes: 'Letter on file' }
+  assert.throws(() => save(w, { ...row, first_category: 'Sustained' }), /confirmed/)
+  assert.throws(() => save(w, { ...row, first_category: 'Assisted' }), /valid first category/)
+  for (const first_category of ['Hosted', 'Supported']) w = save(w, { ...row, first_category })
+  const file = path.join(w.folder, 'knowledge/outreach/events.csv')
+  writeFileSync(file, readFileSync(file, 'utf8').replace('Hosted', 'Assisted'))
+  w = p.load()
+  const old = w.data.events.find((e) => e.first_category === 'Assisted')!
+  w = save(w, { verification_notes: 'Coach confirmed' }, old.event_id)
+  assert.equal(w.data.events.find((e) => e.event_id === old.event_id)?.first_category, 'Assisted')
+  const d = { ...newDraft('impact', 'Outreach'), eventIds: [old.event_id], body: 'We helped a team.' }
+  assert.ok(review(d, w).open.some((c) => c.title === 'Reclassify the activity'))
+})

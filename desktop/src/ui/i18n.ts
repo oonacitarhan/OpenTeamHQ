@@ -83,6 +83,20 @@ export function t(key: string, ...values: (string | number)[]) {
         pending[1] +
         '” için kanıt bekleniyor. Çalışmayı doğrulanmış olarak sunmadan önce iş birliği yaptığınız kurumdan teyit alın.'
       )
+    const over =
+      /^This text has (\d+) characters\. The limit for each answer is (\d+), including spaces\.$/.exec(
+        key,
+      )
+    if (over)
+      return 'Metin ' + over[1] + ' karakter. Boşluklar dahil her yanıt için sınır ' + over[2] + '.'
+    const retired =
+      /^(.+) uses a category that is no longer a FIRST definition\. Choose the current one that fits\.$/.exec(
+        key,
+      )
+    if (retired)
+      return (
+        '“' + retired[1] + '” artık FIRST tanımı olmayan bir kategoride. Uygun olan güncel tanımı seçin.'
+      )
     const count = /^This introduction has (\d+) words\. The team guide suggests 120–180\.$/.exec(key)
     if (count) return 'Bu tanıtım metni ' + count[1] + ' kelime. Takım rehberi 120–180 kelime öneriyor.'
   }
