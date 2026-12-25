@@ -73,6 +73,8 @@ jobs:
           app=$(realpath node_modules/.cache/desktop-release/OpenTeamHQ-*.AppImage)
           cd "$RUNNER_TEMP" && "$app" --appimage-extract > /dev/null && cd -
           xvfb-run -a node tests/packaged.mjs "$RUNNER_TEMP/squashfs-root"
+          if grep -r -e --no-sandbox "$RUNNER_TEMP"/squashfs-root/*.desktop; then exit 1; fi
+          xvfb-run -a "$RUNNER_TEMP/squashfs-root/AppRun" --test-startup --user-data-dir="$RUNNER_TEMP/apprun"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ matrix.name }}

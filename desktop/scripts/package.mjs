@@ -84,7 +84,8 @@ const files = await build({
       category: 'public.app-category.productivity',
       icon: 'build/icon.png',
     },
-    linux: { category: 'Office', icon: 'build/icon.png' },
+    // Without this, electron-builder writes --no-sandbox into the AppImage shortcut.
+    linux: { category: 'Office', icon: 'build/icon.png', executableArgs: [] },
   },
 })
 if (win && !unpacked) {

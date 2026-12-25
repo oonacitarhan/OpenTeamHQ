@@ -65,6 +65,8 @@ try {
     opts,
   )
   assert.equal(app.status, 0, app.stderr || app.error?.message)
+  const open = spawnSync(exe, ['--test-startup', '--no-sandbox'], opts)
+  assert.equal(open.status, 72, 'The app must refuse to run without its sandbox')
   console.log('PASS packaged app launched and opened the sample review in a disposable profile')
 } finally {
   if (path.dirname(temp) === os.tmpdir() && path.basename(temp).startsWith('othq-binary-check-'))

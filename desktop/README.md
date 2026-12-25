@@ -16,7 +16,7 @@ OpenTeamHQ Desktop is a PR workspace for *FIRST* Robotics Competition teams. Cre
 
 **macOS (Apple Silicon or Intel)** — Extract the `mac-arm64` or `mac-x64` ZIP and move **OpenTeamHQ** to Applications. The preview is not notarized by Apple, so macOS blocks the first launch. Open it once, then choose **System Settings → Privacy & Security → Open Anyway**. Do this only if the SHA-256 matches the release list and your school allows it. Do not turn Gatekeeper off.
 
-**Linux x64** — Make the `AppImage` executable and open it, or extract the `tar.gz` and run `openteamhq-desktop`. Some distributions need the FUSE 2 library for AppImage files. If your distribution blocks the Electron sandbox, ask your administrator to allow the app. Do not start it with `--no-sandbox`.
+**Linux x64** — Make the `AppImage` executable and open it, or extract the `tar.gz` and run `openteamhq-desktop`. Some distributions need the FUSE 2 library for AppImage files. If your distribution blocks the Electron sandbox, ask your administrator to allow the app. The app closes with a message when it is started with `--no-sandbox`.
 
 macOS and Linux have no setup wizard. The first screen of the app shows the same two notices and asks the same sharing question, with **No** selected. Setting up Gemini from inside the app works only on Windows x64. On other systems, **AI connections** links to Google’s guide.
 

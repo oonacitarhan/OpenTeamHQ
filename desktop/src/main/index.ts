@@ -490,6 +490,17 @@ if (!app.requestSingleInstanceLock()) {
     }
   })
   app.whenReady().then(() => {
+    // The AppImage launcher adds this flag by itself where user namespaces are blocked.
+    if (app.isPackaged && app.commandLine.hasSwitch('no-sandbox')) {
+      const tr = app.getLocale().startsWith('tr')
+      const text = tr
+        ? 'Bu sistem Electron korumalı alanını engelliyor. OpenTeamHQ korumalı alan olmadan açılmaz. Kurulum rehberindeki Linux adımlarına bakın.'
+        : 'This system blocks the Electron sandbox. OpenTeamHQ does not run without it. See the Linux steps in the setup guide.'
+      if (selfTest) console.error(text)
+      else dialog.showErrorBox('OpenTeamHQ', text)
+      app.exit(72)
+      return
+    }
     Menu.setApplicationMenu(
       process.platform === 'darwin'
         ? Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }, { role: 'windowMenu' }])

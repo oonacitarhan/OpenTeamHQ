@@ -17,7 +17,7 @@ Taşınabilir sürüm için ZIP dosyasının tamamını çıkarıp **OpenTeamHQ.
 
 **macOS (Apple Silicon veya Intel):** `mac-arm64` ya da `mac-x64` ZIP dosyasını çıkarıp **OpenTeamHQ** uygulamasını Uygulamalar klasörüne taşıyın. Önizleme Apple onayından geçmediği için macOS ilk açılışı engeller. Uygulamayı bir kez açmayı deneyin, sonra **Sistem Ayarları → Gizlilik ve Güvenlik → Yine de Aç** seçeneğini kullanın. Bunu yalnızca SHA-256 değeri sürüm listesiyle aynıysa ve okulunuz izin veriyorsa yapın. Gatekeeper’ı kapatmayın.
 
-**Linux x64:** `AppImage` dosyasına çalıştırma izni verip açın veya `tar.gz` arşivini çıkarıp `openteamhq-desktop` dosyasını çalıştırın. Bazı dağıtımlarda AppImage için FUSE 2 kitaplığı gerekir. Dağıtımınız Electron korumalı alanını engelliyorsa yöneticinizden uygulamaya izin vermesini isteyin. Uygulamayı `--no-sandbox` ile başlatmayın.
+**Linux x64:** `AppImage` dosyasına çalıştırma izni verip açın veya `tar.gz` arşivini çıkarıp `openteamhq-desktop` dosyasını çalıştırın. Bazı dağıtımlarda AppImage için FUSE 2 kitaplığı gerekir. Dağıtımınız Electron korumalı alanını engelliyorsa yöneticinizden uygulamaya izin vermesini isteyin. Uygulama `--no-sandbox` ile başlatılırsa açıklama gösterip kapanır.
 
 Bu sistemlerde kurulum sihirbazı yoktur. Gizlilik metinleri ve paylaşım sorusu uygulamanın ilk ekranında görünür, **Hayır** seçili gelir. Gemini’yi uygulama içinden kurmak yalnızca Windows x64’te çalışır. Diğer sistemlerde **Yapay zekâ bağlantıları** Google’ın rehberini açar.
 
