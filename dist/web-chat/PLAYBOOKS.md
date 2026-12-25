@@ -281,12 +281,12 @@ description: Map team outreach, sponsorship, and sustainability records to offic
 
 # *FIRST* Impact Evidence Vault and Student Essay Coach (`impact-evidence-vault`)
 
-Use this skill to organize year-round proof in `knowledge/impact/evidence-matrix.md`, prepare the Electronic *FIRST* Impact Award Documentation Form (`ID-###`), audit 3-year sustainability trends, and coach students revising their own Executive Summaries and Impact Essay.
+Use this skill to organize year-round proof in `knowledge/impact/evidence-matrix.md`, prepare the Electronic *FIRST* Impact Award Documentation Form (`ID-###`), audit 3-year sustainability trends, and coach students revising their own three Impact essays.
 
 ## Non-Negotiable Student Authorship and *FIRST* AI Attribution Policy
 
 1. **Students write the essay; never ghostwrite.** *FIRST* awards evaluate authentic student ownership and student writing.
-   - **Allowed coaching:** Build verified evidence tables (`ID-###`), flag unsupported claims, verify official *FIRST* Definition compliance, count 500-character and 10,000-character limits, review structure, and suggest line-level edits on drafts written by students.
+   - **Allowed coaching:** Build verified evidence tables (`ID-###`), flag unsupported claims, verify official *FIRST* Definition compliance, count characters against the current limit, review structure, and suggest line-level edits on drafts written by students.
    - **Prohibited:** Writing a finished Impact Essay from scratch to submit as student prose, inventing metrics, or replacing a student's real voice with polished AI clichés.
 2. **Mandatory *FIRST* AI attribution:** Per official *FIRST* policy, whenever AI tools assist with research organization, outlining, grammar review, translation, or data synthesis for *FIRST* award submissions, students MUST disclose and attribute that assistance transparently according to current-season *FIRST* submission rules. State this reminder whenever exporting outlines, metric tables, or documentation drafts.
 
@@ -296,18 +296,20 @@ Read `knowledge/outreach/events.csv`, `knowledge/sponsors/impact-ledger.csv`, `k
 
 | Doc ID | 3-Year Window | Claim Summary | Official *FIRST* Definition | Quantified Proof | Mutual Confirmation / Primary Evidence | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `ID-001` | 2025-2027 | Hosted annual regional FLL kickoff workshop | `Assisted` / `Reached` | 6 teams, 48 students across 3 seasons | Coach confirmation letters archived in Drive | `verified` |
+| `ID-001` | 2025-2027 | Hosted annual regional FLL kickoff workshop | `Hosted` / `Reached` | 6 teams, 48 students across 3 seasons | Coach confirmation letters archived in Drive | `verified` |
 
 ### Strict Evidence Checks
 - **3-Year Window Check:** Flag single-season projects separately from multi-year programs sustained across the 3-year *FIRST* Impact window.
-- **Definition Integrity Check:** Verify every `Started`, `Mentored`, and `Assisted` claim has logged mutual agreement from the other team. Keep self-service open-source downloads tagged `Provided Published Resources`, never `Assisted`.
+- **Definition Integrity Check:** Verify every `Started`, `Sustained`, and `Mentored` claim has logged mutual agreement from the other team. Keep self-service open-source downloads tagged `Provided Published Resources`. Flag any older `Assisted` record for reclassification; never convert it automatically.
 - **Honest Ripple Credit:** When documenting open-source resources your team published, give adopting teams' students 100% credit for their own outcomes and describe your team's role as catalytic.
 - **Dated Metrics:** Tie every student, outreach, and funding figure to its season and keep club founding year distinct from *FIRST* rookie year.
 
 ## Step 2: Student Draft Coaching and Anti-AI-Slop Audit
 
-When a student pastes their own Executive Summary (<=500 characters) or Impact Essay section:
-1. Report the exact character count (including spaces) against the official *FIRST* Dashboard cap.
+For 2027 the submission has three essays of up to 4,000 characters each, including spaces and punctuation, and no Executive Summary questions. *FIRST* asks teams not to use `<` or `>`. Confirm the questions, limit and deadline on the [official page](https://www.firstinspires.org/resources/library/frc/submitted-awards) each season.
+
+When a student pastes one of their own essays:
+1. Report the exact character count (including spaces) against that limit, and name the question the text answers.
 2. Cross-check every factual claim against `ID-###` rows and mark any unverified statement `[NEEDS EVIDENCE]`.
 3. Run a constructive **Anti-AI-Slop Check** adapted from `github.com/petergyang/no-ai-slop` (MIT License) so the draft reads like real high-schoolers talking to *FIRST* judges:
    - **Flag banned AI buzzwords and padding:** `delve`, `foster`, `leverage`, `utilize`, `facilitate`, `empower`, `streamline`, `robust`, `cutting-edge`, `paradigm shift`, `game changer`, `tapestry`, `realm`, `beacon`, `multifaceted`, `meticulous`, `intricate`, `paramount`, `transformative`, `elevate`, `embark`, `supercharge`, `harness`, `ever-evolving`, plus filler adverbs (`truly`, `fundamentally`, `crucially`, `literally`) and padding phrases (`at the end of the day`, `in today's world`, `when it comes to`, `it's worth noting`).
@@ -438,7 +440,7 @@ Read via `memory.read`:
    - Tailor short, natural talking points (not stiff memorized scripts!) by student role: Mechanical, Controls/Software, PR/Business, Impact Presenters, and Safety Captain.
    - Keep facts 100% consistent across all subteams (same team founding/rookie dates, same verified outreach counts, same budget/sustainability story).
 2. **Award-Specific Judge Prep:**
-   - ***FIRST* Impact & Engineering Inspiration:** 3-year longitudinal arc, official *FIRST* Definition accuracy (`Started` / `Mentored` / `Assisted` / `Provided Published Resources` / `Reached` / `Advocated`), honest ripple attribution, and tough follow-up Q&As (*"How do you measure sustained impact?"*, *"How does this survive when seniors graduate?"*).
+   - ***FIRST* Impact & Engineering Inspiration:** 3-year longitudinal arc, official *FIRST* Definition accuracy (`Started` / `Sustained` / `Mentored` / `Provided Published Resources` / `Hosted` / `Supported` / `Reached` / `Advocated`), honest ripple attribution, and tough follow-up Q&As (*"How do you measure sustained impact?"*, *"How does this survive when seniors graduate?"*).
    - **Team Sustainability Award:** Multi-year sponsor retention, cash vs grant vs in-kind diversification, recruitment pipeline, and mentor continuity.
    - **Technical Awards (Autonomous, Controls, Industrial Design, Innovation in Control, Quality, Gracious Professionalism):** Highlight real design trade-offs, documented failures & iterations, and honest evidence distinctions (**CAD** vs **simulation** vs **bench test** vs **on-robot match performance**).
 3. **Interactive Mock Judge Drill:**
@@ -650,17 +652,21 @@ Log one row per completed event or milestone using `memory.read` / `memory.write
 - `people_reached` — Tangible participants only (state counting method in `verification_notes`: sign-in count, class roster, or verified headcount—**never** count passive hallway passersby or raw social impressions!)
 - `teams_impacted` — Exact count of FLL/FTC/FRC teams impacted (note specific team numbers in `verification_notes`)
 - `evidence_id` — Linked `ID-###` row in `knowledge/impact/evidence-matrix.md`
-- `verification_notes` — Counting method, mutual-confirmation status (`confirmed`/`pending`/`n/a` for `Started`/`Mentored`/`Assisted`), primary proof pointer (zero minor PII!), and `[Name / Subteam]` attribution.
+- `verification_notes` — Counting method, mutual-confirmation status (`confirmed`/`pending`/`n/a` for `Started`/`Sustained`/`Mentored`), primary proof pointer (zero minor PII!), and `[Name / Subteam]` attribution.
 
 ## Strict Official *FIRST* Impact Definitions Gate
 
 Never misclassify an event to inflate metrics—experienced *FIRST* judges audit these definitions rigorously:
 - **`Started`:** Your team provided significant financial, organizational, or mentoring resources to launch a brand-new *FIRST* team (FLL/FTC/FRC) **AND** the started team agrees.
 - **`Mentored`:** Ongoing, regular direct guidance to a *FIRST* team across a season **AND** the mentored team agrees.
-- **`Assisted`:** Direct interactive help (in-person, video, phone, email, funding, or supplies) **AND** mutual agreement from the assisted team that you assisted them.
+- **`Sustained`:** The other team would likely not have continued to exist without your efforts, competes in an official event this season, **AND** agrees that you sustained them.
+- **`Hosted`:** Your team did the majority of an event's planning and on-site work, held primary accountability, and involved both mentors and students.
+- **`Supported`:** Multiple team members helped plan an event or volunteered for the entire event.
 - **`Provided Published Resources`:** Created *FIRST*-program-specific technical or non-technical resources (guides, code, workshops, open-source tools) and published/presented them publicly.
 - **`Reached`:** Tangible interaction or observation regarding your team's program backed by reliable logs (distinct from passive booth traffic).
 - **`Advocated`:** Direct engagement with government officials, school boards, or policymakers to expand STEM/*FIRST* access, legislation, or funding.
+
+`Assisted` is not in the August 2026 definitions. Record one-off help in `verification_notes`, and ask the team to reclassify older `Assisted` rows by what actually happened.
 
 ## Guardrails
 
@@ -971,7 +977,7 @@ Read `upstream.repo` from `team-hq.yaml` (default: `Inanc-Mechatronics-Club-4191
          direct_assist (Outreach pitch, sponsor packet, grant draft, or prospect list built with OpenTeamHQ)
          workflow_assisted (Pipeline follow-ups, deliverables, or renewal tracking managed in OpenTeamHQ)
        ```
-     - Leave `workshop_id` blank unless the team attended a live IMC 4191 onboarding workshop or direct assistance session (self-service open-source usage is classified as `Provided Published Resources` under official *FIRST* Definitions; `Assisted` requires a logged direct session plus mutual confirmation).
+     - Leave `workshop_id` blank unless the team attended a live IMC 4191 onboarding workshop or direct assistance session (self-service open-source usage is classified as `Provided Published Resources` under official *FIRST* Definitions; direct help needs a logged session plus mutual confirmation and is not a *FIRST* definition).
      - Leave all confirmation checkboxes unchecked so the mentor or team lead actively reviews and ticks them on GitHub.
 - **For Mode B (Confidential Org-Only):** Output only the Org-Only Mode-B Verification Block and point the mentor to `PRIVACY.md` to confirm from an official organizational channel.
 
@@ -1036,12 +1042,12 @@ When a sponsor is confirmed (`pledged` or `delivered`), generate or update a str
 
 ---
 name: sponsor-impact-ledger
-description: Maintain a 100% local ledger of confirmed cash sponsorships, grants, and in-kind materials (FMV + FX provenance + attribution tier) in knowledge/sponsors/impact-ledger.csv to generate the team's own Business Plan tables and 500-char FIRST Executive Summaries.
+description: Maintain a 100% local ledger of confirmed cash sponsorships, grants, and in-kind materials (FMV + FX provenance + attribution tier) in knowledge/sponsors/impact-ledger.csv to generate the team's own Business Plan tables and a sourced fact list for the Impact essays.
 ---
 
 # Local Sponsor & Impact Ledger (`sponsor-impact-ledger`)
 
-Use this skill whenever your team confirms a cash sponsorship, competitive grant, or in-kind material/service donation, or when you need clean financial tables for your **own** FRC Business Plan, Sponsor Renewal Packet, or *FIRST* Impact Award Executive Summary.
+Use this skill whenever your team confirms a cash sponsorship, competitive grant, or in-kind material/service donation, or when you need clean financial tables for your **own** FRC Business Plan, Sponsor Renewal Packet, or *FIRST* Impact Award essays.
 
 **100% Local-First Guarantee:** Everything recorded here stays strictly inside your team's private `knowledge/sponsors/impact-ledger.csv`. Zero data ever leaves your computer or repository automatically.
 
@@ -1086,8 +1092,8 @@ Read `knowledge/sponsors/impact-ledger.csv` across **all** attribution tiers (`d
   3. **In-Kind Materials, Hardware & Services (Fair Market Value)** with FMV basis notes
 - Diversification metrics (count of unique sponsors, % from top sponsor, YoY sponsor retention if multi-season rows exist).
 
-### 3. Draft Your Team's 500-Character *FIRST* Executive Summary Metrics (`/my-impact-draft`)
-Produce a clean, data-verified draft snippet (<=500 characters, showing exact character count) summarizing your team's fundraising sustainability and material partnerships for your own *FIRST* Impact or Business Plan submission. Remind students to edit in their own voice and disclose AI assistance per *FIRST* policy.
+### 3. List the Funding Facts for Your Team's *FIRST* Impact Essays (`/my-impact-draft`)
+List the verified funding and partnership facts with their season and source. They fit the third 2027 essay, about sustainability (up to 4,000 characters). Students write the essay themselves and disclose AI assistance per *FIRST* policy.
 
 ---
 ## PLAYBOOK: sponsor-outreach-drafts

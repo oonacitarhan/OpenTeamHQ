@@ -7,6 +7,8 @@ import {
   isHeld,
   noContact,
   optionalColumns,
+  impactRules,
+  isRetired,
   stages,
   tables,
   type Row,
@@ -140,7 +142,9 @@ export function assertValidRow(table: Table, r: Row, rows: Row[], previous?: Row
     if (r.last_contact_date > day()) throw Error('The last contact date cannot be in the future.')
   }
   if (table === 'events') {
-    inList('first_category', categories)
+    // Rows logged under an older definition stay editable until the team reclassifies them.
+    if (!isRetired(r.first_category) || r.first_category !== previous?.first_category)
+      inList('first_category', categories)
     required(
       ['date', 'evidence_id', 'verification_notes'],
       'Enter the activity date, evidence ID and how you counted or verified the activity.',
@@ -156,7 +160,8 @@ export function assertValidRow(table: Table, r: Row, rows: Row[], previous?: Row
         )
     }
     if (
-      ['Assisted', 'Started', 'Mentored'].includes(r.first_category) &&
+      (isRetired(r.first_category) ||
+        impactRules.definitions.some((d) => d.teamConfirms && d.name === r.first_category)) &&
       !/\bconfirmed\b|\bpending\b|teyit|bekliyor/iu.test(r.verification_notes)
     )
       throw Error('Include “confirmed” or “pending” for the partner team’s confirmation.')

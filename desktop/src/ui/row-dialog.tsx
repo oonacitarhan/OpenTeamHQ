@@ -9,6 +9,7 @@ import {
   grantStates,
   isHeld,
   optionalColumns,
+  isRetired,
   stages,
   tables,
   type Row,
@@ -187,6 +188,13 @@ export function RowDialog({
           {locked && (
             <Alert>
               {uiText('Contact is on hold. A mentor can change the hold in the source pipeline.')}
+            </Alert>
+          )}
+          {table === 'events' && isRetired(values.first_category) && (
+            <Alert>
+              {uiText(
+                'This category is no longer a FIRST definition. Check the current definitions and choose the one that fits. Nothing changes until you save.',
+              )}
             </Alert>
           )}
           <div className="fields">

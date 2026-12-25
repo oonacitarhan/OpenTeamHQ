@@ -22,7 +22,7 @@ Your AI reads `INSTALL.md` and walks you through privacy, your team and your pre
 - **Scheduled inbox checks:** scans the team mailbox (including `Sent`) daily or weekly for replies, bounces, and overdue follow-ups, surfacing at most three decisions for captains or mentors.
 - **Scheduled sweeps for grants, sponsors, and events:** recurring searches find open STEM grants, regional funding cycles, local sponsors, and community events before deadlines pass.
 - **Approval-gated email drafting:** drafts tailored sponsor pitches, follow-ups, and thank-you notes in student voice. Defaults to `draft-only`, with opt-in `approved-send` letting teams choose which roles (mentors, PR leads) approve live sends after exact-draft review; scheduled runs stay `draft-only`.
-- **Year-round Impact Tracker:** logs outreach events, volunteer hours, cash, grants, and in-kind Fair Market Value under *FIRST* Impact Definitions (`ID-###` proof), generating Business Plan tables and 500-character Executive Summaries with no January scramble.
+- **Year-round Impact Tracker:** logs outreach events, volunteer hours, cash, grants, and in-kind Fair Market Value under *FIRST* Impact Definitions (`ID-###` proof), generating Business Plan tables and a sourced fact list for the three Impact essays (up to 4,000 characters each) with no January scramble.
 
 ### All six Day-1 packs and offline tools
 

@@ -1,5 +1,9 @@
 import { z } from 'zod'
 import type { TeamCopy } from './exchange'
+import season from '../../../seasons/current.json'
+
+// FIRST rules that change each season live in seasons/current.json, not here.
+export const impactRules = season.impact
 
 export const stages = [
   'prospect',
@@ -16,14 +20,8 @@ export const stages = [
   'declined',
   'dormant',
 ] as const
-export const categories = [
-  'Reached',
-  'Assisted',
-  'Started',
-  'Mentored',
-  'Provided Published Resources',
-  'Advocated',
-] as const
+export const categories = impactRules.definitions.map((d) => d.name)
+export const isRetired = (category: string) => impactRules.retiredDefinitions.includes(category)
 export const grantStates = [
   'researching',
   'drafting',
@@ -183,6 +181,8 @@ const contentSchema = z.object({
   historyChecked: z.boolean(),
   consentChecked: z.boolean(),
   body: text,
+  // Optional, so drafts reviewed before this field existed keep their content version.
+  question: short.optional(),
 })
 export type Content = z.infer<typeof contentSchema>
 export const draftSchema = contentSchema.extend({
@@ -330,6 +330,9 @@ export function byName(a: string) {
   if (a === 'in_kind_fmv') return 'In-kind fair market value'
   if (a === 'never') return 'Do not ask again'
   return a.replace(/_/g, ' ').replace(/^./, (x) => x.toLocaleUpperCase())
+}
+export function essayQuestion(d: Content) {
+  return impactRules.questions.find((q) => q.id === d.question)
 }
 export function wordCount(body: string) {
   return body.trim().split(/\s+/u).filter(Boolean).length
