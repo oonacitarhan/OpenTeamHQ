@@ -7,8 +7,8 @@ name: Process Impact Win Milestone
 # - Prevents double-counting via milestone_id + is_season_cumulative flag
 # - Flags outliers (>$25,000 total or >$10,000 in-kind) for mentor sanity-check
 # - Enforces official FIRST Definitions: defaults strictly to
-#   "Provided Published Resources"; grants "Assisted" ONLY when linked to a
-#   documented workshop_id in community/workshops.json AND explicit mutual confirmation!
+#   "Provided Published Resources". The Aug. 2026 definitions have no "Assisted", so a
+#   confirmed workshop is recorded through workshop_id and never changes the tag.
 # - Regenerates BOTH community/stats.json AND community/IMPACT_WALL.md!
 
 on:
@@ -74,7 +74,7 @@ jobs:
           const form = parseForm(body);
           const conf = form["Mentor Review, Privacy & FIRST Impact Verification (Unchecked by Default)"] || "";
           const mentorReviewed = /\[x\]\s*Mentor \/ Team Lead Review/i.test(conf);
-          const directAssistConfirmed = /\[x\]\s*Optional Mutual Confirmation for FIRST 'Assisted' Status/i.test(conf);
+          const directAssistConfirmed = /\[x\]\s*Optional Mutual Confirmation of Direct Help/i.test(conf);
           const wantsLetter = /\[x\]\s*Optional Collaboration Letter Request/i.test(conf);
 
           if (!mentorReviewed) {
@@ -123,17 +123,15 @@ jobs:
 
           // Strict FIRST Impact Definitions check:
           // Repo/Issue self-reports default strictly to "Provided Published Resources".
-          // "Assisted" is granted ONLY when linked to a documented workshop_id / direct-aid log
-          // in community/workshops.json AND direct_assistance_confirmed === true!
+          // Direct help is recorded ONLY when linked to a documented workshop_id / direct-aid log
+          // in community/workshops.json AND confirmed by the team. It is not a FIRST definition.
           const workshops = JSON.parse(fs.readFileSync("community/workshops.json", "utf8"));
           const documentedWorkshop = workshopId && (
             (workshops.workshops || []).some(w => w.workshop_id === workshopId) ||
             (workshops.direct_assistance_records || []).some(r => r.workshop_id === workshopId || r.record_id === workshopId)
           );
-          const qualifiesAsAssisted = Boolean(documentedWorkshop && directAssistConfirmed);
-          const firstDefinitionTag = qualifiesAsAssisted
-            ? "Provided Published Resources + Assisted"
-            : "Provided Published Resources";
+          const directHelpConfirmed = Boolean(documentedWorkshop && directAssistConfirmed);
+          const firstDefinitionTag = "Provided Published Resources";
 
           // Outlier sanity check (> $25,000 total or > $10,000 in-kind FMV)
           const isOutlier = totalUsd > 25000 || inKindUsd > 10000;
@@ -155,8 +153,8 @@ jobs:
             country,
             attribution_tier: attributionTier,
             first_definition_tag: firstDefinitionTag,
-            workshop_id: qualifiesAsAssisted ? workshopId : null,
-            direct_assistance_confirmed: qualifiesAsAssisted,
+            workshop_id: directHelpConfirmed ? workshopId : null,
+            direct_assistance_confirmed: directHelpConfirmed,
             cash_sponsorships_usd: cashUsd,
             grants_usd: grantsUsd,
             in_kind_fmv_usd: inKindUsd,
@@ -249,7 +247,7 @@ jobs:
               `| Verified Adopting Teams | **${stats.adopting_teams_total}** | ${stats.adopting_teams_external} external plus IMC 4191 maintainer (\`ADOPTERS.md\`) |`,
               `| Countries Represented | **${stats.countries_count}** | ${(stats.countries || []).join(", ") || "Türkiye"} |`,
               `| Estimated Active Users | **${stats.estimated_users_min} to ${stats.estimated_users_max}** | Sum of self-reported team size buckets (zero PII) |`,
-              `| Directly Assisted Teams (*FIRST* \`Assisted\`) | **${stats.directly_assisted_teams || 0}** | Requires logged YPP workshop or direct aid plus mutual confirmation |`,
+              `| Teams Helped Directly | **${stats.directly_assisted_teams || 0}** | Requires logged YPP workshop or direct aid plus mutual confirmation |`,
               `| Live YPP Workshops Hosted | **${stats.workshops_hosted || 0}** | Seasonal 45-minute virtual sessions (2+ screened mentors) |`,
               `| Verified Cash Sponsorships Assisted | **${fmtUsd(stats.verified_cash_sponsorships_usd)}** | Mentor-confirmed, excluding unassisted legacy sponsors |`,
               `| Verified Grants Assisted | **${fmtUsd(stats.verified_grants_usd)}** | Competitive grants assisted via OpenTeamHQ workflows |`,
@@ -307,7 +305,7 @@ jobs:
               ? `Recorded for mentor sanity-check (\`${milestoneId}\`). Because this milestone exceeds the automated review threshold ($25,000 total or $10,000 in-kind FMV), an IMC 4191 mentor will review it before adding it to headline totals.`
               : `Recorded milestone \`${milestoneId}\` on \`community/IMPACT_WALL.md\`. Full fundraising credit belongs 100% to your students.`,
             "",
-            `- FIRST Definition Tag: \`${firstDefinitionTag}\`${workshopId && !qualifiesAsAssisted ? " (Note: `Assisted` requires a matching Workshop ID in `community/workshops.json` plus explicit mutual confirmation)" : ""}`,
+            `- FIRST Definition Tag: \`${firstDefinitionTag}\`${workshopId && !directHelpConfirmed ? " (Note: direct help requires a matching Workshop ID in `community/workshops.json` plus explicit mutual confirmation)" : ""}`,
             `- Cash Sponsorships: $${cashUsd.toLocaleString("en-US")} USD`,
             `- Grants: $${grantsUsd.toLocaleString("en-US")} USD`,
             `- In-Kind Materials / Services (FMV): $${inKindUsd.toLocaleString("en-US")} USD`,

@@ -1,15 +1,17 @@
-name: "Confirm Live Workshop / Direct Assistance (FIRST 'Assisted')"
-description: "For teams that attended an IMC 4191 virtual onboarding workshop or direct setup session to record mutual FIRST Assisted confirmation."
-title: "[Workshop Assisted] FRC Team "
+name: "Confirm Live Workshop / Direct Help"
+description: "For teams that attended an IMC 4191 virtual onboarding workshop or direct setup session to record mutual confirmation of direct help."
+title: "[Workshop] FRC Team "
 labels: ["workshop-confirmation"]
 body:
   - type: markdown
     attributes:
       value: |
-        ### Official *FIRST* Impact Award Mutual Confirmation (`Assisted`)
-        Under official *FIRST* Impact Award Definitions, `Assisted` requires both:
+        ### Mutual Confirmation of Direct Help
+        We record direct help only with both:
         1. Direct two-way communication (live workshop, video office hours, or interactive troubleshooting), and
-        2. Explicit mutual agreement from the assisted team confirming the assistance.
+        2. Explicit agreement from the team that received the help.
+
+        The August 2026 *FIRST* Impact Award Definitions no longer include `Assisted`. One session does not meet `Mentored`, which needs consistent communication.
 
         Zero student PII: include only your FRC team number, Workshop ID, participant count, and organizational feedback, with no student names or personal emails.
 
@@ -60,7 +62,7 @@ body:
     attributes:
       label: "Mutual Agreement & YPP / Zero-PII Check"
       options:
-        - label: "Mutual Assistance Confirmation: Our team confirms that IMC 4191 directly assisted us during the session listed above and consents to recording this under the official FIRST 'Assisted' definition."
+        - label: "Mutual Assistance Confirmation: Our team confirms that IMC 4191 directly assisted us during the session listed above and consents to recording it."
           required: true
         - label: "Zero Student PII: I confirm this submission contains no student names, personal emails, or private contact information."
           required: true

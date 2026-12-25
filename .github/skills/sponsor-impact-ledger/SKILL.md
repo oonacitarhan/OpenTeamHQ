@@ -1,11 +1,11 @@
 ---
 name: sponsor-impact-ledger
-description: Maintain a 100% local ledger of confirmed cash sponsorships, grants, and in-kind materials (FMV + FX provenance + attribution tier) in knowledge/sponsors/impact-ledger.csv to generate the team's own Business Plan tables and 500-char FIRST Executive Summaries.
+description: Maintain a 100% local ledger of confirmed cash sponsorships, grants, and in-kind materials (FMV + FX provenance + attribution tier) in knowledge/sponsors/impact-ledger.csv to generate the team's own Business Plan tables and a sourced fact list for the Impact essays.
 ---
 
 # Local Sponsor & Impact Ledger (`sponsor-impact-ledger`)
 
-Use this skill whenever your team confirms a cash sponsorship, competitive grant, or in-kind material/service donation, or when you need clean financial tables for your **own** FRC Business Plan, Sponsor Renewal Packet, or *FIRST* Impact Award Executive Summary.
+Use this skill whenever your team confirms a cash sponsorship, competitive grant, or in-kind material/service donation, or when you need clean financial tables for your **own** FRC Business Plan, Sponsor Renewal Packet, or *FIRST* Impact Award essays.
 
 **100% Local-First Guarantee:** Everything recorded here stays strictly inside your team's private `knowledge/sponsors/impact-ledger.csv`. Zero data ever leaves your computer or repository automatically.
 
@@ -50,5 +50,5 @@ Read `knowledge/sponsors/impact-ledger.csv` across **all** attribution tiers (`d
   3. **In-Kind Materials, Hardware & Services (Fair Market Value)** with FMV basis notes
 - Diversification metrics (count of unique sponsors, % from top sponsor, YoY sponsor retention if multi-season rows exist).
 
-### 3. Draft Your Team's 500-Character *FIRST* Executive Summary Metrics (`/my-impact-draft`)
-Produce a clean, data-verified draft snippet (<=500 characters, showing exact character count) summarizing your team's fundraising sustainability and material partnerships for your own *FIRST* Impact or Business Plan submission. Remind students to edit in their own voice and disclose AI assistance per *FIRST* policy.
+### 3. List the Funding Facts for Your Team's *FIRST* Impact Essays (`/my-impact-draft`)
+List the verified funding and partnership facts with their season and source. They fit the third 2027 essay, about sustainability (up to 4,000 characters). Students write the essay themselves and disclose AI assistance per *FIRST* policy.

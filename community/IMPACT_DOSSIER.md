@@ -1,6 +1,6 @@
 # Electronic *FIRST*® Impact Award Evidence Dossier: OpenTeamHQ, by IMC 4191
 
-**Generated:** 2026-12-08  
+**Generated:** 2026-12-25  
 **Maintainer:** FRC Team 4191: IMC (İnanç Mechatronics Club, Gebze, Türkiye)  
 **Data Integrity:** Zero student PII, strict Cash vs. Grants vs. In-Kind Fair Market Value (FMV) separation, anti-double-counting cumulative resolution (0 superseded interim records excluded), and 0 outlier/pending record(s) excluded from headline totals.
 
@@ -19,10 +19,10 @@
 - **Estimated External Active Students and Mentors:** 0 to 0 *(sum of self-reported team headcount buckets, zero individual PII)*
 - **Multi-Season Retention (3-Year Sustainability Indicator):** 0 external teams active across 2+ seasons
 
-### Evidence Level 2: Directly Assisted Teams (Official *FIRST* `Assisted` Definition)
+### Evidence Level 2: Teams Helped Directly (Not a *FIRST* Definition by Itself)
 - **YPP-Supervised Live Onboarding Workshops Hosted:** 0
-- **Unique Teams Directly Assisted (with Explicit Mutual Confirmation):** **0**
-- *Rule enforced:* Self-service GitHub downloads and issue submissions are never auto-counted as `Assisted`; only teams with logged two-way assistance and explicit mutual confirmation appear here.
+- **Unique Teams Helped Directly (with Explicit Mutual Confirmation):** **0**
+- *Rule enforced:* Self-service GitHub downloads and issue submissions are never counted here; only teams with logged two-way assistance and explicit mutual confirmation appear here. Claim `Mentored` only for consistent communication that the other team agrees with.
 
 ### Evidence Level 3: Verified Catalytic Outcomes (Mentor-Confirmed Ripple Impact)
 
@@ -47,11 +47,11 @@
 
 ---
 
-## 3. Ready-to-Edit 500-Character Executive Summary Draft
+## 3. Metric Summary for the Impact Essays
 
-> IMC 4191 open-sourced OpenTeamHQ, a local-first, MIT-licensed workspace helping FRC teams manage sponsorships, grants, outreach, and club memory. Across 1 season(s), 0 external teams in 0 countries registered adoption, and we directly assisted 0 teams via YPP-supervised workshops. 0 verified teams reported our workflows assisted their students in securing $0 cash, $0 grants, and $0 FMV in-kind materials (Docs ID-001 to ID-001).
+> IMC 4191 open-sourced OpenTeamHQ, a local-first, MIT-licensed workspace helping FRC teams manage sponsorships, grants, outreach, and club memory. Across 1 season(s), 0 external teams in 0 countries registered adoption, and we directly helped 0 teams via YPP-supervised workshops. 0 verified teams reported our workflows assisted their students in securing $0 cash, $0 grants, and $0 FMV in-kind materials (Docs ID-001 to ID-001).
 
-*(Character count: **434 / 500**, fits inside the 500-character FIRST Dashboard limit. Remember to include mandatory *FIRST* AI attribution if AI assisted in drafting or organizing submission text.)*
+*(Character count: **429 / 4000**, within the limit for one essay. Students write the essays; use this only as a fact list. Remember to include mandatory *FIRST* AI attribution if AI assisted in drafting or organizing submission text.)*
 
 ---
 

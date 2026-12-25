@@ -19,17 +19,21 @@ Log one row per completed event or milestone using `memory.read` / `memory.write
 - `people_reached` — Tangible participants only (state counting method in `verification_notes`: sign-in count, class roster, or verified headcount—**never** count passive hallway passersby or raw social impressions!)
 - `teams_impacted` — Exact count of FLL/FTC/FRC teams impacted (note specific team numbers in `verification_notes`)
 - `evidence_id` — Linked `ID-###` row in `knowledge/impact/evidence-matrix.md`
-- `verification_notes` — Counting method, mutual-confirmation status (`confirmed`/`pending`/`n/a` for `Started`/`Mentored`/`Assisted`), primary proof pointer (zero minor PII!), and `[Name / Subteam]` attribution.
+- `verification_notes` — Counting method, mutual-confirmation status (`confirmed`/`pending`/`n/a` for `Started`/`Sustained`/`Mentored`), primary proof pointer (zero minor PII!), and `[Name / Subteam]` attribution.
 
 ## Strict Official *FIRST* Impact Definitions Gate
 
 Never misclassify an event to inflate metrics—experienced *FIRST* judges audit these definitions rigorously:
 - **`Started`:** Your team provided significant financial, organizational, or mentoring resources to launch a brand-new *FIRST* team (FLL/FTC/FRC) **AND** the started team agrees.
 - **`Mentored`:** Ongoing, regular direct guidance to a *FIRST* team across a season **AND** the mentored team agrees.
-- **`Assisted`:** Direct interactive help (in-person, video, phone, email, funding, or supplies) **AND** mutual agreement from the assisted team that you assisted them.
+- **`Sustained`:** The other team would likely not have continued to exist without your efforts, competes in an official event this season, **AND** agrees that you sustained them.
+- **`Hosted`:** Your team did the majority of an event's planning and on-site work, held primary accountability, and involved both mentors and students.
+- **`Supported`:** Multiple team members helped plan an event or volunteered for the entire event.
 - **`Provided Published Resources`:** Created *FIRST*-program-specific technical or non-technical resources (guides, code, workshops, open-source tools) and published/presented them publicly.
 - **`Reached`:** Tangible interaction or observation regarding your team's program backed by reliable logs (distinct from passive booth traffic).
 - **`Advocated`:** Direct engagement with government officials, school boards, or policymakers to expand STEM/*FIRST* access, legislation, or funding.
+
+`Assisted` is not in the August 2026 definitions. Record one-off help in `verification_notes`, and ask the team to reclassify older `Assisted` rows by what actually happened.
 
 ## Guardrails
 
