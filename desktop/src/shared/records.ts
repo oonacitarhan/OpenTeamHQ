@@ -9,6 +9,7 @@ import {
   optionalColumns,
   impactRules,
   isRetired,
+  evidenceLevels,
   stages,
   tables,
   type Row,
@@ -184,6 +185,7 @@ export function assertValidRow(table: Table, r: Row, rows: Row[], previous?: Row
         'Record the source URL and a receipt or award reference in the notes.',
       )
   }
+  if (table === 'events' && r.evidence_level) inList('evidence_level', evidenceLevels)
   if (table === 'ledger') {
     inList('type', ['cash', 'grant', 'in_kind_fmv'])
     inList('attribution', ['direct_assist', 'workflow_assisted', 'unassisted'])

@@ -778,6 +778,12 @@ dialog.wide {
     transform: rotate(360deg);
   }
 }
+.gap-detail {
+  padding: 10px 12px 18px 49px;
+}
+.gap-detail .btn {
+  margin-left: -12px;
+}
 .repair {
   margin: 0 0 12px;
   padding: 8px 12px;

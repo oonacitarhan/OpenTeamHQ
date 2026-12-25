@@ -65,12 +65,14 @@ export function examples() {
     date: day(-12),
     hours: '36',
     people_reached: '124',
+    evidence_level: 'verifiable',
     verification_notes: 'Library check-in count, one ticket per participant. Demo record LIB-14.',
   })
   create('events', {
     title: 'Rookie team office hours',
     first_category: 'Mentored',
     teams_impacted: '2',
+    evidence_level: 'team_record',
     date: day(-8),
     hours: '16',
     verification_notes: 'Regular weekly sessions. Partner confirmation pending.',
@@ -80,6 +82,7 @@ export function examples() {
     date: day(-20),
     hours: '28',
     people_reached: '86',
+    evidence_level: 'team_record',
     verification_notes: 'Count from individual activity cards, filed under MD-3.',
   })
   create('grants', {

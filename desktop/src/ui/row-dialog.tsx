@@ -4,6 +4,9 @@ import { LockKeyhole, Save } from 'lucide-react'
 import {
   byName,
   categories,
+  evidenceLevels,
+  levelNames,
+  type EvidenceLevel,
   declineReasons,
   declineTypes,
   grantStates,
@@ -48,6 +51,7 @@ const order: Record<Table, string[]> = {
     'teams_impacted',
     'hours',
     'evidence_id',
+    'evidence_level',
     'verification_notes',
   ],
   grants: [
@@ -82,11 +86,14 @@ const select: Record<string, readonly string[]> = {
   decline_type: declineTypes,
   decline_reason: declineReasons,
   first_category: categories,
+  evidence_level: ['', ...evidenceLevels],
   status: grantStates,
   type: ['cash', 'grant', 'in_kind_fmv'],
   attribution: ['unassisted', 'direct_assist', 'workflow_assisted'],
 }
 const hints: Record<string, string> = {
+  evidence_level:
+    'What the count or claim rests on today. This is the app’s own scale, not a FIRST rating.',
   role: 'Write it exactly as in the Owner role field of sponsors and grants.',
   person:
     'No surname, phone number or personal email. A new person here records today as the handover date.',
@@ -298,12 +305,16 @@ export function RowDialog({
                 >
                   {select[key] ? (
                     <select value={values[key] ?? ''} onChange={(e) => set(key, e.target.value)}>
-                      {!select[key].includes(values[key]) && (
+                      {!select[key].includes(values[key] ?? '') && (
                         <option value={values[key] ?? ''}>{values[key] || uiText('Not set')}</option>
                       )}
                       {select[key].map((t) => (
                         <option value={t} key={t}>
-                          {t === 'in_kind_fmv' ? uiText('In-kind fair market value') : uiText(byName(t))}
+                          {key === 'evidence_level'
+                            ? uiText(t ? levelNames[t as EvidenceLevel] : 'Not stated')
+                            : t === 'in_kind_fmv'
+                              ? uiText('In-kind fair market value')
+                              : uiText(byName(t))}
                         </option>
                       ))}
                     </select>

@@ -7,6 +7,7 @@ import {
   type Team,
   type Workspace,
   type Provider,
+  type NotApplicable,
 } from './model'
 import type { RequestOptions } from './assistant'
 import type { FeedbackFile, Exchange } from './exchange'
@@ -55,6 +56,8 @@ export interface Bridge {
   saveRow(key: string, table: Table, row: Row, existingId: string, revision: string): Promise<Workspace>
   repairTable(key: string, table: Table, keep: number[], revision: string): Promise<Workspace>
   saveNote(key: string, note: Note, contents: string, revision: string): Promise<Workspace>
+  setAside(key: string, value: NotApplicable): Promise<Workspace>
+  onChange(handler: (key: string) => void): () => void
   importSource(key: string, name: string): Promise<string>
   importFile(): Promise<AttachmentData | null>
   attachments(): Promise<string[]>

@@ -32,6 +32,7 @@ import {
   Settings2,
   Unplug,
   type LucideIcon,
+  ListChecks,
   UserRoundCog,
 } from 'lucide-react'
 import { day, type Kind, type Table } from '../shared/model'
@@ -50,6 +51,7 @@ export const pageIcons: Record<Page, LucideIcon> = {
   events: HandHeart,
   ledger: Coins,
   grants: FolderHeart,
+  gaps: ListChecks,
   handover: UserRoundCog,
   brief: BookOpen,
   editor: PanelsTopLeft,
@@ -64,6 +66,7 @@ export const pages: Record<Page, string> = {
   events: 'Impact',
   grants: 'Grants',
   ledger: 'Funding',
+  gaps: 'Gaps',
   handover: 'Handover',
   brief: 'Team brief',
   ai: 'AI connections',
