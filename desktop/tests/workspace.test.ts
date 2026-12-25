@@ -32,7 +32,7 @@ import { calendar } from '../src/main/calendar'
 import { handoverGuide, handoverMap } from '../src/shared/handover'
 import { upcoming } from '../src/shared/handoff'
 import { uncheckedNumbers } from '../src/shared/claims'
-import { applyEdit, localReview, review, contactError } from '../src/shared/review'
+import { applyEdit, localReview, onHold, review, contactError } from '../src/shared/review'
 import { assertValidRow, emptyRow, fundingTotals } from '../src/shared/records'
 
 const temps = new Set<string>()
@@ -279,7 +279,7 @@ test('a claim that returns after correction is flagged again', () => {
 test('the Turkish demo is valid, catches 142 against 124 and flags the logo promise', () => {
   const { data, drafts, notes } = examples('tr')
   for (const t of Object.keys(tables) as Table[]) for (const r of data[t]) assertValidRow(t, r, data[t])
-  const w = { data, drafts, notes, team: sampleTeamTr } as Workspace
+  const w = { data, drafts, notes, team: sampleTeamTr, broken: {} } as Workspace
   const found = localReview(drafts[0], w)
   assert.ok(found.some((c) => c.quote.includes('142 öğrenci') && c.detail.includes('124')))
   assert.ok(found.some((c) => c.id === 'local-promise' && c.quote.startsWith('logonuz')))
