@@ -547,7 +547,7 @@ export function Records({ table: t }: { table: Table }) {
                       </td>
                     ))}
                     <td className="actions-cell">
-                      {held || t === 'ledger' ? (
+                      {held || t === 'ledger' || t === 'handover' ? (
                         <ChevronRight />
                       ) : (
                         <Button
