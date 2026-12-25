@@ -3,7 +3,7 @@ import path from 'node:path'
 import { createHash, randomUUID } from 'node:crypto'
 import { parse } from 'csv-parse/sync'
 import { stringify } from 'csv-stringify/sync'
-import { tables, type Row, type Table } from '../shared/model'
+import { optionalColumns, tables, type Row, type Table } from '../shared/model'
 
 export function digest(value: string) {
   return createHash('sha256').update(value).digest('hex')
@@ -174,7 +174,8 @@ export function csvMerged(t: Table, input: string) {
   return { columns: parsed.columns, rows, clashes, text }
 }
 export function csvText(t: Table, rows: Row[], previous: string | null = null, allowClashes = false) {
-  const cols = csvTable(t, previous, allowClashes).columns
+  const cols = [...csvTable(t, previous, allowClashes).columns]
+  for (const c of optionalColumns(t)) if (!cols.includes(c) && rows.some((r) => r[c])) cols.push(c)
   return stringify(rows, {
     columns: cols,
     header: true,

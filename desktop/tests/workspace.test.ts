@@ -14,10 +14,21 @@ import os from 'node:os'
 import path from 'node:path'
 import { initialize, Project, sampleTeam } from '../src/main/workspace'
 import { csvTable, csvText } from '../src/main/files'
-import { day, newDraft, tables, linkedVersions, stamp, type Row, type Table } from '../src/shared/model'
+import {
+  day,
+  isHeld,
+  newDraft,
+  noContact,
+  tables,
+  linkedVersions,
+  stamp,
+  type Row,
+  type Table,
+} from '../src/shared/model'
 import { calendar } from '../src/main/calendar'
+import { upcoming } from '../src/shared/handoff'
+import { applyEdit, onHold, review, contactError } from '../src/shared/review'
 import { uncheckedNumbers } from '../src/shared/claims'
-import { applyEdit, review, contactError } from '../src/shared/review'
 import { emptyRow, fundingTotals } from '../src/shared/records'
 
 const temps = new Set<string>()
@@ -373,6 +384,71 @@ test('two copies that both add an activity can be merged and repaired', () => {
   }
   const backups = path.join(base, 'raw/private/openteamhq/backups')
   assert.ok(readdirSync(backups).some((f) => readFileSync(path.join(backups, f), 'utf8') === marked))
+})
+test('a refusal keeps its reason, opens again only on its date, and old files gain no columns', () => {
+  const p = project()
+  let w = p.load()
+  const save = (row: Row, id = row.sponsor_id) =>
+    (w = p.saveRow('sponsors', row, id, w.revisions.sponsors))
+  const find = (name: string) => w.data.sponsors.find((s) => s.organization === name)!
+  const draft = w.drafts.find((d) => d.kind === 'sponsor')!
+  const linked = w.data.sponsors.find((s) => s.sponsor_id === draft.sponsorId)!
+  const file = path.join(w.folder, 'knowledge/sponsors/pipeline.csv')
+  const header = readFileSync(file, 'utf8').split('\n')[0]
+  assert.doesNotMatch(header, /decline_type/)
+  const before = w.rowVersions.sponsors[linked.sponsor_id]
+  const old = { ...emptyRow('sponsors', w.data.sponsors), organization: 'Demo old refusal' }
+  save(old, '')
+  writeFileSync(
+    file,
+    readFileSync(file, 'utf8').replace(/(Demo old refusal,[^,]*,)prospect/, '$1declined'),
+  )
+  w = p.load()
+  assert.equal(noContact(find('Demo old refusal')), true)
+  save({ ...find('Demo old refusal'), notes: 'Checked' })
+  assert.equal(readFileSync(file, 'utf8').split('\n')[0], header)
+  assert.throws(() => save({ ...find('Demo old refusal'), stage: 'prospect' }), /declined/)
+
+  const no = { stage: 'declined', source_ref: 'Reply', last_contact_date: day() }
+  assert.throws(() => save({ ...linked, ...no }), /decline type/)
+  assert.throws(() => save({ ...linked, ...no, decline_type: 'not_now' }), /choose a reason/)
+  const later = { ...no, decline_type: 'not_now', decline_reason: 'budget_cycle' }
+  save({ ...linked, ...later, ask_again_date: day(3), try_differently: 'Ask for offcuts' })
+  assert.equal(onHold(draft, w), true)
+  assert.ok(upcoming(w).some((i) => i.action === 'Ask again' && i.date === day(3)))
+  const other = w.data.sponsors.find((s) => s.stage === 'meeting')!
+  assert.equal(other.decline_type, '')
+  assert.throws(() => save({ ...find(linked.organization), stage: 'replied' }), /declined/)
+  save({ ...find(linked.organization), ask_again_date: day() })
+  assert.equal(onHold(draft, w), false)
+  save({ ...find(linked.organization), stage: 'replied' })
+  assert.equal(find(linked.organization).try_differently, 'Ask for offcuts')
+  save({
+    ...find(linked.organization),
+    stage: 'declined',
+    decline_type: 'never',
+    do_not_contact: 'false',
+  })
+  assert.equal(isHeld(find(linked.organization)), true)
+  assert.ok(!upcoming(w).some((i) => i.action === 'Ask again'))
+  assert.throws(
+    () => save({ ...find(linked.organization), do_not_contact: 'false', stage: 'replied' }),
+    /mentor/,
+  )
+  assert.notEqual(before, w.rowVersions.sponsors[linked.sponsor_id])
+})
+test('adding refusal columns leaves the checks of other sponsors valid', () => {
+  const p = project()
+  const w = p.load()
+  const [a, b] = w.data.sponsors.filter((s) => !noContact(s))
+  const refusal = {
+    stage: 'declined',
+    decline_type: 'never',
+    source_ref: 'Reply',
+    last_contact_date: day(),
+  }
+  const next = p.saveRow('sponsors', { ...a, ...refusal }, a.sponsor_id, w.revisions.sponsors)
+  assert.equal(next.rowVersions.sponsors[b.sponsor_id], w.rowVersions.sponsors[b.sponsor_id])
 })
 test('a shared copy is off by default, leaves private fields behind and can be withdrawn', () => {
   const p = project()

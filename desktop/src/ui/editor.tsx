@@ -55,6 +55,7 @@ import {
   Toggle,
 } from './common'
 import { Writer } from './writer'
+import { PastDecline } from './compose'
 
 function Headers({ d, locked }: { d: Draft; locked: boolean }) {
   const { change } = useDesk()
@@ -687,6 +688,7 @@ export function EditorScreen() {
                 </button>
               )}
             </div>
+            {sponsor && <PastDecline row={sponsor} />}
             {hold && (
               <Alert>
                 {uiText(

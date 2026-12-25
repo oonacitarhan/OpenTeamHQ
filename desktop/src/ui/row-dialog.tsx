@@ -4,8 +4,11 @@ import { LockKeyhole, Save } from 'lucide-react'
 import {
   byName,
   categories,
+  declineReasons,
+  declineTypes,
   grantStates,
   isHeld,
+  optionalColumns,
   isRetired,
   stages,
   tables,
@@ -22,6 +25,11 @@ const order: Record<Table, string[]> = {
     'organization',
     'category',
     'stage',
+    'decline_type',
+    'decline_reason',
+    'decline_note',
+    'ask_again_date',
+    'try_differently',
     'owner_role',
     'last_contact_date',
     'source_ref',
@@ -70,12 +78,16 @@ const order: Record<Table, string[]> = {
 }
 const select: Record<string, readonly string[]> = {
   stage: stages,
+  decline_type: declineTypes,
+  decline_reason: declineReasons,
   first_category: categories,
   status: grantStates,
   type: ['cash', 'grant', 'in_kind_fmv'],
   attribution: ['unassisted', 'direct_assist', 'workflow_assisted'],
 }
 const hints: Record<string, string> = {
+  decline_type: 'Not sure? Keep “Do not ask again”. No reply is not a refusal: use the Dormant stage.',
+  decline_note: 'Write it so the company could read it. No names, phone numbers or private messages.',
   verification_notes:
     'Use a source reference only. For partner teams, include “confirmed” or “pending”.',
   owner_role: 'Keep the existing relationship owner.',
@@ -107,10 +119,22 @@ export function RowDialog({
     table === 'ledger' ? values.notes.replace(/^(?:pledged|delivered)\b\s*(?:[·–-]\s*)?/i, '') : '',
   )
   const locked = table === 'sponsors' && current && isHeld(current)
+  const wasHeld = !!locked
   function set(key: string, text: string) {
     setValues((v) => ({
       ...v,
       [key]: text,
+      // A new refusal starts as "do not ask again", the safe reading.
+      ...(key === 'stage' && text === 'declined' && !v.decline_type
+        ? { decline_type: 'never', do_not_contact: 'true' }
+        : {}),
+      ...(key === 'decline_type' && !wasHeld ? { do_not_contact: String(text === 'never') } : {}),
+      ...(key === 'stage' && v.stage === 'declined' && current?.stage !== 'declined' && !wasHeld
+        ? {
+            ...Object.fromEntries(optionalColumns('sponsors').map((c) => [c, current?.[c] ?? ''])),
+            do_not_contact: 'false',
+          }
+        : {}),
       ...(table === 'ledger' && key === 'currency' && text !== v.currency
         ? { fx_date: '', fx_rate_to_usd: '' }
         : {}),
@@ -170,6 +194,9 @@ export function RowDialog({
           )}
           <div className="fields">
             {order[table].map((key) => {
+              // Keep an earlier refusal readable after the team asks again.
+              if (optionalColumns(table).includes(key) && values.stage !== 'declined' && !values[key])
+                return null
               if (key === 'do_not_contact')
                 return (
                   <Toggle
@@ -234,12 +261,15 @@ export function RowDialog({
               )
                 return null
               const long = [
+                'decline_note',
+                'try_differently',
                 'verification_notes',
                 'notes',
                 'requirements_summary',
                 'warm_angle',
               ].includes(key)
               const date = [
+                'ask_again_date',
                 'date',
                 'deadline',
                 'fx_date',
@@ -262,9 +292,9 @@ export function RowDialog({
                   hint={hint ? uiText(hint) : undefined}
                 >
                   {select[key] ? (
-                    <select value={values[key]} onChange={(e) => set(key, e.target.value)}>
+                    <select value={values[key] ?? ''} onChange={(e) => set(key, e.target.value)}>
                       {!select[key].includes(values[key]) && (
-                        <option value={values[key]}>{values[key]}</option>
+                        <option value={values[key] ?? ''}>{values[key] || uiText('Not set')}</option>
                       )}
                       {select[key].map((t) => (
                         <option value={t} key={t}>
@@ -275,7 +305,7 @@ export function RowDialog({
                   ) : long ? (
                     <textarea
                       rows={3}
-                      value={values[key]}
+                      value={values[key] ?? ''}
                       onChange={(e) => set(key, e.target.value)}
                       maxLength={20000}
                     />
@@ -285,7 +315,7 @@ export function RowDialog({
                       autoFocus={key === meta.title}
                       readOnly={!!locked && key === 'organization'}
                       maxLength={key === 'currency' ? 3 : 2000}
-                      value={values[key]}
+                      value={values[key] ?? ''}
                       inputMode={numeric ? 'decimal' : 'text'}
                       onChange={(e) =>
                         set(key, key === 'currency' ? e.target.value.toUpperCase() : e.target.value)

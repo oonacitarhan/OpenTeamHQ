@@ -27,6 +27,7 @@ import {
   impactRules,
   isHeld,
   noContact,
+  optionalColumns,
   isRetired,
   kinds,
   notes,
@@ -270,7 +271,7 @@ function Repair({ table }: { table: Table }) {
   const { message, clashes } = w.broken[table]!
   const [dropped, setDropped] = useState<number[]>([])
   const task = useTask()
-  const columns = tables[table].columns.split(',')
+  const columns = [...tables[table].columns.split(','), ...optionalColumns(table)]
   const save = () =>
     task.run(async () => {
       await flush()
@@ -445,7 +446,7 @@ export function Records({ table: t }: { table: Table }) {
             <tbody>
               {rows.map((r) => {
                 const [sub, ...values] = rowValues(t, r),
-                  held = t === 'sponsors' && (isHeld(r) || ['bounced', 'declined'].includes(r.stage))
+                  held = t === 'sponsors' && noContact(r)
                 const overdue =
                   ['sponsors', 'grants'].includes(t) &&
                   r[dates[t]] &&
@@ -627,7 +628,7 @@ export function Week() {
                   >
                     <Icon />
                     <span className="two-lines">
-                      <strong>{item.action}</strong>
+                      <strong>{item.action === 'Ask again' ? uiText(item.action) : item.action}</strong>
                       <small>{item.title}</small>
                     </span>
                     <span className="row">

@@ -2,8 +2,8 @@ import {
   characterCount,
   essayQuestion,
   findSponsor,
+  noContact,
   impactRules,
-  isHeld,
   isRetired,
   wordCount,
   type Comment,
@@ -49,9 +49,8 @@ export function onHold(d: Draft, w: Workspace) {
   const sponsor = findSponsor(d, w)
   return (
     !sponsor ||
-    ['declined', 'bounced'].includes(sponsor.stage) ||
     w.data.sponsors.some(
-      (row) => isHeld(row) && normal(row.organization) === normal(sponsor.organization),
+      (row) => noContact(row) && normal(row.organization) === normal(sponsor.organization),
     )
   )
 }
@@ -59,7 +58,7 @@ export function contactError(d: Draft, w: Workspace) {
   if (d.sponsorId && w.broken.sponsors)
     return 'The sponsor table needs repair. Fix it on the Sponsors page before contacting anyone.'
   const s = findSponsor(d, w)
-  if (s && ['bounced', 'declined'].includes(s.stage))
+  if (s && ['bounced', 'declined'].includes(s.stage) && noContact(s))
     return 'This contact bounced or declined. Resolve the contact status with the owner first.'
   if (onHold(d, w))
     return 'This organization is on hold or missing. Contact drafts and exports are locked.'

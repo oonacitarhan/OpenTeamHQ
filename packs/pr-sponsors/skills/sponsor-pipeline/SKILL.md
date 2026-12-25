@@ -20,6 +20,8 @@ Resolve active adapters via `.agents/adapters.md`:
 
 Columns in `knowledge/sponsors/pipeline.csv`: `sponsor_id, organization, category, stage, do_not_contact, warm_angle, owner_role, last_contact_date, next_action_date, next_action, source_ref, notes`.
 
+Optional columns record a refusal: `decline_type` (`never` or `not_now`), `decline_reason` (`budget_cycle`, `not_a_fit`, `supports_another_team`, `other`), `decline_note`, `ask_again_date` and `try_differently`. Add them to the header when a row first needs them.
+
 Every sponsor row MUST use one explicit `stage`—never treat a form auto-reply or polite reply as a confirmed donation:
 
 | `stage` | Meaning | Next Valid Action |
@@ -35,7 +37,7 @@ Every sponsor row MUST use one explicit `stage`—never treat a form auto-reply 
 | `pledged` | Written commitment for specific cash amount or in-kind items/services | Log exact scope; **do not mark `delivered` until funds/items physically arrive** |
 | `delivered` | Cash cleared by school/booster OR physical materials/services received and verified | Log confirmed entry via `sponsor-impact-ledger` and trigger `sponsor-deliverables` |
 | `thanked` | Season thank-you deliverables & recognition completed | Queue warm renewal check for next season |
-| `declined` | Organization declined for this season | Thank politely (mentor-approved), record season in `notes` |
+| `declined` | Organization said no. No reply is not a refusal; use `dormant` | Thank politely (mentor-approved). `not_now` needs a reason and `ask_again_date`, and stays locked until that date. If unsure or untyped, treat as `never` and set `do_not_contact: true` |
 | `dormant` | Inactive past contact; no active thread this season | Re-evaluate `warm_angle` before re-approaching |
 
 **Hard Opt-Out Column (`do_not_contact: true`):** If `do_not_contact` is `true` (organization opted out OR reserved/excluded by school/alumni policy), **STOP**—never draft or pitch unless explicitly lifted by the mentor.

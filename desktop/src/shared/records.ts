@@ -1,9 +1,13 @@
 import {
   categories,
   day,
+  declineReasons,
+  declineTypes,
   grantStates,
-  impactRules,
   isHeld,
+  noContact,
+  optionalColumns,
+  impactRules,
   isRetired,
   stages,
   tables,
@@ -71,12 +75,23 @@ export function assertValidRow(table: Table, r: Row, rows: Row[], previous?: Row
   const inList = (k: string, values: readonly string[]) => {
     if (!values.includes(r[k])) throw Error('Choose a valid ' + k.replaceAll('_', ' ') + '.')
   }
-  for (const col of def.columns.split(',')) {
-    if (!Object.hasOwn(r, col)) throw Error('Missing field ' + col + '.')
+  const extra = optionalColumns(table)
+  for (const col of [...def.columns.split(','), ...extra]) {
+    if (!Object.hasOwn(r, col)) {
+      if (extra.includes(col)) continue
+      throw Error('Missing field ' + col + '.')
+    }
     if (r[col] !== previous?.[col] && /^[\t\r\n ]*[=+@]|^\s*-\D/.test(r[col]))
       throw Error('Remove the leading formula character in ' + col.replaceAll('_', ' ') + '.')
     if (
-      ['date', 'next_action_date', 'last_contact_date', 'deadline', 'fx_date'].includes(col) &&
+      [
+        'date',
+        'next_action_date',
+        'last_contact_date',
+        'deadline',
+        'fx_date',
+        'ask_again_date',
+      ].includes(col) &&
       r[col] &&
       !realDay(r[col])
     )
@@ -106,6 +121,20 @@ export function assertValidRow(table: Table, r: Row, rows: Row[], previous?: Row
         'Add the most recent contact date and a source for this change. Check Sent for outgoing messages.',
       )
     }
+    if (r.stage === 'declined') {
+      // An older refusal may stay without a type; it is treated as "do not contact again".
+      if (previous?.stage !== 'declined' || (r.decline_type ?? '') !== (previous.decline_type ?? ''))
+        inList('decline_type', declineTypes)
+      if (r.decline_reason) inList('decline_reason', declineReasons)
+      if (r.decline_type === 'not_now')
+        required(
+          ['decline_reason', 'ask_again_date'],
+          'For “not now”, choose a reason and a date to ask again.',
+        )
+    } else if (previous?.stage === 'declined' && noContact({ ...r, stage: 'declined' }))
+      throw Error(
+        'This sponsor declined. Set “not now” and wait for its date before changing the stage.',
+      )
     if (r.last_contact_date > day()) throw Error('The last contact date cannot be in the future.')
   }
   if (table === 'events') {
