@@ -20,7 +20,7 @@ OpenTeamHQ Desktop is a PR workspace for *FIRST* Robotics Competition teams. Cre
 
 macOS and Linux have no setup wizard. The first screen of the app shows the same two notices and asks the same sharing question, with **No** selected. Setting up Gemini from inside the app works only on Windows x64. On other systems, **AI connections** links to Google’s guide.
 
-**Language** — Change the interface from **Settings**. Choose the writing language separately for the team. New Turkish-language workspaces start with Turkish PR notes. Switching the interface preserves team records, drafts, incoming feedback and the English sample text.
+**Language** — Change the interface from **Settings**. Choose the writing language separately for the team. New Turkish-language workspaces start with Turkish PR notes. Switching the interface preserves team records, drafts, incoming feedback and the text of the open demo.
 
 The local preview is unsigned. Confirm that your school permits the build and check its SHA-256 against the checksum list supplied with your copy. The installer leaves the team workspace on disk when you uninstall. Account profiles, practice records and downloaded connectors may also remain.
 
