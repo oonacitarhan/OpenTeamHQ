@@ -1,0 +1,113 @@
+name: Packages
+
+# A version tag builds every package and opens a draft release. A person publishes it.
+# Pull requests that touch packaging build and start the same packages without a release.
+on:
+  push:
+    tags: ["v*"]
+  pull_request:
+    paths:
+      - .github/workflows/packages.yml
+      - desktop/installer/**
+      - desktop/package-lock.json
+      - desktop/scripts/**
+      - desktop/tests/packaged.mjs
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: packages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: windows-x64, os: windows-2025, unpacked: win-unpacked }
+          - { name: macos-arm64, os: macos-15, unpacked: mac-arm64 }
+          - { name: macos-x64, os: macos-15-intel, unpacked: mac }
+          - { name: linux-x64, os: ubuntu-24.04, unpacked: linux-unpacked }
+    defaults:
+      run:
+        shell: bash
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run dist
+        env:
+          # The ad-hoc Mac signature uses no secret, so pull requests can sign and test it too.
+          CSC_FOR_PULL_REQUEST: "true"
+      # Ubuntu 24.04 blocks the user namespaces that the Electron sandbox needs.
+      - name: Allow the Electron sandbox
+        if: runner.os == 'Linux'
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Start the packaged app
+        if: runner.os != 'Linux'
+        run: npm run test:packaged
+      - name: Start the packaged app
+        if: runner.os == 'Linux'
+        run: xvfb-run -a npm run test:packaged
+      # The archives are what people download, so open those too.
+      - name: Start the extracted Mac archive
+        if: runner.os == 'macOS'
+        run: |
+          ditto -xk node_modules/.cache/desktop-release/OpenTeamHQ-*-mac-*.zip "$RUNNER_TEMP/zip"
+          codesign --verify --deep --strict "$RUNNER_TEMP/zip/OpenTeamHQ.app"
+          node tests/packaged.mjs "$RUNNER_TEMP/zip"
+      - name: Start the extracted Linux packages
+        if: runner.os == 'Linux'
+        run: |
+          mkdir "$RUNNER_TEMP/tar"
+          tar -xzf node_modules/.cache/desktop-release/OpenTeamHQ-*.tar.gz -C "$RUNNER_TEMP/tar" --strip-components=1
+          xvfb-run -a node tests/packaged.mjs "$RUNNER_TEMP/tar"
+          app=$(realpath node_modules/.cache/desktop-release/OpenTeamHQ-*.AppImage)
+          cd "$RUNNER_TEMP" && "$app" --appimage-extract > /dev/null && cd -
+          xvfb-run -a node tests/packaged.mjs "$RUNNER_TEMP/squashfs-root"
+          if grep -r -e --no-sandbox "$RUNNER_TEMP"/squashfs-root/*.desktop; then exit 1; fi
+          xvfb-run -a "$RUNNER_TEMP/squashfs-root/AppRun" --test-startup --user-data-dir="$RUNNER_TEMP/apprun"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.name }}
+          path: |
+            desktop/node_modules/.cache/desktop-release/OpenTeamHQ-Setup-*.exe
+            desktop/node_modules/.cache/desktop-release/OpenTeamHQ-*.zip
+            desktop/node_modules/.cache/desktop-release/OpenTeamHQ-*.tar.gz
+            desktop/node_modules/.cache/desktop-release/OpenTeamHQ-*.AppImage
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    name: Draft release
+    if: github.event_name == 'push'
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - name: Collect the packages and their SHA-256 values
+        run: |
+          gh run download "$GITHUB_RUN_ID" --dir parts
+          mkdir files && find parts -type f -exec mv -t files {} +
+          cd files && sha256sum * > ../SHA256SUMS.txt && mv ../SHA256SUMS.txt . && cat SHA256SUMS.txt
+      - name: Open a draft release
+        run: gh release create "$TAG" files/* --draft --prerelease --verify-tag --title "OpenTeamHQ Desktop $TAG" --notes "Unsigned preview. Compare your download with SHA256SUMS.txt before opening it."

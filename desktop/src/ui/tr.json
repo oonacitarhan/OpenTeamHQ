@@ -837,7 +837,7 @@
   "This item is over 4 MB. Start a new document or reduce its length.": "İçerik 4 MB’ı aşıyor. Yeni bir belge başlatın veya içeriği kısaltın.",
   "Install Antigravity CLI from the Google setup guide on this platform.": "Bu platformda Antigravity CLI’ı Google’ın kurulum rehberinden yükleyin.",
   "A file or folder is missing. Open the original folder or choose a new workspace.": "Dosya veya klasör bulunamadı. Asıl klasörü açın veya yeni bir çalışma alanı seçin.",
-  "Windows cannot access this file. Choose a writable folder or check if another app has it open.": "Windows bu dosyaya erişemiyor. Yazma izniniz olan bir klasör seçin veya dosyanın başka bir uygulamada açık olup olmadığını kontrol edin.",
+  "OpenTeamHQ cannot access this file. Choose a writable folder or check if another app has it open.": "OpenTeamHQ bu dosyaya erişemiyor. Yazma izniniz olan bir klasör seçin veya dosyanın başka bir uygulamada açık olup olmadığını kontrol edin.",
   "There is not enough disk space to save this change.": "Kaydetmek için diskte yeterli boş alan yok.",
   "This file is busy. Try again when the other app has finished saving.": "Dosya kullanımda. Diğer uygulama kaydı tamamlayınca yeniden deneyin.",
   "Request canceled.": "İstek iptal edildi.",

@@ -10,7 +10,16 @@ const mac = process.platform === 'darwin'
 const output = path.resolve('node_modules/.cache/desktop-release')
 const root = process.argv[2]
   ? path.resolve(process.argv[2])
-  : path.join(output, windows ? 'win-unpacked' : mac ? 'mac' : 'linux-unpacked')
+  : path.join(
+      output,
+      windows
+        ? 'win-unpacked'
+        : mac
+          ? process.arch === 'arm64'
+            ? 'mac-arm64'
+            : 'mac'
+          : 'linux-unpacked',
+    )
 const exe = path.join(
   root,
   windows ? 'OpenTeamHQ.exe' : mac ? 'OpenTeamHQ.app/Contents/MacOS/OpenTeamHQ' : 'openteamhq-desktop',
@@ -56,6 +65,8 @@ try {
     opts,
   )
   assert.equal(app.status, 0, app.stderr || app.error?.message)
+  const open = spawnSync(exe, ['--test-startup', '--no-sandbox'], opts)
+  assert.equal(open.status, 72, 'The app must refuse to run without its sandbox')
   console.log('PASS packaged app launched and opened the sample review in a disposable profile')
 } finally {
   if (path.dirname(temp) === os.tmpdir() && path.basename(temp).startsWith('othq-binary-check-'))

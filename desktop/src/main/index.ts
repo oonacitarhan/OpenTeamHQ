@@ -188,7 +188,7 @@ function message(e: unknown) {
     if (code === 'ENOENT')
       return 'A file or folder is missing. Open the original folder or choose a new workspace.'
     if (code === 'EACCES' || code === 'EPERM')
-      return 'Windows cannot access this file. Choose a writable folder or check if another app has it open.'
+      return 'OpenTeamHQ cannot access this file. Choose a writable folder or check if another app has it open.'
     if (code === 'ENOSPC') return 'There is not enough disk space to save this change.'
     if (code === 'EBUSY') return 'This file is busy. Try again when the other app has finished saving.'
     if (e.name === 'AbortError') return 'Request canceled.'
@@ -525,6 +525,17 @@ if (!app.requestSingleInstanceLock()) {
     }
   })
   app.whenReady().then(() => {
+    // The AppImage launcher adds this flag by itself where user namespaces are blocked.
+    if (app.isPackaged && app.commandLine.hasSwitch('no-sandbox')) {
+      const tr = app.getLocale().startsWith('tr')
+      const text = tr
+        ? 'Bu sistem Electron korumalı alanını engelliyor. OpenTeamHQ korumalı alan olmadan açılmaz. Kurulum rehberindeki Linux adımlarına bakın.'
+        : 'This system blocks the Electron sandbox. OpenTeamHQ does not run without it. See the Linux steps in the setup guide.'
+      if (selfTest) console.error(text)
+      else dialog.showErrorBox('OpenTeamHQ', text)
+      app.exit(72)
+      return
+    }
     Menu.setApplicationMenu(
       process.platform === 'darwin'
         ? Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }, { role: 'windowMenu' }])
