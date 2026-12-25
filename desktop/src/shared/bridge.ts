@@ -13,7 +13,7 @@ import type { FeedbackFile, Exchange } from './exchange'
 import type { Connections, State } from '../main/providers'
 import type { ReportState, ReportResult } from '../../../registry/choices.mjs'
 
-export type ListingChoice = 'default' | 'yes' | 'no' | 'skip'
+export type ListingChoice = 'yes' | 'no' | 'skip'
 
 export const formats = [
   'markdown',

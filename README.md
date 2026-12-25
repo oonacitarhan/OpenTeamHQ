@@ -3,12 +3,12 @@
 An open-source AI workspace for *FIRST*® Robotics Competition teams, built around PR, sponsorships, outreach, *FIRST* Impact documentation, and multi-season team memory across every subteam.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Team number sharing](https://img.shields.io/badge/Team_number-Opt--out-722F37)](PRIVACY.md)
+[![Team number sharing](https://img.shields.io/badge/Team_number-Opt--in-722F37)](PRIVACY.md)
 [![One-Prompt Install](https://img.shields.io/badge/Install-1--Prompt%20AI%20Setup-3B82F6)](INSTALL.md)
 [![Adopters Registry](https://img.shields.io/badge/Community-Adopters%20%26%20Impact%20Wall-1f6feb)](ADOPTERS.md)
 [![Live Workshops](https://img.shields.io/badge/Virtual%20Workshops-45--Min%20Onboarding-8B5CF6)](docs/WORKSHOPS.md)
 
-Read [Data privacy](PRIVACY.md) and the [User agreement](USER_AGREEMENT.md) before setup. Only your team number is shared with IMC 4191 for public listing on GitHub by default. Choose **No** to keep it private.
+Read [Data privacy](PRIVACY.md) and the [User agreement](USER_AGREEMENT.md) before setup. Your team number stays private by default. If you choose **Yes**, only the number is shared with IMC 4191 for public listing on GitHub.
 
 **Türkçe** · [Kurulum](KURULUM.md) · [Veri gizliliği](PRIVACY.tr.md) · [Kullanıcı sözleşmesi](USER_AGREEMENT.tr.md)
 
@@ -92,7 +92,7 @@ Communication templates follow *FIRST* Youth Protection Program (YPP) two-deep t
 
 ## Team number sharing and community impact
 
-Setup reports a team number once. It does not include your GitHub identity, user count, team name, AI tools or workspace. See [the list](ADOPTERS.md). To remove a previous entry, use the [removal form](https://github.com/Inanc-Mechatronics-Club-4191/OpenTeamHQ/issues/new?template=remove-team-data.yml) with the season filter set to “all”. A public issue can show your account. Past Git commits may still contain the number. Impact reminders are independent and stay local.
+If you choose **Yes**, setup reports your team number once. It does not include your GitHub identity, user count, team name, AI tools or workspace. See [the list](ADOPTERS.md). To remove a previous entry, use the [removal form](https://github.com/Inanc-Mechatronics-Club-4191/OpenTeamHQ/issues/new?template=remove-team-data.yml) with the season filter set to “all”. A public issue can show your account. Past Git commits may still contain the number. Impact reminders are independent and stay local.
 
 If OpenTeamHQ helps your team get organized or secure funding, you can optionally give back in three ways:
 

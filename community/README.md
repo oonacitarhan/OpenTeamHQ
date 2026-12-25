@@ -8,7 +8,7 @@ This folder holds the permanent, Git-auditable, zero-PII ledger behind `ADOPTERS
 | :--- | :--- | :--- |
 | `IMPACT_WALL.md` | Native GitHub Markdown dashboard of summary KPIs, country counts, public Wall of Wins, and workshops. | `.github/workflows/process-adopter.yml` and `process-impact-win.yml` |
 | `teams-index.json` | Compact FRC team index (`[nickname, city, state_prov, country]`) read locally by AI tools during `INSTALL.md` with zero API keys. | `.github/workflows/build-teams-index.yml` |
-| `adopters.json` | `setup_reports` contains public team numbers from opt-out setup. `teams` contains optional profiles. Only profiles supply data to country and user estimates. |
+| `adopters.json` | `setup_reports` contains public team numbers from setup, where the team chose Yes. `teams` contains optional profiles. Only profiles supply data to country and user estimates. |
 | `impact-wins.json` | Sanitized, mentor-reviewed sponsorship, grant, and in-kind milestones (Cash, Grants, and Fair Market Value separated). | `.github/workflows/process-impact-win.yml` |
 | `workshops.json` | Log of live YPP-supervised virtual onboarding workshops and explicit mutual `Assisted` confirmations. | Maintainers and `workshop-confirmation.yml` |
 | `stats.json` | Aggregated counts and Shields.io endpoint badge JSON regenerated on every update. | Workflows |

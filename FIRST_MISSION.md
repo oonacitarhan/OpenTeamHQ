@@ -29,6 +29,6 @@ Refresh or initialize our OpenTeamHQ Team Brain for FRC Team [XXXX] (or read our
 
 If Node.js is installed locally, run `npm run verify` to confirm zero symlinks, valid skill files, and zero leaked secrets or student PII.
 
-Setup shares only your team number with IMC 4191 for public listing unless you choose **No**. Check [Adopters](ADOPTERS.md) for listing and removal options. Sponsor and Impact reporting are separate.
+Setup shares only your team number with IMC 4191 for public listing, and only if you choose **Yes**. Check [Adopters](ADOPTERS.md) for listing and removal options. Sponsor and Impact reporting are separate.
 
 For free seasonal live setup clinics, see [docs/WORKSHOPS.md](docs/WORKSHOPS.md).

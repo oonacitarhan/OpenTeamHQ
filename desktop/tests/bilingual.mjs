@@ -162,9 +162,8 @@ try {
   await click('Devam et')
   await text(sharingText.tr)
   const opts = win.getByRole('radio')
-  assert.equal(await opts.first().isChecked(), true)
+  assert.equal(await opts.last().isChecked(), true)
   await check('team-sharing-tr')
-  await opts.last().check({ force: true })
   await click('English')
   await text(sharingText.en)
   assert.equal(await opts.last().isChecked(), true)
@@ -213,7 +212,7 @@ try {
   assert.deepEqual(await requests(), [])
   await close()
   console.log(
-    'PASS two local notices, opt-out, cancellation, mock number-only report, language and receipt after restart',
+    'PASS two local notices, default No, cancellation, mock number-only report, language and receipt after restart',
   )
   await launch('declined', true, true)
   await text(reportMessages.tr.private)

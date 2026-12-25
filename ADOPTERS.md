@@ -1,6 +1,6 @@
 # Teams Using OpenTeamHQ (`ADOPTERS.md`)
 
-Setup can list your FRC team number here. The number is public and the default is to share it. Choose **No** in setup to keep it on your device. Read [Data privacy](PRIVACY.md) and the [User agreement](USER_AGREEMENT.md) first.
+Setup can list your FRC team number here. The number is public. Setup shares it only if you choose **Yes**. The default is **No**. Read [Data privacy](PRIVACY.md) and the [User agreement](USER_AGREEMENT.md) first.
 
 ## Team numbers reported during setup
 

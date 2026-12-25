@@ -138,13 +138,13 @@
        <TextBlock Grid.Column="1" x:Name="Match" Margin="15,0,0,0" Foreground="{StaticResource Dim}" MaxHeight="44" TextTrimming="CharacterEllipsis"/>
       </Grid>
       <TextBlock x:Name="Disclosure" Margin="0,15,0,13" LineHeight="21"/>
-      <RadioButton x:Name="Share" Style="{StaticResource Choice}" GroupName="Publication" IsChecked="True">
+      <RadioButton x:Name="Share" Style="{StaticResource Choice}" GroupName="Publication">
        <StackPanel>
         <TextBlock x:Name="ShareTitle" FontWeight="SemiBold"/>
         <TextBlock x:Name="ShareDetail" Foreground="{StaticResource Dim}" FontSize="14" Margin="0,2,0,0"/>
        </StackPanel>
       </RadioButton>
-      <RadioButton x:Name="Private" Style="{StaticResource Choice}" GroupName="Publication" Margin="0,9,0,0">
+      <RadioButton x:Name="Private" Style="{StaticResource Choice}" GroupName="Publication" IsChecked="True" Margin="0,9,0,0">
        <StackPanel>
         <TextBlock x:Name="NoTitle" FontWeight="SemiBold"/>
         <TextBlock x:Name="NoDetail" Foreground="{StaticResource Dim}" FontSize="14" Margin="0,2,0,0"/>

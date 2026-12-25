@@ -7,7 +7,7 @@ OpenTeamHQ Desktop is a PR workspace for *FIRST* Robotics Competition teams. Cre
 ## Try the Windows preview
 
 1. Run **OpenTeamHQ-Setup-0.2.1-x64.exe** on Windows x64. Choose **English** or **Türkçe**. Read **Data privacy** and **User agreement**, then continue if you agree. Both documents work offline.
-2. Enter your optional FRC number. Setup shows the team name from a local directory. Choose **No, keep my team number private** to skip public registration. Confirm the folder and the sharing summary before installing. You can leave the number blank to choose later.
+2. Enter your optional FRC number. Setup shows the team name from a local directory. **No, keep my team number private** is selected. Choose **Yes** only if you want a public listing. Confirm the folder and the sharing summary before installing. You can leave the number blank to choose later.
 3. Launch OpenTeamHQ. Create a PR workspace in a private location or use **Open existing folder** to select the folder containing `team-hq.yaml`. Keep team files separate from the application folder. Back up an existing workspace before the first edit.
 4. For a trial, select **Explore demo**. In Northstar Robotics, compare the highlighted 142 students with the activity log’s 124. Select **Sources** to check the record, then **Apply**. Check the sponsor benefit separately. **History** lets you compare and restore an earlier version.
 5. Use **Team brief** to add review instructions, approved benefits and verified facts. **New draft** opens an editor. Import a text-based PDF, DOCX, unsent email, Markdown or UTF-8 text. Imported mail omits address fields. Review line breaks, facts and permissions.
@@ -20,9 +20,9 @@ The local preview is unsigned. Confirm that your school permits the build and ch
 
 ## Team number sharing
 
-Only your FRC team number will be shared with Team 4191 and added to the public [OpenTeamHQ Adopters list on GitHub](https://github.com/Inanc-Mechatronics-Club-4191/OpenTeamHQ/blob/main/ADOPTERS.md). Choose **No** to keep it private. Both choices give access to the same features. The public list records self-reports. It does not verify team identity, participation or Impact results.
+If you choose **Yes**, only your FRC team number will be shared with Team 4191 and added to the public [OpenTeamHQ Adopters list on GitHub](https://github.com/Inanc-Mechatronics-Club-4191/OpenTeamHQ/blob/main/ADOPTERS.md). The default is **No**, which keeps it private. Both choices give access to the same features. The public list records self-reports. It does not verify team identity, participation or Impact results.
 
-- For a new team, **Yes** is initially selected. A prior refusal on the same computer is respected. The Windows installer saves the decision locally after installation. The app processes it once on first launch. If you create a team inside the app, the report happens only after the private workspace is created.
+- For a new team, **No** is initially selected. A prior refusal on the same computer is respected. The Windows installer saves the decision locally after installation. The app processes it once on first launch. If you create a team inside the app, the report happens only after the private workspace is created.
 - Setup sends only `team_number` in the request body. As with any web request, network infrastructure can see connection metadata. No student, sponsor, location, account, AI prompt or draft fields are included. Local lookup, cancelled setup, a blank number, a saved refusal, silent install, opening a folder and trying the demo do not initiate a new report.
 - **Settings → Team number sharing** shows the receipt. When offline, work can continue. Review the result before a manual retry. A new **No** prevents future automatic sharing. For an existing public entry, select **Request removal**, choose Adopters and all seasons, and leave private details out of the public GitHub issue. Earlier Git history can remain visible.
 

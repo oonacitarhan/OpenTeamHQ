@@ -238,7 +238,7 @@ export async function runSetup({
             'Share only Team ' + number + ' after setup?',
             'Kurulumdan sonra yalnızca ' + number + ' numarası paylaşılsın mı?',
           ),
-          !before && !state.privateDefault,
+          false,
         )
       }
     } else {

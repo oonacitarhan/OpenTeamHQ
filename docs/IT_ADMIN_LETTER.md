@@ -14,7 +14,7 @@ To organize our subteams safely and keep institutional records intact between gr
 
 ### Why this workspace fits our school privacy rules
 
-1. **Setup privacy** · Interactive setup offers a public GitHub listing by default. Only the FRC team number goes to Team 4191 at `openteamhq.imc4191.org`. Select **No** or block that endpoint for a local-only setup. No account or registration is required. Read [Data privacy](../PRIVACY.md) and the [User agreement](../USER_AGREEMENT.md).
+1. **Setup privacy** · Interactive setup asks whether to list the team publicly on GitHub. The default is **No**. If someone chooses **Yes**, only the FRC team number goes to Team 4191 at `openteamhq.imc4191.org`. Keep **No** or block that endpoint for a local-only setup. No account or registration is required. Read [Data privacy](../PRIVACY.md) and the [User agreement](../USER_AGREEMENT.md).
 2. **Mentor approval gates and draft-only email:** No external emails, purchases, or public posts can send automatically. Every student draft stops at an adult mentor review gate.
 3. **13+ student-compliant, $0 academic tools:** We do not require paid consumer AI accounts or 18+-only services for high-school students. Students use school-approved tools and/or GitHub Education (13+ verified academic accounts, $0, no credit card).
 4. **No admin rights or Git symlinks:** The workspace runs on standard non-admin Windows, macOS, and Linux lab computers and standard web browsers without elevated privileges or unmanaged binaries.
