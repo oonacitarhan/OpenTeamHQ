@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "evidence_level": "Evidence Level 0: Raw Reach / Distribution Interest (NOT verified adopting team count)",
+  "daily_views": {},
+  "daily_clones": {},
+  "daily_repo_stats": {
+    "2026-12-26": {
+      "stars": 0,
+      "forks": 0,
+      "watchers": 0,
+      "open_issues": 29,
+      "release_downloads_total": 5
+    }
+  }
+}
