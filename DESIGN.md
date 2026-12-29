@@ -38,18 +38,18 @@ typography:
     letterSpacing: "-0.032em"
   section:
     fontFamily: "Plex, Arial, sans-serif"
-    fontSize: "1.235rem"
+    fontSize: "1.2rem"
     fontWeight: 600
     lineHeight: 1.3
     letterSpacing: "-0.018em"
   finding:
     fontFamily: "Plex, Arial, sans-serif"
-    fontSize: "1.035rem"
+    fontSize: "1rem"
     fontWeight: 600
     lineHeight: 1.35
   draft:
     fontFamily: "Plex, Arial, sans-serif"
-    fontSize: "1.08rem"
+    fontSize: "1.067rem"
     fontWeight: 400
     lineHeight: 1.58
     letterSpacing: "0.002em"
@@ -60,29 +60,28 @@ typography:
     lineHeight: 1.45
   navigation:
     fontFamily: "Plex, Arial, sans-serif"
-    fontSize: "0.975rem"
+    fontSize: "0.933rem"
     fontWeight: 400
     lineHeight: 1.35
   button:
     fontFamily: "Plex, Arial, sans-serif"
-    fontSize: "0.935rem"
+    fontSize: "0.933rem"
     fontWeight: 600
     lineHeight: 1.2
   input:
     fontFamily: "Plex, Arial, sans-serif"
-    fontSize: "0.96rem"
+    fontSize: "0.933rem"
     fontWeight: 400
     lineHeight: 1.35
   hint:
     fontFamily: "Plex, Arial, sans-serif"
-    fontSize: "0.875rem"
+    fontSize: "0.867rem"
     fontWeight: 400
     lineHeight: 1.45
 rounded:
   mark: "3px"
   tag: "6px"
   control: "7px"
-  preview: "10px"
   finding: "12px"
   dialog: "16px"
 spacing:
@@ -203,6 +202,7 @@ The bundled IBM Plex Sans files register as Plex, with Arial and sans-serif fall
 
 ### Hierarchy
 
+- **One scale.** Interface text uses the size variables in `style.css` (12, 13, 14, 15, 16, 18 and 20px at the desktop root). Add no sizes in between. Only page titles, the draft title and the welcome screen sit outside it.
 - **Draft title** scales with the window. Its button inherits the heading’s close tracking and uses a shorter line height (1.15). Titles wrap within the available width.
 - **Page and section headings** introduce records, notes and settings. Use the smaller comment title for an issue that can expand in place.
 - **Draft text** has more leading than the interface body. The desktop root (15px) sets the scale for both. Keep field labels and reviewer notes subordinate to the writing.
@@ -218,7 +218,7 @@ The desktop window contains a navigation column and a work area. The editor divi
 | --- | --- | --- | --- |
 | Above 1320px | 246px | clamp(32px, 4.1vw, 78px) | clamp(335px, 26.4vw, 415px) |
 | 1111–1320px | 222px | 34px | 322px |
-| Up to 1110px | 66px with review open, otherwise 207px | 25px | 300px |
+| Up to 1110px | 66px with review open, otherwise 207px | 22px | 300px |
 
 At the narrow breakpoint, navigation becomes an icon column while review is open. The root size falls to 14.5px. At 960px and below, the top bar omits the save label. When navigation is hidden or reduced to icons, the demo indicator moves to the top bar.
 

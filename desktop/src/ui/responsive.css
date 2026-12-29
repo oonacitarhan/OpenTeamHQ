@@ -1,6 +1,6 @@
 /* Keep the writing area usable at classroom laptop sizes. */
 .writer .cm-editor {
-  font-size: 1.08rem;
+  font-size: var(--lead);
   line-height: 1.58;
 }
 .paper {
@@ -22,7 +22,7 @@
   white-space: nowrap;
 }
 .mail-row textarea {
-  font-size: 0.963rem;
+  font-size: var(--text);
   flex: 1;
   min-width: 0;
   min-height: 0;
@@ -60,7 +60,7 @@
     height: 27px;
   }
   .team-chooser .two-lines {
-    font-size: 0.9rem;
+    font-size: var(--text);
   }
   .topbar {
     padding-inline: 13px 17px;
@@ -86,22 +86,19 @@
     gap: 8px 12px;
   }
   .metadata > button {
-    font-size: 0.86rem;
-  }
-  .surface {
-    padding-inline: 32px;
+    font-size: var(--small);
   }
   .mail-row label {
     width: 57px;
   }
   .writer .cm-editor {
-    font-size: 1.05rem;
+    font-size: var(--lead);
   }
 }
 @media (max-height: 870px) {
   .brand {
     height: 56px;
-    font-size: 1.21rem;
+    font-size: var(--section);
     padding-inline: 18px;
   }
   .brand img {
@@ -210,7 +207,7 @@
 @media (max-width: 1110px) {
   :root {
     --nav: 207px;
-    --pad: 25px;
+    --pad: 22px;
     --rail: 300px;
     font-size: 14.5px;
   }
@@ -287,8 +284,8 @@
     padding-inline: 15px;
     gap: 12px;
   }
-  .surface {
-    padding-inline: 22px;
+  .side-bottom > button {
+    font-size: var(--small);
   }
   .note-layout {
     grid-template-columns: 174px minmax(0, 1fr);
@@ -301,8 +298,15 @@
   .row-main {
     gap: 7px;
   }
+  .agenda-item {
+    gap: 7px;
+    padding-inline: 9px;
+  }
+  .gap-detail {
+    padding-left: 33px;
+  }
   .writer .cm-editor {
-    font-size: 1.08rem;
+    font-size: var(--lead);
   }
   .title-row h1 {
     font-size: 1.58rem;
@@ -313,13 +317,13 @@
     gap: 6px 11px;
   }
   .metadata > button {
-    font-size: 0.86rem;
+    font-size: var(--small);
   }
   .topbar .saved {
     display: none;
   }
   .editor-foot .btn {
-    font-size: 0.86rem;
+    font-size: var(--small);
     gap: 6px;
   }
   .table-scroll td:first-child {
@@ -354,7 +358,7 @@
   font-weight: 400;
 }
 .team-chooser .two-lines strong {
-  font-size: 0.89rem;
+  font-size: var(--small);
   line-height: 1.35;
   white-space: normal;
   overflow-wrap: anywhere;
@@ -370,7 +374,7 @@
 }
 .demo-label {
   display: none;
-  font-size: 0.84rem;
+  font-size: var(--small);
   color: var(--wine);
   font-weight: 600;
   border-right: 1px solid var(--line);
@@ -398,7 +402,7 @@
 }
 .dialog-body > .mail-summary {
   margin: 12px 0 10px;
-  font-size: 0.94rem;
+  font-size: var(--text);
   line-height: 1.65;
 }
 .dialog-body > .toggle {

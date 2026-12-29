@@ -198,7 +198,7 @@ export function ConnectionsPage() {
                               {setup ? uiText('Cancel setup') : uiText('Set up Gemini')}
                             </Button>
                           )}
-                          <Button onClick={() => run(() => window.hq.link('agy'))}>
+                          <Button skin="line" onClick={() => run(() => window.hq.link('agy'))}>
                             {uiText('Google setup guide')}
                             <ArrowUpRight />
                           </Button>

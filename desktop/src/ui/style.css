@@ -36,6 +36,13 @@
   --blue: #2e5d91;
   --amber: #82510b;
   --warn: #a1343d;
+  /* One type scale: 12, 13, 14, 15 (1rem), 16, 18 and 20px at the desktop root. */
+  --tiny: 0.8rem;
+  --small: 0.867rem;
+  --text: 0.933rem;
+  --lead: 1.067rem;
+  --section: 1.2rem;
+  --brand: 1.333rem;
   --nav: 246px;
   --rail: clamp(335px, 26.4vw, 415px);
   --pad: clamp(32px, 4.1vw, 78px);
@@ -140,7 +147,7 @@ svg.lucide[width='32'] {
 small,
 .hint {
   color: var(--quiet);
-  font-size: 0.875rem;
+  font-size: var(--small);
   line-height: 1.45;
 }
 strong,
@@ -157,12 +164,12 @@ h1 {
   line-height: 1.2;
 }
 h2 {
-  font-size: 1.235rem;
+  font-size: var(--section);
   letter-spacing: -0.018em;
   line-height: 1.3;
 }
 h3 {
-  font-size: 1.04rem;
+  font-size: 1rem;
   line-height: 1.3;
 }
 p,
@@ -210,7 +217,7 @@ select {
   min-width: 0;
   max-width: 100%;
   transition: border-color var(--anim);
-  font-size: 0.96rem;
+  font-size: var(--text);
 }
 input:not([type='checkbox']):hover,
 select:hover,
@@ -255,7 +262,7 @@ textarea {
 .icon-btn,
 .from-action {
   justify-content: center;
-  font-size: 0.935rem;
+  font-size: var(--text);
   font-weight: 600;
   line-height: 1.2;
   flex-shrink: 0;
@@ -400,7 +407,7 @@ textarea {
   padding: 0 22px;
   height: 69px;
   color: #212129;
-  font-size: 1.32rem;
+  font-size: var(--brand);
   font-weight: 700;
   letter-spacing: -0.035em;
   flex: none;
@@ -421,8 +428,8 @@ textarea {
   background: white;
   border: 1px solid #e1e1e5;
   gap: 10px;
-  font-size: 0.94rem;
-  border-radius: 10px;
+  font-size: var(--text);
+  border-radius: 12px;
 }
 .team-chooser:hover {
   border-color: #bdbcc4;
@@ -431,7 +438,7 @@ textarea {
   flex: 1;
 }
 .team-chooser small {
-  font-size: 0.805rem;
+  font-size: var(--tiny);
 }
 .team-chooser > svg {
   color: var(--quiet);
@@ -446,7 +453,7 @@ textarea {
   display: inline-grid;
   place-content: center;
   flex: none;
-  font-size: 0.84rem;
+  font-size: var(--small);
   font-weight: 700;
 }
 .sidebar .compose {
@@ -474,7 +481,7 @@ textarea {
 .side-bottom > button,
 .note-layout nav button {
   font-weight: 400;
-  font-size: 0.975rem;
+  font-size: var(--text);
   min-height: 37px;
   padding: 8px 11px;
   gap: 11px;
@@ -508,7 +515,7 @@ textarea {
   margin-left: auto;
 }
 .nav-count {
-  font-size: 0.88rem;
+  font-size: var(--small);
 }
 .recent {
   margin-top: 20px;
@@ -517,14 +524,14 @@ textarea {
   gap: 2px;
 }
 .recent h2 {
-  font-size: 0.845rem;
+  font-size: var(--small);
   color: var(--quiet);
   letter-spacing: 0;
   margin: 0 0 5px 11px;
 }
 .recent button {
   min-height: 33px;
-  font-size: 0.895rem;
+  font-size: var(--small);
   gap: 9px;
   color: var(--dim);
   padding-block: 7px;
@@ -547,7 +554,7 @@ textarea {
 }
 /* The Turkish labels are longer. They stay on one line at every width. */
 .side-bottom > button {
-  font-size: 0.91rem;
+  font-size: var(--text);
   padding-inline: 11px 8px;
   white-space: nowrap;
   position: relative;
@@ -579,7 +586,7 @@ textarea {
 .side-account > button:first-child {
   padding: 3px 6px 3px 2px;
   min-width: 0;
-  font-size: 0.93rem;
+  font-size: var(--text);
   font-weight: 600;
 }
 .side-account button span:nth-child(2) {
@@ -622,7 +629,7 @@ textarea {
 }
 .crumb {
   font-weight: 600;
-  font-size: 0.97rem;
+  font-size: var(--text);
   min-width: 0;
 }
 .crumb > button {
@@ -639,7 +646,7 @@ textarea {
 }
 .saved {
   color: var(--quiet);
-  font-size: 0.855rem;
+  font-size: var(--small);
   gap: 5px;
   padding-right: 5px;
 }
@@ -734,7 +741,7 @@ textarea {
 }
 .metadata > .menu-wrap > .btn,
 .metadata > button {
-  font-size: 0.9rem;
+  font-size: var(--text);
   gap: 6px;
   font-weight: 400;
 }
@@ -769,13 +776,13 @@ textarea {
   align-items: center;
   gap: 6px;
   min-height: 37px;
-  font-size: 0.965rem;
+  font-size: var(--text);
 }
 .mail-row label {
   width: 62px;
   flex: none;
   color: var(--quiet);
-  font-size: 0.925rem;
+  font-size: var(--text);
 }
 .mail-row input:not([type='checkbox']) {
   border: 0;
@@ -794,7 +801,7 @@ textarea {
 }
 .from-action {
   font-weight: 400;
-  font-size: 0.845rem;
+  font-size: var(--small);
   color: var(--quiet);
   gap: 4px;
   padding: 4px 5px;
@@ -877,7 +884,7 @@ textarea {
   margin-top: 23px;
 }
 .attachments > .btn {
-  font-size: 0.91rem;
+  font-size: var(--text);
   font-weight: 400;
   padding-left: 2px;
   color: var(--quiet);
@@ -887,7 +894,7 @@ textarea {
   padding: 6px 9px;
   border-radius: 6px;
   gap: 6px;
-  font-size: 0.88rem;
+  font-size: var(--small);
   overflow-wrap: anywhere;
 }
 .attachment .icon-btn {
@@ -904,11 +911,11 @@ textarea {
 }
 .editor-foot {
   color: var(--quiet);
-  font-size: 0.865rem;
+  font-size: var(--small);
 }
 .editor-foot .btn {
   margin-left: auto;
-  font-size: 0.91rem;
+  font-size: var(--text);
   color: var(--dim);
   padding-right: 4px;
 }
@@ -926,7 +933,7 @@ textarea {
   flex: none;
 }
 .tabs > button:not(.icon-btn) {
-  font-size: 0.975rem;
+  font-size: var(--text);
   position: relative;
   align-self: stretch;
   border-radius: 0;
@@ -946,7 +953,7 @@ textarea {
   background: var(--wine);
 }
 .tabs > button number-flow-react {
-  font-size: 0.78rem;
+  font-size: var(--tiny);
   color: var(--wine);
   background: #f0dfe2;
   border-radius: 6px;
@@ -975,14 +982,14 @@ textarea {
   display: flex;
   padding: 3px;
   background: #ebebee;
-  border-radius: 8px;
+  border-radius: 7px;
   gap: 2px;
 }
 .switcher > button {
   color: var(--dim);
   border-radius: 6px;
   padding: 5px 10px;
-  font-size: 0.87rem;
+  font-size: var(--small);
   gap: 6px;
 }
 .switcher > button[aria-pressed='true'] {
@@ -1029,13 +1036,13 @@ textarea {
   outline-offset: -3px;
 }
 .finding-focus strong {
-  font-size: 1.035rem;
+  font-size: 1rem;
   line-height: 1.35;
 }
 .finding-meta {
   width: 100%;
   gap: 7px;
-  font-size: 0.865rem;
+  font-size: var(--small);
   margin-bottom: 3px;
 }
 .pin-number {
@@ -1054,14 +1061,14 @@ textarea {
 }
 .finding-meta .source {
   color: var(--quiet);
-  font-size: 0.805rem;
+  font-size: var(--tiny);
   margin-left: auto;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .snippet {
-  font-size: 0.935rem;
+  font-size: var(--text);
   line-height: 1.48;
   color: var(--quiet);
   display: -webkit-box;
@@ -1089,14 +1096,14 @@ textarea {
 .sources p,
 .history-item p,
 .history-panel p {
-  font-size: 0.933rem;
+  font-size: var(--text);
   line-height: 1.51;
   color: var(--dim);
 }
 .replacement {
   gap: 8px;
   flex-wrap: wrap;
-  font-size: 0.938rem;
+  font-size: var(--text);
   margin-top: 13px;
   padding: 10px 11px;
   background: #f6f6f8;
@@ -1129,7 +1136,7 @@ ins {
   flex-wrap: wrap;
 }
 .finding-actions > .btn {
-  font-size: 0.862rem;
+  font-size: var(--small);
   min-height: 30px;
   padding: 6px 8px;
   gap: 4px;
@@ -1148,7 +1155,7 @@ ins {
 .reply,
 .reply-form {
   margin-top: 9px;
-  font-size: 0.9rem;
+  font-size: var(--text);
 }
 .reply-form input {
   width: 100%;
@@ -1200,7 +1207,7 @@ ins {
   color: var(--wine);
 }
 .record-link > span {
-  font-size: 0.9rem;
+  font-size: var(--text);
   color: var(--quiet);
   line-height: 1.55;
 }
@@ -1208,12 +1215,12 @@ ins {
   margin-top: 12px;
 }
 .history-item > .btn {
-  font-size: 0.9rem;
+  font-size: var(--text);
 }
 .history-item blockquote,
 blockquote {
   background: var(--pale);
-  font-size: 0.94rem;
+  font-size: var(--text);
   color: var(--dim);
   padding: 10px 13px;
   max-width: 100%;
