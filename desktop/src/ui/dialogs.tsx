@@ -1,3 +1,6 @@
+import { NativeSelect } from '@/kit/native-select'
+import { Textarea } from '@/kit/textarea'
+import { Input } from '@/kit/input'
 import { t as uiText } from './i18n'
 import { useState } from 'react'
 import { Command } from 'cmdk'
@@ -256,7 +259,7 @@ function Operator() {
             )}
           </p>
           <Field label={uiText('Working as')}>
-            <input
+            <Input
               autoFocus
               placeholder={uiText('PR lead')}
               autoComplete="off"
@@ -406,7 +409,7 @@ function ExportDialog() {
             </p>
             {problem && <Alert>{errorMessage(problem)}</Alert>}
             {copyForTeam && (
-              <textarea
+              <Textarea
                 className="review-text"
                 aria-label={uiText('Copy for the team')}
                 readOnly
@@ -556,7 +559,7 @@ function StatusDialog({ state }: { state: Draft['state'] }) {
             {reviewing && (
               <>
                 <Field label={uiText('Reviewer role or first name and subteam')}>
-                  <input
+                  <Input
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     maxLength={80}
@@ -651,7 +654,7 @@ export function Popups() {
             label={uiText('Why does this not apply?')}
             hint={uiText('The reason stays with this draft. You can include it in the next AI review.')}
           >
-            <textarea
+            <Textarea
               rows={4}
               autoFocus
               value={note}
@@ -687,7 +690,7 @@ export function Popups() {
             </p>
           )}
           <Field label={uiText('Comment')}>
-            <textarea
+            <Textarea
               autoFocus
               maxLength={3000}
               value={note}
@@ -696,11 +699,15 @@ export function Popups() {
             />
           </Field>
           <Field label={uiText('Priority')}>
-            <select value={severity} onChange={(e) => severitySet(e.target.value as typeof severity)}>
+            <NativeSelect
+              className="w-full"
+              value={severity}
+              onChange={(e) => severitySet(e.target.value as typeof severity)}
+            >
               <option value="check">{uiText('Check')}</option>
               <option value="tip">{uiText('Suggestion')}</option>
               <option value="blocker">{uiText('Blocker')}</option>
-            </select>
+            </NativeSelect>
           </Field>
         </div>
         <Footer>

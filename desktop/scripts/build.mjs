@@ -1,6 +1,7 @@
 import { licenseBundle } from './licenses.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
+import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { build } from 'esbuild'
 import sharp from 'sharp'
@@ -86,6 +87,10 @@ const bundles = await Promise.all([
     chunkNames: 'chunks/[name]-[hash]',
     outdir: output,
   }),
+])
+execFileSync(process.execPath, [
+  'node_modules/@tailwindcss/cli/dist/index.mjs',
+  ...['-i', 'src/ui/kit.css', '-o', output + '/kit.css', '--minify'],
 ])
 licenseBundle(bundles)
 console.log('OpenTeamHQ desktop built. Local directory dated ' + index.updated_at + '.')

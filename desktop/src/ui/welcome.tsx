@@ -1,3 +1,5 @@
+import { NativeSelect } from '@/kit/native-select'
+import { Input } from '@/kit/input'
 import { useState } from 'react'
 import { ArrowRight, FolderOpen, FolderPlus, BookOpen, Check, CircleAlert } from 'lucide-react'
 import { teams, updated_at } from '../../../community/teams-index.json'
@@ -8,7 +10,6 @@ import { useDesk } from './desk'
 import { Alert, Button, Field, useTask } from './common'
 import { useListingStep, ListingOptions, PolicyLinks } from './sharing'
 import { language, local } from './i18n'
-import './welcome.css'
 
 const directory: Record<string, string[]> = teams
 export function teamFor(value: string, fallback: string): Team {
@@ -43,7 +44,7 @@ export function TeamFields({ team, onChange }: { team: Team; onChange: (v: Team)
   return (
     <div className="fields">
       <Field label={local('FRC team number', 'FRC takım numarası')}>
-        <input
+        <Input
           autoFocus
           inputMode="numeric"
           placeholder={local('e.g. 4191', 'Ör. 4191')}
@@ -54,16 +55,20 @@ export function TeamFields({ team, onChange }: { team: Team; onChange: (v: Team)
         />
       </Field>
       <Field label={local('Writing language', 'Taslak dili')}>
-        <select value={team.language} onChange={(e) => onChange({ ...team, language: e.target.value })}>
+        <NativeSelect
+          className="w-full"
+          value={team.language}
+          onChange={(e) => onChange({ ...team, language: e.target.value })}
+        >
           {Object.entries(writingLanguages).map(([code, name]) => (
             <option key={code} value={code}>
               {name}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </Field>
       <Field label={local('Team name', 'Takım adı')} wide>
-        <input
+        <Input
           value={team.name}
           maxLength={130}
           onChange={(e) => onChange({ ...team, name: e.target.value })}
@@ -87,7 +92,7 @@ export function TeamFields({ team, onChange }: { team: Team; onChange: (v: Team)
                 )
         }
       >
-        <input
+        <Input
           value={team.location}
           maxLength={200}
           onChange={(e) => onChange({ ...team, location: e.target.value })}

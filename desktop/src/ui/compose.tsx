@@ -1,3 +1,6 @@
+import { NativeSelect } from '@/kit/native-select'
+import { Textarea } from '@/kit/textarea'
+import { Input } from '@/kit/input'
 import { fieldLabels, t as uiText } from './i18n'
 import { useRef, useState, type FormEvent } from 'react'
 import { ArrowRight, FileUp, Link2, Paperclip, Plus, Save } from 'lucide-react'
@@ -187,7 +190,7 @@ export function Compose({ start }: { start: Extract<Popup, { type: 'new' }> | un
           {s && <PastDecline row={s} />}
           <fieldset disabled={isLocked} className="fields">
             <Field label={uiText('Draft title')} wide>
-              <input
+              <Input
                 autoFocus
                 maxLength={150}
                 placeholder={uiText('What is this draft about?')}
@@ -198,7 +201,8 @@ export function Compose({ start }: { start: Extract<Popup, { type: 'new' }> | un
             {type === 'sponsor' && (
               <>
                 <Field label={uiText('Sponsor')}>
-                  <select
+                  <NativeSelect
+                    className="w-full"
                     value={values.sponsorId}
                     onChange={(e) => {
                       const row = w.data.sponsors.find((r) => r.sponsor_id === e.target.value)
@@ -223,10 +227,11 @@ export function Compose({ start }: { start: Extract<Popup, { type: 'new' }> | un
                         {noContact(r) ? ' ' + uiText('(on hold)') : ''}
                       </option>
                     ))}
-                  </select>
+                  </NativeSelect>
                 </Field>
                 <Field label={uiText('Purpose')}>
-                  <select
+                  <NativeSelect
+                    className="w-full"
                     value={values.intent}
                     onChange={(e) => patch({ intent: e.target.value as Draft['intent'] })}
                   >
@@ -235,7 +240,7 @@ export function Compose({ start }: { start: Extract<Popup, { type: 'new' }> | un
                         {uiText(v)}
                       </option>
                     ))}
-                  </select>
+                  </NativeSelect>
                 </Field>
                 {!values.sponsorId && (
                   <div className="wide">
@@ -269,7 +274,8 @@ export function Compose({ start }: { start: Extract<Popup, { type: 'new' }> | un
             {type === 'grant' && (
               <>
                 <Field label={uiText('Grant')} wide>
-                  <select
+                  <NativeSelect
+                    className="w-full"
                     value={values.grantId}
                     onChange={(e) => {
                       const r = w.data.grants.find((g) => g.grant_id === e.target.value)
@@ -286,7 +292,7 @@ export function Compose({ start }: { start: Extract<Popup, { type: 'new' }> | un
                         {g.grant_name}
                       </option>
                     ))}
-                  </select>
+                  </NativeSelect>
                 </Field>
                 {!values.grantId && (
                   <Button skin="quiet" onClick={() => setAdding('grants')}>
@@ -297,7 +303,7 @@ export function Compose({ start }: { start: Extract<Popup, { type: 'new' }> | un
               </>
             )}
             <Field label={uiText('Owner role')}>
-              <input
+              <Input
                 value={values.owner}
                 maxLength={80}
                 readOnly={!!s?.owner_role}
@@ -305,11 +311,11 @@ export function Compose({ start }: { start: Extract<Popup, { type: 'new' }> | un
               />
             </Field>
             <Field label={uiText('Team target')}>
-              <input type="date" value={values.due} onChange={(e) => patch({ due: e.target.value })} />
+              <Input type="date" value={values.due} onChange={(e) => patch({ due: e.target.value })} />
             </Field>
             {type === 'sponsor' && (
               <Field label={uiText('Team mailbox')} wide>
-                <input
+                <Input
                   value={values.from}
                   maxLength={300}
                   onChange={(e) => patch({ from: e.target.value })}
@@ -330,7 +336,8 @@ export function Compose({ start }: { start: Extract<Popup, { type: 'new' }> | un
               <hr />
               <div className="row import-row">
                 {w.imports.length > 0 && (
-                  <select
+                  <NativeSelect
+                    className="w-full"
                     aria-label={uiText('Import source')}
                     value={source}
                     onChange={(e) => setSource(e.target.value)}
@@ -339,7 +346,7 @@ export function Compose({ start }: { start: Extract<Popup, { type: 'new' }> | un
                     {w.imports.map((n) => (
                       <option key={n}>{n}</option>
                     ))}
-                  </select>
+                  </NativeSelect>
                 )}
                 <Button disabled={loading} skin="line" onClick={() => task.run(importDraft)}>
                   <FileUp />
@@ -360,7 +367,7 @@ export function Compose({ start }: { start: Extract<Popup, { type: 'new' }> | un
                         '· Text only. Check line breaks and remove personal details before saving.',
                       )}
                   </small>
-                  <textarea
+                  <Textarea
                     rows={5}
                     maxLength={50000}
                     aria-label={uiText('Imported text')}

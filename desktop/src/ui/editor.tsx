@@ -1,3 +1,5 @@
+import { NativeSelect } from '@/kit/native-select'
+import { Input } from '@/kit/input'
 import { local, locale, t as uiText } from './i18n'
 import { useEffect, useState } from 'react'
 import { diffWordsWithSpace } from 'diff'
@@ -208,7 +210,7 @@ function Finding({
                 discuss()
               }}
             >
-              <input
+              <Input
                 value={reply}
                 onChange={(e) => setReply(e.target.value)}
                 placeholder={uiText('Add a team note')}
@@ -451,7 +453,7 @@ function Sources({ d }: { d: Draft }) {
         </button>
       ))}
       <h3>{uiText('Activity evidence')}</h3>
-      <input
+      <Input
         placeholder={uiText('Find activity or evidence ID')}
         aria-label={uiText('Find evidence')}
         value={search}
@@ -766,7 +768,8 @@ export function EditorScreen() {
                   }),
                 )}
               >
-                <select
+                <NativeSelect
+                  className="w-full"
                   value={d.question ?? ''}
                   disabled={locked}
                   onChange={(e) => change({ question: e.target.value || undefined })}
@@ -777,7 +780,7 @@ export function EditorScreen() {
                       {local(q.en, q.tr)}
                     </option>
                   ))}
-                </select>
+                </NativeSelect>
               </Field>
             )}
             {d.kind === 'impact' && (

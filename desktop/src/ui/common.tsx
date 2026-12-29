@@ -1,5 +1,9 @@
 import { t as uiText } from './i18n'
 import { Menu } from '@base-ui/react/menu'
+import { Alert as KitAlert, AlertDescription } from '@/kit/alert'
+import { Badge } from '@/kit/badge'
+import { Button as KitButton } from '@/kit/button'
+import * as Kit from '@/kit/empty'
 import NumberFlow from '@number-flow/react'
 import { Toaster } from 'sonner'
 import { locale } from './i18n'
@@ -103,6 +107,13 @@ export const shortcut = (text: string) => (mac ? text.replace('Ctrl ', '⌘') : 
 export function Count({ value, className }: { value: number; className?: string }) {
   return <NumberFlow value={value} className={className} locales={locale()} />
 }
+const variants = {
+  plain: 'ghost',
+  line: 'outline',
+  primary: 'default',
+  quiet: 'link',
+  muted: 'secondary',
+} as const
 export function Button({
   className = '',
   skin = 'plain',
@@ -111,7 +122,15 @@ export function Button({
 }: ButtonHTMLAttributes<HTMLButtonElement> & {
   skin?: 'plain' | 'line' | 'primary' | 'quiet' | 'muted'
 }) {
-  return <button className={'btn ' + skin + ' ' + className} type={type} {...props} />
+  return (
+    <KitButton
+      variant={variants[skin]}
+      size="lg"
+      className={'btn ' + skin + ' ' + className}
+      type={type}
+      {...props}
+    />
+  )
 }
 export function IconButton({
   label,
@@ -119,9 +138,17 @@ export function IconButton({
   ...attrs
 }: ButtonHTMLAttributes<HTMLButtonElement> & { label: string }) {
   return (
-    <button type="button" className="icon-btn" title={label} aria-label={label} {...attrs}>
+    <KitButton
+      type="button"
+      variant="ghost"
+      size="icon"
+      className="icon-btn"
+      title={label}
+      aria-label={label}
+      {...attrs}
+    >
       {children}
-    </button>
+    </KitButton>
   )
 }
 export function Field({
@@ -179,18 +206,22 @@ export function Empty({
   children,
   action,
 }: {
-  icon: ComponentType<{ size: number }>
+  icon: ComponentType
   title: string
   children: ReactNode
   action?: ReactNode
 }) {
   return (
-    <div className="empty">
-      <Icon size={32} />
-      <h3>{title}</h3>
-      <p>{children}</p>
-      {action}
-    </div>
+    <Kit.Empty className="border py-12">
+      <Kit.EmptyHeader>
+        <Kit.EmptyMedia variant="icon">
+          <Icon />
+        </Kit.EmptyMedia>
+        <Kit.EmptyTitle>{title}</Kit.EmptyTitle>
+        <Kit.EmptyDescription>{children}</Kit.EmptyDescription>
+      </Kit.EmptyHeader>
+      {action && <Kit.EmptyContent>{action}</Kit.EmptyContent>}
+    </Kit.Empty>
   )
 }
 export function FilterBox({ label }: { label: string }) {
@@ -246,10 +277,18 @@ export function MenuItem(props: { onClick: () => void; disabled?: boolean; child
 }
 export function Alert({ children }: { children: ReactNode }) {
   return (
-    <div className="alert" role="alert">
+    <KitAlert variant="destructive" className="alert border-destructive/20 bg-destructive/5">
       <AlertCircle />
-      <div>{children}</div>
-    </div>
+      <AlertDescription>{children}</AlertDescription>
+    </KitAlert>
+  )
+}
+export function Status({ tone, children }: { tone: string; children: ReactNode }) {
+  return (
+    <Badge variant="outline" className="h-6 gap-1.5 bg-background">
+      <span className={'dot ' + tone} />
+      {children}
+    </Badge>
   )
 }
 export function useTask() {

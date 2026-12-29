@@ -269,11 +269,13 @@ tr:hover .row-main {
 }
 .provider-list {
   margin-top: 17px;
-  border-top: 1px solid var(--line);
 }
 .provider {
-  padding: 22px 0;
-  border-bottom: 1px solid var(--line);
+  gap: 0;
+  padding: 18px 20px;
+}
+.provider > .row {
+  margin-top: auto;
 }
 .provider p {
   margin: 7px 0 12px;
@@ -370,6 +372,7 @@ tr:hover .row-main {
   cursor: default;
 }
 dialog {
+  margin: auto;
   border: none;
   padding: 0;
   color: var(--ink);
@@ -489,7 +492,7 @@ dialog.wide {
   min-width: 0;
 }
 .field > span,
-.toggle > span > .inline {
+.toggle > span > .icon-text {
   font-size: var(--text);
   font-weight: 600;
 }
@@ -802,49 +805,6 @@ dialog.wide {
   padding: 1px 0;
   border-radius: 3px;
 }
-[data-sonner-toaster] {
-  --width: 400px;
-}
-.toast {
-  background: #303037;
-  color: white;
-  box-shadow: var(--float);
-  font-size: var(--text);
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  inset-inline: 0;
-  width: fit-content;
-  max-width: 100%;
-  margin-inline: auto;
-  font-family: Plex, Arial, sans-serif;
-  padding: 12px 16px;
-  border-radius: 7px;
-  overflow-wrap: anywhere;
-}
-.toast.error {
-  background: #812f3b;
-}
-.toast [data-icon] {
-  display: flex;
-}
-.toast [data-content] {
-  flex: 1;
-  min-width: 0;
-}
-.toast-action {
-  flex: none;
-  padding: 4px 8px;
-  font-size: var(--small);
-  font-weight: 600;
-  background: #ffffff1f;
-}
-.toast-action:hover {
-  background: #ffffff33;
-}
-.toast-action:focus-visible {
-  outline-color: white;
-}
 .boot {
   display: flex;
   align-items: center;
@@ -866,22 +826,46 @@ dialog.wide {
     transform: rotate(360deg);
   }
 }
+.agenda-item:last-child,
 .agenda-item:has(+ .gap-detail) {
   border-bottom: 0;
 }
-.agenda > section:has(> .gap-detail) {
-  margin: 0;
+.agenda > section:has(.gap-detail) {
+  margin: 14px 0;
 }
 .gap-detail {
-  border-bottom: 1px solid var(--line);
   padding: 10px 12px 18px 41px;
 }
 .gap-detail .btn {
-  margin-left: -6px;
+  margin-left: -10px;
 }
 .repair {
   margin: 0 0 12px;
   padding: 8px 12px;
   border: 1px solid var(--line);
   border-radius: 7px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 24px;
+}
+.panel {
+  gap: 12px;
+  padding: 22px 24px;
+  margin-top: 16px;
+  align-items: flex-start;
+}
+.panel > * {
+  margin: 0;
+}
+.panel > .path {
+  align-self: stretch;
+}
+.provider-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
 }

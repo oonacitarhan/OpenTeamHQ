@@ -1,3 +1,5 @@
+import { Card } from '@/kit/card'
+import { Textarea } from '@/kit/textarea'
 import { useMemo, useState } from 'react'
 import { Check, ChevronRight } from 'lucide-react'
 import { stamp } from '../shared/model'
@@ -26,35 +28,37 @@ export function Gaps() {
           const Icon = pageIcons[g.type]
           return (
             <section key={g.key} aria-label={uiText(g.title) + ': ' + g.name}>
-              <button
-                className="agenda-item"
-                onClick={() =>
-                  g.type === 'drafts'
-                    ? go('editor', g.id)
-                    : show({ type: 'row', table: 'events', id: g.id })
-                }
-              >
-                <Icon />
-                <span className="two-lines">
-                  <strong>{uiText(g.title)}</strong>
-                  <small>{g.name || uiText('Untitled draft')}</small>
-                </span>
-                <span>{uiText(g.source)}</span>
-                <span />
-                <ChevronRight />
-              </button>
-              <div className="gap-detail">
-                <p>{uiText(g.reason, ...g.values.map((v) => uiText(v)))}</p>
-                <p>
-                  <strong>{uiText(g.action)}</strong>
-                </p>
-                {/* A comment on a text is dismissed in that text, so its wording stays on this computer. */}
-                {g.type === 'events' && (
-                  <Button skin="quiet" onClick={() => show({ type: 'gap', key: g.key })}>
-                    {uiText('Does not apply')}
-                  </Button>
-                )}
-              </div>
+              <Card className="gap-0 p-0">
+                <button
+                  className="agenda-item"
+                  onClick={() =>
+                    g.type === 'drafts'
+                      ? go('editor', g.id)
+                      : show({ type: 'row', table: 'events', id: g.id })
+                  }
+                >
+                  <Icon />
+                  <span className="two-lines">
+                    <strong>{uiText(g.title)}</strong>
+                    <small>{g.name || uiText('Untitled draft')}</small>
+                  </span>
+                  <span>{uiText(g.source)}</span>
+                  <span />
+                  <ChevronRight />
+                </button>
+                <div className="gap-detail">
+                  <p>{uiText(g.reason, ...g.values.map((v) => uiText(v)))}</p>
+                  <p>
+                    <strong>{uiText(g.action)}</strong>
+                  </p>
+                  {/* A comment on a text is dismissed in that text, so its wording stays on this computer. */}
+                  {g.type === 'events' && (
+                    <Button skin="quiet" onClick={() => show({ type: 'gap', key: g.key })}>
+                      {uiText('Does not apply')}
+                    </Button>
+                  )}
+                </div>
+              </Card>
             </section>
           )
         })}
@@ -107,7 +111,7 @@ export function GapDialog({ id }: { id: string }) {
             'The team sees this reason. Leave out names and contact details. The gap returns if the record changes.',
           )}
         >
-          <textarea
+          <Textarea
             rows={4}
             autoFocus
             value={reason}

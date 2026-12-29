@@ -1,3 +1,6 @@
+import { NativeSelect } from '@/kit/native-select'
+import { Textarea } from '@/kit/textarea'
+import { Input } from '@/kit/input'
 import { t as uiText } from './i18n'
 import { useState } from 'react'
 import { Check, Download, MessageSquarePlus, X } from 'lucide-react'
@@ -13,7 +16,6 @@ import { kinds } from '../shared/model'
 import { onHold } from '../shared/review'
 import { useDesk } from './desk'
 import { Alert, Button, Dialog, Field, Footer, IconButton, Toggle, useTask } from './common'
-import './exchange.css'
 
 function ReviewCopy({ file }: { file: ReviewFile }) {
   const { operator, w, clean, panelDirty, show, tell } = useDesk()
@@ -64,7 +66,7 @@ function ReviewCopy({ file }: { file: ReviewFile }) {
               {' ' + uiText('· Read-only copy')}
             </small>
             {file.subject && <p>{file.subject}</p>}
-            <textarea
+            <Textarea
               aria-label={uiText('Review text')}
               className="review-text"
               readOnly
@@ -80,14 +82,18 @@ function ReviewCopy({ file }: { file: ReviewFile }) {
           </section>
           <section>
             <Field label={uiText('Reviewing as')}>
-              <input value={author} maxLength={54} onChange={(e) => setAuthor(e.target.value)} />
+              <Input value={author} maxLength={54} onChange={(e) => setAuthor(e.target.value)} />
             </Field>
             <Field label={uiText('Priority')}>
-              <select value={severity} onChange={(e) => priority(e.target.value as typeof severity)}>
+              <NativeSelect
+                className="w-full"
+                value={severity}
+                onChange={(e) => priority(e.target.value as typeof severity)}
+              >
                 <option value="check">{uiText('Check')}</option>
                 <option value="tip">{uiText('Suggestion')}</option>
                 <option value="blocker">{uiText('Blocker')}</option>
-              </select>
+              </NativeSelect>
             </Field>
             {quote && (
               <div className="quote-row">
@@ -104,7 +110,7 @@ function ReviewCopy({ file }: { file: ReviewFile }) {
               <Alert>{uiText('Select a shorter passage, up to 2,000 characters.')}</Alert>
             )}
             <Field label={uiText('Comment')}>
-              <textarea
+              <Textarea
                 rows={4}
                 maxLength={3000}
                 value={detail}
