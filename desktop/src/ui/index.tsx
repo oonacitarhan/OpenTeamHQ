@@ -153,7 +153,6 @@ function Sidebar() {
           >
             <FolderOpen />
             {uiText('Open your team')}
-            <ArrowUpRight size={15} />
           </button>
         )}
         <button

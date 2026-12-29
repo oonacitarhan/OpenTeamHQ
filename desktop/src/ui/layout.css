@@ -460,6 +460,9 @@ dialog.wide {
 .dialog-body > h3 {
   margin-bottom: 7px;
 }
+.dialog-body fieldset + .hint {
+  margin-top: 16px;
+}
 .dialog-body > hr {
   margin: 20px 0;
 }

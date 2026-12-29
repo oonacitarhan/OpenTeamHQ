@@ -35,6 +35,7 @@ import {
   UserRoundX,
 } from 'lucide-react'
 import {
+  byName,
   characterCount,
   findSponsor,
   impactRules,
@@ -412,7 +413,7 @@ function Sources({ d }: { d: Draft }) {
           onClick={() => show({ type: 'row', table: 'sponsors', id: sponsor.sponsor_id })}
         >
           <small>
-            {sponsor.sponsor_id} · {sponsor.stage}
+            {sponsor.sponsor_id} · {uiText(byName(sponsor.stage))}
           </small>
           <strong>{sponsor.organization}</strong>
           <span>{sponsor.warm_angle || sponsor.next_action}</span>
@@ -424,7 +425,7 @@ function Sources({ d }: { d: Draft }) {
           onClick={() => show({ type: 'row', table: 'grants', id: grant.grant_id })}
         >
           <small>
-            {grant.grant_id} · {grant.status}
+            {grant.grant_id} · {uiText(byName(grant.status))}
           </small>
           <strong>{grant.grant_name}</strong>
           <span>{grant.requirements_summary}</span>
@@ -690,7 +691,8 @@ export function EditorScreen() {
                 {d.due
                   ? uiText('Due') +
                     ' ' +
-                    dateLabel(d.due).replace(/^(Today|Tomorrow|Yesterday)$/, (v) => v.toLowerCase())
+                    // Today, tomorrow and yesterday are the only labels without a digit.
+                    dateLabel(d.due).replace(/^\D+$/, (v) => v.toLocaleLowerCase(locale()))
                   : uiText('Set date')}
               </button>
               {sponsor && (

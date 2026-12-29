@@ -175,6 +175,9 @@ blockquote,
 td {
   overflow-wrap: break-word;
 }
+td.short {
+  white-space: nowrap;
+}
 p {
   line-height: 1.55;
   text-wrap: pretty;
@@ -227,6 +230,10 @@ select {
 input::placeholder,
 textarea::placeholder {
   color: #71717b;
+}
+input::-webkit-calendar-picker-indicator {
+  opacity: 0.6;
+  cursor: pointer;
 }
 input[type='checkbox'] {
   width: 16px;
@@ -497,8 +504,7 @@ textarea {
   color: var(--wine);
 }
 .nav-count,
-.side-bottom button > svg:last-child:not(:first-child),
-.side-bottom .dot {
+.side-bottom button > svg:last-child:not(:first-child) {
   margin-left: auto;
 }
 .nav-count {
@@ -539,9 +545,23 @@ textarea {
 .side-bottom {
   padding: 8px 14px 12px;
 }
+/* The Turkish labels are longer. They stay on one line at every width. */
+.side-bottom > button {
+  font-size: 0.91rem;
+  padding-inline: 11px 8px;
+  white-space: nowrap;
+  position: relative;
+}
+/* A badge on the icon, so the label keeps the full width. */
+.side-bottom .dot {
+  position: absolute;
+  left: 23px;
+  top: calc(50% - 11px);
+  margin: 0;
+  box-shadow: 0 0 0 2px #f6f6f8;
+}
 .side-bottom > button.your-team {
   color: var(--wine);
-  font-size: 0.91rem;
   font-weight: 600;
 }
 .side-bottom .your-team svg {

@@ -122,7 +122,11 @@ export function RowDialog({
   const { w, flush, update, show, tell, clean, panelDirty } = useDesk()
   const meta = tables[table]
   const current = w.data[table].find((r) => r[meta.key] === id)
-  const [values, setValues] = useState<Row>(() => current || emptyRow(table, w.data[table]))
+  const [values, setValues] = useState<Row>(() => {
+    if (current) return current
+    const row = emptyRow(table, w.data[table])
+    return row.owner_role ? { ...row, owner_role: uiText(row.owner_role) } : row
+  })
   const task = useTask()
   const [confirmation, setConfirmation] = useState(
     () => values.notes?.match(/^(pledged|delivered)\b/i)?.[1].toLowerCase() || '',

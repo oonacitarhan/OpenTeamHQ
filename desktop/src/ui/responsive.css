@@ -48,6 +48,9 @@
   .side-body {
     padding-inline: 11px;
   }
+  .side-bottom {
+    padding-inline: 11px;
+  }
   .team-chooser {
     padding: 9px 7px;
     gap: 7px;
@@ -224,7 +227,6 @@
       .nav-count,
       .team-chooser > svg,
       kbd,
-      .your-team .lucide-arrow-up-right,
       .side-bottom .dot
     ) {
     display: none;

@@ -136,6 +136,14 @@ export function evidenceReport(w: Workspace) {
     'Students should check each reference and disclose any AI assistance under the current submission rules.',
   ].join('\n\n')
 }
+/** Next steps the app words itself. Any other step is the team's own text and stays as written. */
+export const appActions = [
+  'Review relationship',
+  'Ask again',
+  'Check grant deadline',
+  'Mentor review',
+  'Finish draft',
+]
 export function upcoming(w: Workspace) {
   const items: {
     type: 'sponsors' | 'drafts' | 'grants'

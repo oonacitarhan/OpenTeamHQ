@@ -40,7 +40,7 @@ import {
 } from '../shared/model'
 import { fundingTotals, normal } from '../shared/records'
 import { onHold, review } from '../shared/review'
-import { upcoming } from '../shared/handoff'
+import { appActions, upcoming } from '../shared/handoff'
 import { handoverMap, type Work } from '../shared/handover'
 import {
   Alert,
@@ -157,9 +157,9 @@ export function DraftList() {
                           </span>
                         </td>
                         <td>{d.owner}</td>
-                        <td>{dateLabel(d.due)}</td>
+                        <td className="short">{dateLabel(d.due)}</td>
                         <td>{review(d, w).open.length}</td>
-                        <td>{timeLabel(d.updated)}</td>
+                        <td className="short">{timeLabel(d.updated)}</td>
                       </tr>
                     )
                   })}
@@ -538,7 +538,14 @@ export function Records({ table: t }: { table: Table }) {
                       </button>
                     </td>
                     {values.map((v, i) => (
-                      <td key={i} className={overdue && i === values.length - 1 ? 'overdue' : ''}>
+                      <td
+                        key={i}
+                        className={
+                          (overdue && i === values.length - 1 ? 'overdue' : '') +
+                          // Dates, IDs and amounts read as one unit. Sponsors need the room for the next action.
+                          (t !== 'sponsors' && /\d/.test(v) && v.length < 14 ? ' short' : '')
+                        }
+                      >
                         {i === 0 && t !== 'events' && t !== 'ledger' && t !== 'handover' ? (
                           <span className={'state ' + (held ? 'hold' : '')}>
                             <span className={'dot ' + (held ? 'hold' : r.stage || r.status)} />
@@ -623,8 +630,8 @@ export function Records({ table: t }: { table: Table }) {
                 {totals.map((s, i) => (
                   <tr key={i}>
                     <td>{s.season}</td>
-                    <td>{byName(s.status)}</td>
-                    <td>{byName(s.type)}</td>
+                    <td>{uiText(byName(s.status))}</td>
+                    <td>{uiText(byName(s.type))}</td>
                     <td>
                       {s.amount.toLocaleString(locale(), { minimumFractionDigits: 2 })} {s.currency}
                     </td>
@@ -701,7 +708,9 @@ export function Week() {
                   >
                     <Icon />
                     <span className="two-lines">
-                      <strong>{item.action === 'Ask again' ? uiText(item.action) : item.action}</strong>
+                      <strong>
+                        {appActions.includes(item.action) ? uiText(item.action) : item.action}
+                      </strong>
                       <small>{item.title}</small>
                     </span>
                     <span className="row">
