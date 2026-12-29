@@ -132,6 +132,14 @@ const exportAs = async (name, ext) => {
 try {
   await launch()
   const body = () => win.locator('.cm-content')
+  await click(/^Search workspace/)
+  await win.keyboard.type('library robotics')
+  await win.getByRole('option').first().filter({ hasText: 'Library robotics workshop' }).waitFor()
+  await check('search')
+  await win.keyboard.press('Enter')
+  await dialog().getByLabel('Activity', { exact: true }).waitFor()
+  await win.keyboard.press('Escape')
+  await dialog().waitFor({ state: 'hidden' })
   assert.equal(await win.evaluate(() => typeof window.require), 'undefined')
   assert.equal(await win.locator('.finding').count(), 3)
   await check('editor')
@@ -271,7 +279,7 @@ try {
   const openFile = async (file) => {
     await pick(file)
     await click('Draft actions')
-    await click('Open review file')
+    await win.getByRole('menuitem', { name: 'Open review file' }).click()
     await dialog().waitFor()
   }
   await openFile(copy)

@@ -5,6 +5,8 @@ import os from 'node:os'
 const out = path.resolve('.cache/preview')
 fs.mkdirSync(out, { recursive: true })
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'othq-preview-'))
+// The page names below are English, whatever the computer uses.
+fs.writeFileSync(path.join(dir, 'ui-language-v1.txt'), 'en')
 const app = await electron.launch({
   args: ['.', '--user-data-dir=' + dir],
   env: { ...process.env, OTHQ_DEV_CAPTURE: '1' },

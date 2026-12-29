@@ -1,3 +1,4 @@
+import { toast } from 'sonner'
 import { t as uiText } from './i18n'
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import {
@@ -64,8 +65,6 @@ export function useModel() {
   const [id, setId] = useState(''),
     [active, setActive] = useState(''),
     [operator, setOperator] = useState('PR lead')
-  const [notice, setNotice] = useState(''),
-    [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
   const [conflict, setConflict] = useState('')
   const [provider, setProvider] = useState<Provider>('chatgpt')
@@ -82,11 +81,18 @@ export function useModel() {
   const w = workspace!
   const draft = w?.drafts.find((d) => d.id === id)
   function tell(message: string) {
-    setNotice(message)
-    setError('')
+    clearError()
+    toast.success(message)
+  }
+  function clearError() {
+    toast.dismiss('error')
   }
   function fail(e: unknown) {
-    setError(describeError(e))
+    toast.error(describeError(e), {
+      id: 'error',
+      duration: Infinity,
+      action: { label: uiText('Dismiss'), onClick: clearError },
+    })
   }
   function run(fn: () => Promise<unknown> | unknown) {
     try {
@@ -119,7 +125,7 @@ export function useModel() {
     show(null)
     setBootError('')
     setConflict('')
-    setError('')
+    clearError()
     setNote('brief')
     const first = w.drafts.find((d) => d.state !== 'archived')
     setPage(first ? 'editor' : 'drafts')
@@ -134,7 +140,7 @@ export function useModel() {
   }
   async function showReceipt(result: ReportResult) {
     setReports(await window.hq.reports())
-    setNotice(
+    toast.success(
       (result.number ? local('Team ', 'Takım ') + result.number + ' · ' : '') +
         reportMessages[language()][result.status],
     )
@@ -169,11 +175,6 @@ export function useModel() {
       .catch((e) => setBootError(describeError(e)))
       .finally(() => setLoading(false))
   }, [])
-  useEffect(() => {
-    if (!notice) return
-    const n = setTimeout(() => setNotice(''), 3600)
-    return () => clearTimeout(n)
-  }, [notice])
   // Gaps follow every change, but wait until typing stops.
   const gapsBefore = useRef<{ workspace: string; keys: Set<string> } | null>(null)
   useEffect(() => {
@@ -308,7 +309,7 @@ export function useModel() {
     show(null)
     setQuery('')
     setFilter('')
-    setError('')
+    clearError()
     setSidebarHidden(false)
   }
   async function refresh() {
@@ -451,9 +452,6 @@ export function useModel() {
     go,
     run,
     tell,
-    notice,
-    error,
-    setError,
     fail,
     update,
     save,

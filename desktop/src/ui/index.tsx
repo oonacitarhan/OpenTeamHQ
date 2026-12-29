@@ -23,7 +23,7 @@ import {
   Unplug,
 } from 'lucide-react'
 import { DeskContext, useDesk, useModel, type Page } from './desk'
-import { Button, Feedback, IconButton, Alert, icons, pages, pageIcons } from './common'
+import { Alert, Button, Count, Feedback, IconButton, icons, pages, pageIcons, shortcut } from './common'
 import { kinds, providerLabels } from '../shared/model'
 import { onHold } from '../shared/review'
 import { EditorScreen } from './editor'
@@ -90,12 +90,12 @@ function Sidebar() {
         <Button
           skin="primary"
           className="compose"
-          title={uiText('New draft (Ctrl N)')}
+          title={shortcut(uiText('New draft (Ctrl N)'))}
           onClick={() => show({ type: 'new' })}
         >
           <Plus />
           {uiText('New draft')}
-          <kbd>Ctrl N</kbd>
+          <kbd>{shortcut('Ctrl N')}</kbd>
         </Button>
         <nav>
           {links.map((p) => {
@@ -112,12 +112,13 @@ function Sidebar() {
                 <Icon />
                 {uiText(pages[p])}
                 {p === 'gaps' && gaps.open.length > 0 && (
-                  <span className="nav-count">{gaps.open.length}</span>
+                  <Count className="nav-count" value={gaps.open.length} />
                 )}
                 {p === 'drafts' && (
-                  <span className="nav-count">
-                    {w.drafts.filter((d) => d.state !== 'archived').length}
-                  </span>
+                  <Count
+                    className="nav-count"
+                    value={w.drafts.filter((d) => d.state !== 'archived').length}
+                  />
                 )}
               </button>
             )
@@ -228,7 +229,10 @@ function Topbar() {
             {conflict ? uiText('Not saved') : saving ? uiText('Saving…') : uiText('Saved locally')}
           </span>
         )}
-        <IconButton label={uiText('Search workspace (Ctrl K)')} onClick={() => show({ type: 'search' })}>
+        <IconButton
+          label={shortcut(uiText('Search workspace (Ctrl K)'))}
+          onClick={() => show({ type: 'search' })}
+        >
           <Search />
         </IconButton>
         {editor ? (
@@ -366,16 +370,14 @@ function App() {
     window.addEventListener('keydown', listen)
     return () => window.removeEventListener('keydown', listen)
   }, [desk, popup, w, draft, page])
-  if (loading)
-    return (
-      <div className="boot">
-        <img src="./icon.svg" alt="" />
-        {uiText('Opening OpenTeamHQ…')}
-      </div>
-    )
   return (
     <DeskContext.Provider value={desk}>
-      {!w && !bootError ? (
+      {loading ? (
+        <div className="boot">
+          <img src="./icon.svg" alt="" />
+          {uiText('Opening OpenTeamHQ…')}
+        </div>
+      ) : !w && !bootError ? (
         <Welcome />
       ) : !w ? (
         <main className="boot">

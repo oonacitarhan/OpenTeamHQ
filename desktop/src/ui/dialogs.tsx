@@ -1,5 +1,6 @@
 import { t as uiText } from './i18n'
 import { useState } from 'react'
+import { Command } from 'cmdk'
 import { TeamFields, teamFor } from './welcome'
 import { errorMessage, language } from './i18n'
 import { validNumber } from '../../../registry/client.mjs'
@@ -8,6 +9,7 @@ import {
   ArrowRight,
   Check,
   ClipboardCopy,
+  CornerDownLeft,
   Download,
   File,
   FileText,
@@ -205,35 +207,31 @@ function SearchDialog() {
     .filter((r) => normal(r.title + ' ' + r.label + ' ' + r.extra).includes(normal(text)))
     .slice(0, 40)
   return (
-    <Dialog title={uiText('Search workspace')}>
-      <div className="dialog-body">
+    <Dialog title={uiText('Search workspace')} className="search">
+      <Command className="dialog-body" shouldFilter={false} loop label={uiText('Search workspace')}>
         <div className="filter-input">
           <Search />
-          <input
-            aria-label={uiText('Search workspace')}
+          <Command.Input
             autoFocus
             value={text}
-            onChange={(e) => setText(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') results[0]?.open()
-            }}
+            onValueChange={setText}
             placeholder={uiText('Draft, sponsor, grant or evidence ID')}
           />
         </div>
-        <div className="options search-results">
+        <Command.List className="search-results" label={uiText('Search workspace')}>
           {results.map((r) => (
-            <button key={r.id} onClick={r.open}>
+            <Command.Item key={r.id} value={r.id} onSelect={r.open}>
               <r.Icon />
               <span>
                 <strong>{r.title}</strong>
                 <small>{r.label}</small>
               </span>
-              <ArrowRight />
-            </button>
+              <CornerDownLeft />
+            </Command.Item>
           ))}
-          {!results.length && <p>{uiText('No matches. Try a shorter term.')}</p>}
-        </div>
-      </div>
+        </Command.List>
+        {!results.length && <p className="hint">{uiText('No matches. Try a shorter term.')}</p>}
+      </Command>
     </Dialog>
   )
 }

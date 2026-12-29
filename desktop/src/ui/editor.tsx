@@ -28,6 +28,11 @@ import {
   Undo2,
   UserRound,
   X,
+  Archive,
+  ArchiveRestore,
+  FolderOpen,
+  Pencil,
+  UserRoundX,
 } from 'lucide-react'
 import {
   characterCount,
@@ -47,10 +52,12 @@ import {
   ActionMenu,
   Alert,
   Button,
+  Count,
   dateLabel,
   Empty,
   Field,
   IconButton,
+  MenuItem,
   timeLabel,
   Toggle,
 } from './common'
@@ -266,11 +273,11 @@ function ReviewList({ d, jump }: { d: Draft; jump: (id: string) => void }) {
         <div className="switcher">
           <button aria-pressed={!closed} onClick={() => setClosed(false)}>
             {uiText('Open') + ' '}
-            <span>{open.length}</span>
+            <Count value={open.length} />
           </button>
           <button aria-pressed={closed} onClick={() => setClosed(true)}>
             {uiText('Closed') + ' '}
-            <span>{d.decisions.length + stale.length}</span>
+            <Count value={d.decisions.length + stale.length} />
           </button>
         </div>
         {!closed && (
@@ -621,22 +628,32 @@ export function EditorScreen() {
                 </button>
               </h1>
               <ActionMenu title={<Ellipsis />} className="more" label={uiText('Draft actions')}>
-                <Button onClick={meta}>{uiText('Edit details')}</Button>
-                <Button onClick={() => run(openReview)}>{uiText('Open review file')}</Button>
+                <MenuItem onClick={meta}>
+                  <Pencil />
+                  {uiText('Edit details')}
+                </MenuItem>
+                <MenuItem onClick={() => run(openReview)}>
+                  <FolderOpen />
+                  {uiText('Open review file')}
+                </MenuItem>
                 {w.sharedIds.includes(d.id) && (
-                  <Button onClick={() => run(() => shareDraft(false))}>{uiText('Stop sharing')}</Button>
+                  <MenuItem onClick={() => run(() => shareDraft(false))}>
+                    <UserRoundX />
+                    {uiText('Stop sharing')}
+                  </MenuItem>
                 )}
-                <Button onClick={() => change({}, 'Saved version')}>
+                <MenuItem onClick={() => change({}, 'Saved version')}>
                   <FileClock />
                   {uiText('Save version')}
-                </Button>
-                <Button
+                </MenuItem>
+                <MenuItem
                   onClick={() =>
                     show({ type: 'status', state: d.state === 'archived' ? 'editing' : 'archived' })
                   }
                 >
+                  {d.state === 'archived' ? <ArchiveRestore /> : <Archive />}
                   {d.state === 'archived' ? uiText('Return to drafts') : uiText('Archive draft')}
-                </Button>
+                </MenuItem>
               </ActionMenu>
               {collapsed && (
                 <IconButton label={uiText('Show review')} onClick={() => setCollapsed(false)}>
@@ -653,15 +670,15 @@ export function EditorScreen() {
                     {uiText(states[d.state])}
                   </>
                 }
-                className="states"
+                align="start"
               >
                 {(Object.keys(states) as Draft['state'][])
                   .filter((s) => s !== d.state)
                   .map((s) => (
-                    <Button key={s} disabled={hold} onClick={() => show({ type: 'status', state: s })}>
+                    <MenuItem key={s} disabled={hold} onClick={() => show({ type: 'status', state: s })}>
                       <span className={'dot ' + s} />
                       {uiText(states[s])}
-                    </Button>
+                    </MenuItem>
                   ))}
               </ActionMenu>
               <button onClick={meta}>
@@ -814,7 +831,7 @@ export function EditorScreen() {
             {(Object.keys(tabs) as Tab[]).map((t) => (
               <button key={t} aria-pressed={tab === t} onClick={() => setTab(t)}>
                 {uiText(tabs[t])}
-                {t === 'review' && !!open.length && <span>{open.length}</span>}
+                {t === 'review' && !!open.length && <Count value={open.length} />}
               </button>
             ))}
             <IconButton label={uiText('Hide review')} onClick={() => setCollapsed(true)}>

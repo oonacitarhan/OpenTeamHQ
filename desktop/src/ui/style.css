@@ -99,7 +99,11 @@ button {
   transition:
     background var(--anim),
     color var(--anim),
-    border-color var(--anim);
+    border-color var(--anim),
+    transform var(--anim);
+}
+:is(.btn, .icon-btn):active:enabled {
+  transform: scale(0.97);
 }
 button:disabled,
 fieldset:disabled {
@@ -164,12 +168,16 @@ h3 {
 p,
 small,
 blockquote,
-td,
 .preview-copy {
   overflow-wrap: anywhere;
 }
+/* Unlike anywhere, this keeps short words whole when a table gets narrow. */
+td {
+  overflow-wrap: break-word;
+}
 p {
   line-height: 1.55;
+  text-wrap: pretty;
 }
 hr {
   background: var(--line);
@@ -208,8 +216,13 @@ textarea:hover {
 }
 select {
   cursor: pointer;
-  padding-right: 8px;
+  appearance: none;
+  padding-right: 32px;
   min-height: 38px;
+  text-overflow: ellipsis;
+  background: white
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2365656e' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+    no-repeat right 10px center;
 }
 input::placeholder,
 textarea::placeholder {
@@ -912,7 +925,7 @@ textarea {
   height: 2px;
   background: var(--wine);
 }
-.tabs > button span {
+.tabs > button number-flow-react {
   font-size: 0.78rem;
   color: var(--wine);
   background: #f0dfe2;
@@ -964,6 +977,9 @@ textarea {
 .issues-scroll {
   padding: 5px 18px 22px;
   scroll-padding: 10px 0;
+}
+.issues-scroll > .hint {
+  margin-bottom: 12px;
 }
 .finding {
   background: white;
@@ -1039,6 +1055,15 @@ textarea {
 .finding-content {
   padding: 0 16px 13px;
   overflow-wrap: anywhere;
+  transition:
+    opacity 180ms ease-out,
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+@starting-style {
+  .finding-content {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
 }
 .finding-content p,
 .sources p,

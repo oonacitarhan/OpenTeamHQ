@@ -78,7 +78,7 @@ export function DraftList() {
             <FolderOpen />
             {uiText('Open review file')}
           </Button>
-          <Button skin="primary" onClick={() => show({ type: 'new' })}>
+          <Button skin="line" onClick={() => show({ type: 'new' })}>
             <Plus />
             {uiText('New draft')}
           </Button>
@@ -384,6 +384,7 @@ function HandoverWork() {
                   <Icon />
                   <span>{x.title || uiText('Untitled draft')}</span>
                   <span>{uiText(x.type === 'loops' ? 'Open loops' : pages[x.type])}</span>
+                  <span />
                   <ChevronRight />
                 </button>
               )

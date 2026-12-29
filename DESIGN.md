@@ -250,7 +250,9 @@ Primary buttons use white text on burgundy. Outlined buttons keep actions such a
 
 Labeled fields use a white fill and a fine border. Email headers share horizontal dividers and let longer values wrap. Give the subject semibold weight. Standard keyboard focus uses a burgundy outline (2px with a 2px offset). Inside a comment, move the outline inward to clear the clipped edge.
 
-Controls change color over 160ms. Highlight changes take 180ms. Dialogs fade in over 170ms from a short vertical offset (6px). Respect reduced motion by removing transitions and animations.
+Controls change color over 160ms and shrink slightly (0.97) while pressed. Highlight changes and an opening comment take 180ms. Dialogs fade in over 170ms from a short vertical offset (6px). Menus grow from their button over 140ms and close in 90ms. Search opens from the keyboard, so it appears without motion. Respect reduced motion by removing transitions and animations.
+
+Four libraries cover the parts that are hard to get right by hand: Sonner for notifications, cmdk for search, Base UI for menus and NumberFlow for counts that change. Style them in the app's own CSS.
 
 ### Anchored comments
 

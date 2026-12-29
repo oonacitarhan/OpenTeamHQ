@@ -1,10 +1,13 @@
 import { t as uiText } from './i18n'
+import { Menu } from '@base-ui/react/menu'
+import NumberFlow from '@number-flow/react'
+import { Toaster } from 'sonner'
 import { locale } from './i18n'
 import {
   cloneElement,
   isValidElement,
   useId,
-  useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type ReactNode,
@@ -93,6 +96,12 @@ export function timeLabel(iso: string) {
     hour: 'numeric',
     minute: '2-digit',
   })
+}
+const mac = navigator.platform.startsWith('Mac')
+/** Shortcuts are written as "Ctrl K" in the translations. A Mac shows ⌘K. */
+export const shortcut = (text: string) => (mac ? text.replace('Ctrl ', '⌘') : text)
+export function Count({ value, className }: { value: number; className?: string }) {
+  return <NumberFlow value={value} className={className} locales={locale()} />
 }
 export function Button({
   className = '',
@@ -206,45 +215,34 @@ export function FilterBox({ label }: { label: string }) {
 export function ActionMenu({
   title,
   children,
-  label = 'More actions',
+  label,
   className = '',
+  align = 'end',
 }: {
   title: ReactNode
   children: ReactNode
-  label?: string
+  label: string
   className?: string
+  align?: 'start' | 'end'
 }) {
-  const [visible, setVisible] = useState(false)
-  const ref = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    const click = (e: MouseEvent) => {
-      if (!ref.current?.contains(e.target as Node)) setVisible(false)
-    }
-    const key = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setVisible(false)
-    }
-    if (visible) {
-      window.addEventListener('mousedown', click)
-      window.addEventListener('keydown', key)
-    }
-    return () => {
-      window.removeEventListener('mousedown', click)
-      window.removeEventListener('keydown', key)
-    }
-  }, [visible])
   return (
-    <div className={'menu-wrap ' + className} ref={ref}>
-      <Button aria-expanded={visible} aria-label={uiText(label)} onClick={() => setVisible(!visible)}>
-        {title}
-        <ChevronDown size={13} />
-      </Button>
-      {visible && (
-        <div className="menu" onClick={() => setVisible(false)}>
-          {children}
-        </div>
-      )}
+    <div className={'menu-wrap ' + className}>
+      <Menu.Root modal={false}>
+        <Menu.Trigger render={<Button aria-label={label} />}>
+          {title}
+          <ChevronDown size={13} />
+        </Menu.Trigger>
+        <Menu.Portal>
+          <Menu.Positioner className="menu-position" align={align} sideOffset={6}>
+            <Menu.Popup className="menu">{children}</Menu.Popup>
+          </Menu.Positioner>
+        </Menu.Portal>
+      </Menu.Root>
     </div>
   )
+}
+export function MenuItem(props: { onClick: () => void; disabled?: boolean; children: ReactNode }) {
+  return <Menu.Item className="menu-item" {...props} />
 }
 export function Alert({ children }: { children: ReactNode }) {
   return (
@@ -275,20 +273,25 @@ export function Dialog({
   title,
   children,
   width = 'medium',
+  className = '',
   close,
   locked = false,
 }: {
   title: string
   children: ReactNode
   width?: 'small' | 'medium' | 'large' | 'wide'
+  className?: string
   close?: () => void
   locked?: boolean
 }) {
   const { show } = useDesk()
   const ref = useRef<HTMLDialogElement>(null)
-  useEffect(() => {
+  // A closed dialog cannot hold focus, so autoFocus fields mount after it opens.
+  const [open, setOpen] = useState(false)
+  useLayoutEffect(() => {
     const el = ref.current!
     el.showModal()
+    setOpen(true)
     return () => el.close()
   }, [])
   const dismiss = () => {
@@ -299,7 +302,7 @@ export function Dialog({
   }
   return (
     <dialog
-      className={'dialog ' + width}
+      className={'dialog ' + width + ' ' + className}
       ref={ref}
       onCancel={(e) => {
         e.preventDefault()
@@ -307,15 +310,19 @@ export function Dialog({
       }}
       aria-label={title}
     >
-      <div className="dialog-head">
-        <h2>{title}</h2>
-        {!locked && (
-          <IconButton label={uiText('Close')} onClick={dismiss}>
-            <X />
-          </IconButton>
-        )}
-      </div>
-      {children}
+      {open && (
+        <>
+          <div className="dialog-head">
+            <h2>{title}</h2>
+            {!locked && (
+              <IconButton label={uiText('Close')} onClick={dismiss}>
+                <X />
+              </IconButton>
+            )}
+          </div>
+          {children}
+        </>
+      )}
     </dialog>
   )
 }
@@ -329,23 +336,18 @@ export function Footer({ children, cancel }: { children: ReactNode; cancel?: () 
   )
 }
 export function Feedback() {
-  const { error, setError, notice } = useDesk()
   return (
-    <div className="toast-area" aria-live="polite">
-      {error ? (
-        <div className="toast error">
-          <AlertCircle />
-          <span>{error}</span>
-          <IconButton label={uiText('Dismiss error')} onClick={() => setError('')}>
-            <X />
-          </IconButton>
-        </div>
-      ) : notice ? (
-        <div className="toast">
-          <Check />
-          {notice}
-        </div>
-      ) : null}
-    </div>
+    <Toaster
+      position="bottom-center"
+      offset={{ bottom: 72 }}
+      // Sonner's default Alt T would take focus from the draft when a Turkish keyboard types ₺.
+      hotkey={[]}
+      containerAriaLabel={uiText('Notifications')}
+      icons={{ success: <Check />, error: <AlertCircle /> }}
+      toastOptions={{
+        unstyled: true,
+        classNames: { toast: 'toast', error: 'error', actionButton: 'toast-action' },
+      }}
+    />
   )
 }

@@ -321,30 +321,49 @@ tr:hover .row-main {
   position: relative;
   flex: none;
 }
+.menu-position {
+  z-index: 4;
+}
 .menu {
-  position: absolute;
-  right: 0;
-  top: calc(100% + 6px);
-  width: 205px;
-  max-height: 265px;
-  overflow-y: auto;
+  min-width: 190px;
   border-radius: 11px;
   background: white;
   padding: 6px;
-  z-index: 4;
   box-shadow: var(--float);
-  color: var(--ink);
+  outline: 0;
+  transform-origin: var(--transform-origin);
+  transition:
+    opacity 140ms ease-out,
+    transform 140ms cubic-bezier(0.16, 1, 0.3, 1);
 }
-.menu .btn {
-  width: 100%;
-  justify-content: flex-start;
-  font-weight: 400;
-  padding: 9px;
+.menu[data-starting-style],
+.menu[data-ending-style] {
+  opacity: 0;
+  transform: scale(0.96);
 }
-.states .menu {
-  left: 0;
-  right: auto;
-  width: 178px;
+.menu[data-ending-style] {
+  transition-duration: 90ms;
+}
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 36px;
+  padding: 8px 10px;
+  border-radius: 7px;
+  font-size: 0.935rem;
+  cursor: pointer;
+  outline: 0;
+}
+.menu-item > svg {
+  color: var(--quiet);
+}
+.menu-item[data-highlighted] {
+  background: #efeff1;
+}
+.menu-item[data-disabled] {
+  opacity: 0.53;
+  cursor: default;
 }
 dialog {
   border: none;
@@ -368,14 +387,23 @@ dialog form {
 dialog[open] {
   animation: open-dialog 170ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
+dialog[open]::backdrop {
+  animation: fade-in 170ms ease-out both;
+}
+/* Search opens from the keyboard many times a day, so it appears at once. */
+dialog.search[open],
+dialog.search[open]::backdrop {
+  animation: none;
+}
 @keyframes open-dialog {
   from {
-    opacity: 0.75;
-    transform: translateY(6px);
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
   }
 }
 dialog.small {
@@ -644,16 +672,54 @@ dialog.wide {
 .import-row > select {
   max-width: 280px;
 }
+/* A fixed height keeps the field still while the results change. */
+.search .dialog-body {
+  display: flex;
+  flex-direction: column;
+  height: min(520px, calc(100dvh - 130px));
+  padding-bottom: 12px;
+}
+.search .filter-input {
+  flex: none;
+}
 .search-results {
-  margin-top: 14px;
-  gap: 2px;
+  margin-top: 12px;
+  overflow-y: auto;
+  scroll-padding: 4px;
 }
-.search-results > button {
-  border: 0;
-  padding: 10px 8px;
+.search-results [cmdk-item] {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 9px 12px;
+  border-radius: 7px;
+  cursor: pointer;
 }
-.search-results > button:first-child {
-  background: var(--pale);
+.search-results [cmdk-item][data-selected='true'] {
+  background: #efeff1;
+}
+.search-results [cmdk-item] > span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.search-results small {
+  display: block;
+  color: var(--dim);
+}
+.search-results svg {
+  color: var(--quiet);
+}
+.search-results [cmdk-item] > svg:last-child {
+  width: 15px;
+  height: 15px;
+  opacity: 0;
+}
+.search-results [data-selected='true'] > svg:last-child {
+  opacity: 1;
+}
+.search .hint {
+  margin: 12px;
 }
 .dialog-body > .filter-input {
   max-width: none;
@@ -729,14 +795,8 @@ dialog.wide {
   padding: 1px 0;
   border-radius: 3px;
 }
-.toast-area {
-  position: fixed;
-  bottom: 72px;
-  max-width: min(520px, 80%);
-  left: 50%;
-  transform: translateX(-50%);
-  pointer-events: none;
-  z-index: 10;
+[data-sonner-toaster] {
+  --width: 400px;
 }
 .toast {
   background: #303037;
@@ -745,17 +805,38 @@ dialog.wide {
   font-size: 0.94rem;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 12px 17px;
+  gap: 10px;
+  inset-inline: 0;
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  font-family: Plex, Arial, sans-serif;
+  padding: 12px 16px;
   border-radius: 9px;
-  pointer-events: auto;
-  user-select: text;
+  overflow-wrap: anywhere;
 }
 .toast.error {
   background: #812f3b;
 }
-.toast .icon-btn {
-  color: white;
+.toast [data-icon] {
+  display: flex;
+}
+.toast [data-content] {
+  flex: 1;
+  min-width: 0;
+}
+.toast-action {
+  flex: none;
+  padding: 4px 8px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  background: #ffffff1f;
+}
+.toast-action:hover {
+  background: #ffffff33;
+}
+.toast-action:focus-visible {
+  outline-color: white;
 }
 .boot {
   display: flex;
@@ -778,11 +859,18 @@ dialog.wide {
     transform: rotate(360deg);
   }
 }
+.agenda-item:has(+ .gap-detail) {
+  border-bottom: 0;
+}
+.agenda > section:has(> .gap-detail) {
+  margin: 0;
+}
 .gap-detail {
+  border-bottom: 1px solid var(--line);
   padding: 10px 12px 18px 49px;
 }
 .gap-detail .btn {
-  margin-left: -12px;
+  margin-left: -6px;
 }
 .repair {
   margin: 0 0 12px;
