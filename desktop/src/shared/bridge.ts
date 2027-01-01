@@ -77,7 +77,9 @@ export interface Bridge {
   gemini(key: string, model: string): Promise<void>
   run(request: RequestData): Promise<string>
   cancel(): Promise<void>
-  link(key: 'project' | 'agy' | 'google' | 'openai' | 'adopters' | 'remove'): Promise<void>
+  link(
+    key: 'project' | 'agy' | 'google' | 'openai' | 'ollama' | 'claude' | 'adopters' | 'remove',
+  ): Promise<void>
   dirty(value: boolean): void
 }
 declare global {

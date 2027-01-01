@@ -107,6 +107,8 @@ async function launch(id, first = false, privateChoice = false) {
     }
     globalThis.requests = []
     globalThis.fetch = async (url, opts) => {
+      // Ollama status checks stay on this computer. Treat it as not running.
+      if (String(url).startsWith('http://127.0.0.1:11434/')) throw Error('not running')
       globalThis.requests.push([url, opts.method, opts.body || ''])
       if (globalThis.offline) throw Error('offline')
       return new Response(null, {

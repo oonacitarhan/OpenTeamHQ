@@ -71,7 +71,7 @@
   "Use for this session": "Bu oturumda kullan",
   "Key instructions": "Anahtar alma rehberi",
   "Browser handoff": "Tarayıcıdan inceleme",
-  "Choose ChatGPT or Gemini in the review window. Copy a checked prompt, paste it into your own browser session and bring the JSON reply back here. Browser logins stay in the browser.": "İnceleme ekranında ChatGPT veya Gemini’yi seçin. Kontrol ettiğiniz istemi kopyalayıp tarayıcınızdaki sohbete yapıştırın. JSON yanıtını buraya getirin. Oturum bilgileriniz tarayıcıda kalır.",
+  "Choose ChatGPT, Gemini or Copilot in the review window. Copy a checked prompt, paste it into your own browser session and bring the JSON reply back here. Browser logins stay in the browser.": "İnceleme ekranında ChatGPT, Gemini veya Copilot’u seçin. Kontrol ettiğiniz istemi kopyalayıp tarayıcınızdaki sohbete yapıştırın. JSON yanıtını buraya getirin. Oturum bilgileriniz tarayıcıda kalır.",
   "Follow school policies and your provider’s eligibility and data rules. Sign out after using a shared computer.": "Okulunuzun ve sağlayıcınızın kullanım ve veri kurallarına uyun. Ortak bilgisayarda işiniz bitince oturumu kapatın.",
   "Review saved to this draft": "İnceleme taslağa kaydedildi",
   "Suggestion applied. Earlier version saved.": "Öneri uygulandı. Önceki sürüm kaydedildi.",
@@ -901,5 +901,18 @@
   "Add the most recent contact date and a source for this change. Check Sent for outgoing messages.": "Son iletişim tarihini ve bu değişikliğin kaynağını ekleyin. Giden iletiler için Gönderilenler’i kontrol edin.",
   "Add a funder and an owner role.": "Destek veren kurumu ve sorumlunun görevini ekleyin.",
   "Record the source URL and a receipt or award reference in the notes.": "Kaynağın bağlantısını ekleyin. Notlara alındı belgesini veya hibe kararının referansını yazın.",
-  "The draft or its sources have changed. Review the current copy before recording a check.": "Taslak veya kaynakları değişti. Kontrolü kaydetmeden önce güncel kopyayı inceleyin."
+  "The draft or its sources have changed. Review the current copy before recording a check.": "Taslak veya kaynakları değişti. Kontrolü kaydetmeden önce güncel kopyayı inceleyin.",
+  "Ollama on this device": "Bu cihazda Ollama",
+  "Copilot in browser": "Tarayıcıda Copilot",
+  "Free local models with no account or key. The prompt stays on this computer and works offline. Install Ollama, download a model, then refresh. Small models can give weak reviews.": "Hesap veya anahtar istemeyen ücretsiz yerel modeller. İstem bu bilgisayarda kalır, internetsiz de çalışır. Ollama’yı kurun, bir model indirin ve durumu yenileyin. Küçük modellerin incelemesi zayıf olabilir.",
+  "Ollama setup guide": "Ollama kurulum kılavuzu",
+  "Local model": "Yerel model",
+  "Start Ollama on this computer, then try again.": "Bu bilgisayarda Ollama’yı başlatıp tekrar deneyin.",
+  "Choose a model that is installed in Ollama.": "Ollama’da yüklü bir model seçin.",
+  "Ollama could not run this model. Check it in Ollama and retry.": "Ollama bu modeli çalıştıramadı. Modeli Ollama’da kontrol edip tekrar deneyin.",
+  "The local model did not finish its reply. Try a shorter draft or another model.": "Yerel model yanıtını bitiremedi. Daha kısa bir taslak veya başka bir model deneyin.",
+  "Claude Code (18+)": "Claude Code (18+)",
+  "For users aged 18 or older. Uses the Claude Code sign-in already on this computer. To sign in, run claude auth login in a terminal, then refresh. Your Claude plan or API billing applies.": "18 yaş ve üzeri kullanıcılar içindir. Bu bilgisayarda zaten açık olan Claude Code oturumunu kullanır. Giriş için terminalde claude auth login komutunu çalıştırıp durumu yenileyin. Claude planınız veya API ücretlendirmeniz geçerlidir.",
+  "Claude is for users aged 18 or older. Uses your own Claude account, plan and privacy settings.": "Claude 18 yaş ve üzeri kullanıcılar içindir. Kendi Claude hesabınız, planınız ve gizlilik ayarlarınız geçerlidir.",
+  "Claude sign-in guide": "Claude giriş kılavuzu"
 }

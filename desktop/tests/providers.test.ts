@@ -5,9 +5,11 @@ import os from 'node:os'
 import path from 'node:path'
 import {
   agyArgs,
+  claudeArgs,
   cliEnvironment,
   defaultModel,
   gemini,
+  ollama,
   Providers,
   resultText,
   runTool,
@@ -248,4 +250,61 @@ test('unmatched or repeated quotes cannot modify the draft, and Impact content s
   )
   assert.throws(() => parseResponse('<html>', d, 'review', 'codex'), /valid JSON/)
   assert.throws(() => parseResponse('{"comments":[]}', d, 'review', 'codex'), /format/)
+})
+test('Ollama stays on this computer, hides cloud models and requires an installed model', async (t) => {
+  const urls: string[] = []
+  const send: typeof fetch = async (url, init) => {
+    urls.push(String(url))
+    assert.equal(init?.redirect, 'error')
+    if (String(url).endsWith('/tags'))
+      return Response.json({
+        models: [
+          { name: 'llama3.2:latest' },
+          { name: 'gpt-oss:120b-cloud' },
+          { name: 'renamed:latest', remote_host: 'https://ollama.com:443' },
+          { name: 'nomic-embed-text:latest' },
+        ],
+      })
+    const request = JSON.parse(String(init?.body))
+    assert.deepEqual(request.format, outputFormat)
+    assert.equal(request.stream, false)
+    assert.equal(request.options.num_ctx, 16384)
+    return Response.json({ message: { content: answer }, done_reason: 'stop' })
+  }
+  const p = new Providers(process.execPath, tmp(t), async () => auth, send)
+  assert.deepEqual((await p.inspect()).ollamaModels, ['llama3.2:latest'])
+  assert.equal(await p.ask('ollama', 'Synthetic only.', 'llama3.2:latest'), answer)
+  await assert.rejects(p.ask('ollama', 'Test', 'gpt-oss:120b-cloud'), /installed/)
+  assert.ok(urls.every((url) => url.startsWith('http://127.0.0.1:11434/api/')))
+  const signal = new AbortController().signal
+  await assert.rejects(
+    ollama('Test', 'llama3.2', signal, async () => {
+      throw Error('refused')
+    }),
+    /Start Ollama/,
+  )
+})
+test('Claude Code uses the existing sign-in with no tools and takes the prompt on stdin', async (t) => {
+  const calls: Parameters<typeof runTool>[0][] = []
+  let signedIn = true
+  const p = new Providers(
+    process.execPath,
+    tmp(t),
+    async (options) => {
+      calls.push(options)
+      if (options.args[0] === 'auth') return { code: signedIn ? 0 : 1, out: '', err: '' }
+      const out = JSON.stringify({ is_error: false, structured_output: JSON.parse(answer) })
+      return { code: 0, out, err: '' }
+    },
+    fetch,
+    () => process.execPath,
+  )
+  assert.equal(await p.ask('claude', 'Synthetic only.'), answer)
+  const run = calls[1]
+  assert.deepEqual(run.args, claudeArgs)
+  assert.equal(run.args[run.args.indexOf('--tools') + 1], '')
+  assert.equal(run.input, 'Synthetic only.')
+  assert.equal(run.env.ANTHROPIC_API_KEY, undefined)
+  signedIn = false
+  await assert.rejects(p.ask('claude', 'Test'), /sign-in/)
 })

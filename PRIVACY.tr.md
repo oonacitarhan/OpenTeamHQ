@@ -16,7 +16,7 @@
 
 Takım klasörü, taslaklar, yorumlar ve inceleme dosyaları sizin denetiminizdedir. Paylaşılan bir bilgisayarda veya buluta eşitlenen klasörlerde başkaları da bunları görebilir. Dışa aktardığınız kopyaları ve pano geçmişini koruyun.
 
-Yapay zekâ incelemesi isteğe bağlıdır. Bağlantı ekranında yerel araçların durumu kontrol edilebilir. Bir metni göndermeden önce önizlemeyi okuyun. İncelemeyi onayladığınızda seçtiğiniz hizmet kendi hesabınızı ve kullanım koşullarını uygular. Tarayıcıyla çalışırken metin panoya kopyalanır. Hizmetin veri saklama, yaş ve ücret kurallarını kontrol edin. Öğrencilerin kişisel bilgilerini ve özel yazışmaları paylaşmayın.
+Yapay zekâ incelemesi isteğe bağlıdır. Bağlantı ekranında yerel araçların durumu kontrol edilebilir. Bir metni göndermeden önce önizlemeyi okuyun. İncelemeyi onayladığınızda seçtiğiniz hizmet kendi hesabınızı ve kullanım koşullarını uygular. Ollama ile inceleme yalnızca bu bilgisayardaki Ollama hizmetine gider; bulut modelleri sunulmaz. Tarayıcıyla çalışırken metin panoya kopyalanır. Hizmetin veri saklama, yaş ve ücret kurallarını kontrol edin. Öğrencilerin kişisel bilgilerini ve özel yazışmaları paylaşmayın.
 
 Ayrıntılı takım profili, atölye onayı ve Impact Wall katkıları ayrı ve isteğe bağlıdır. GitHub’daki herkese açık bir talepte kullanıcı adınız ve yazdıklarınız görünür. Takım profili için ad, bölge, sezon, seçilen paketler, kullanılan araçlar ve yaklaşık kişi sayısı istenebilir. Impact Wall için toplam destek tutarları, para birimi, kur tarihi, ayni destek kategorileri ve kısa bir takım açıklaması paylaşılabilir. Öğrenci adlarını, kişisel e-postaları, özel sponsor bilgilerini, mali belgeleri ve erişim anahtarlarını eklemeyin.
 

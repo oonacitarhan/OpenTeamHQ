@@ -72,11 +72,14 @@ export const providerLabels = {
   chatgpt: 'ChatGPT via Codex',
   codex: 'Existing Codex login',
   antigravity: 'Gemini via Antigravity',
+  claude: 'Claude Code (18+)',
   gemini: 'Gemini API',
+  ollama: 'Ollama on this device',
   webChat: 'ChatGPT in browser',
   webGem: 'Gemini in browser',
+  webCopilot: 'Copilot in browser',
 } as const
-export const direct = ['chatgpt', 'codex', 'antigravity', 'gemini'] as const
+export const direct = ['chatgpt', 'codex', 'antigravity', 'claude', 'gemini', 'ollama'] as const
 export const agyModel = 'gemini-3.8-flash-medium'
 export const apiModel = 'gemini-3.8-flash'
 export type Provider = keyof typeof providerLabels

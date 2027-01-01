@@ -7,19 +7,18 @@ import { connectorPath, getGoogleTool, googleSetupAvailable } from './google-too
 import { agyModel, apiModel, type Direct } from '../shared/model'
 
 export const defaultModel = apiModel
-const cliName = process.platform === 'win32' ? 'agy.exe' : 'agy'
-export function agyBinary() {
+function findCli(name: string, folders: string[]) {
+  const file_ = process.platform === 'win32' ? name + '.exe' : name
   const candidates = [
-    ...(process.env.LOCALAPPDATA ? [path.join(process.env.LOCALAPPDATA, 'agy', 'bin')] : []),
+    ...folders,
     path.join(os.homedir(), '.local', 'bin'),
-    path.join(os.homedir(), '.antigravity', 'bin'),
     '/usr/local/bin',
     '/opt/homebrew/bin',
     ...(process.env.PATH ?? '').split(path.delimiter),
   ]
   for (const location of candidates) {
     if (!path.isAbsolute(location)) continue
-    const file = path.join(location, cliName)
+    const file = path.join(location, file_)
     try {
       if (fs.statSync(file).isFile()) return fs.realpathSync(file)
     } catch {
@@ -28,6 +27,31 @@ export function agyBinary() {
   }
   return ''
 }
+export const agyBinary = () =>
+  findCli('agy', [
+    ...(process.env.LOCALAPPDATA ? [path.join(process.env.LOCALAPPDATA, 'agy', 'bin')] : []),
+    path.join(os.homedir(), '.antigravity', 'bin'),
+  ])
+export const claudeBinary = () => findCli('claude', [])
+// No tools, MCP servers, user settings, hooks, CLAUDE.md or saved session. --bare is not used
+// because it ignores the user's own sign-in.
+export const claudeArgs = [
+  '--print',
+  '--output-format',
+  'json',
+  '--json-schema',
+  JSON.stringify(outputFormat),
+  '--tools',
+  '',
+  '--disallowedTools',
+  'mcp__*',
+  '--strict-mcp-config',
+  '--setting-sources',
+  '',
+  '--safe-mode',
+  '--disable-slash-commands',
+  '--no-session-persistence',
+]
 export const restrictedArgs = [
   'exec',
   '--ephemeral',
@@ -78,7 +102,10 @@ export const agyArgs = [
   '2m',
 ]
 export type State = 'available' | 'signed-out' | 'connected' | 'missing' | 'wrong-account' | 'unknown'
-export type Connections = Record<Direct, State> & { googleSetupAvailable: boolean }
+export type Connections = Record<Direct, State> & {
+  googleSetupAvailable: boolean
+  ollamaModels: string[]
+}
 interface CliRun {
   program: string
   args: string[]
@@ -185,6 +212,20 @@ export function resultText(result: Result, agy = false) {
     throw Error(providerFailure(failure + ' ' + result.err))
   return text.trim()
 }
+export function claudeText(result: Result) {
+  let data: { is_error?: boolean; result?: unknown; structured_output?: unknown } | undefined
+  try {
+    data = JSON.parse(result.out)
+  } catch {
+    /* reported below */
+  }
+  const text = data?.structured_output
+    ? JSON.stringify(data.structured_output)
+    : String(data?.result ?? '').trim()
+  if (result.code !== 0 || !data || data.is_error || !text)
+    throw Error(providerFailure(String(data?.result ?? '') + ' ' + result.err))
+  return text
+}
 export function cliEnvironment() {
   const env: NodeJS.ProcessEnv = {}
   for (const key of [
@@ -269,6 +310,65 @@ export async function gemini(
   return value
 }
 
+// Fixed loopback address. OLLAMA_HOST is ignored so a request cannot leave this computer.
+const ollamaUrl = 'http://127.0.0.1:11434/api/'
+/** Installed models that run here. Returns null when Ollama is not running. */
+export async function ollamaModels(send: typeof fetch = fetch, signal?: AbortSignal) {
+  try {
+    const limit = AbortSignal.timeout(3000)
+    const response = await send(ollamaUrl + 'tags', {
+      method: 'GET',
+      redirect: 'error',
+      signal: signal ? AbortSignal.any([signal, limit]) : limit,
+    })
+    if (!response.ok) return null
+    const data = (await response.json()) as {
+      models?: Array<{ name?: string; remote_host?: string; remote_model?: string }>
+    }
+    if (!Array.isArray(data.models)) return null
+    return data.models
+      .filter((m) => !m.remote_host && !m.remote_model)
+      .map((m) => String(m.name ?? ''))
+      .filter((name) => name && name.length <= 100 && !/[:-]cloud$|embed/i.test(name))
+  } catch {
+    return null
+  }
+}
+export async function ollama(
+  text: string,
+  model: string,
+  signal: AbortSignal,
+  send: typeof fetch = fetch,
+) {
+  const models = await ollamaModels(send, signal)
+  if (signal.aborted) throw Error('Request canceled.')
+  if (!models) throw Error('Start Ollama on this computer, then try again.')
+  if (!models.includes(model)) throw Error('Choose a model that is installed in Ollama.')
+  const response = await send(ollamaUrl + 'chat', {
+    method: 'POST',
+    redirect: 'error',
+    signal: AbortSignal.any([signal, AbortSignal.timeout(280000)]),
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model,
+      messages: [{ role: 'user', content: text }],
+      format: outputFormat,
+      stream: false,
+      // The default context is small and Ollama would silently drop the start of a long prompt.
+      options: { num_ctx: text.length > 16000 ? 32768 : 16384 },
+    }),
+  })
+  if (!response.ok) throw Error('Ollama could not run this model. Check it in Ollama and retry.')
+  const data = (await response.json()) as { message?: { content?: string }; done_reason?: string }
+  const value = data.message?.content?.trim()
+  if (!value || data.done_reason === 'length')
+    throw Error('The local model did not finish its reply. Try a shorter draft or another model.')
+  return value
+}
+
+const ollamaState = (models: string[] | null): State =>
+  !models ? 'missing' : models.length ? 'connected' : 'signed-out'
+
 export class Providers {
   private task?: AbortController
   private key = ''
@@ -279,6 +379,8 @@ export class Providers {
     private binary: string,
     private dir: string,
     private run = runTool,
+    private send: typeof fetch = (url, init) => fetch(url, init),
+    private findClaude = claudeBinary,
   ) {
     this.home = path.join(dir, 'review-account')
     this.sandbox = path.join(dir, 'empty-review-folder')
@@ -289,6 +391,9 @@ export class Providers {
     this.task = new AbortController()
     try {
       return await work(this.task.signal)
+    } catch (e) {
+      if (this.task.signal.aborted) throw Error('Request canceled.')
+      throw e
     } finally {
       this.task = undefined
     }
@@ -310,7 +415,7 @@ export class Providers {
     return agyBinary() || (await connectorPath(this.dir, signal))
   }
   private async tool(
-    kind: Exclude<Direct, 'gemini'>,
+    kind: Exclude<Direct, 'gemini' | 'ollama'>,
     args: string[],
     signal: AbortSignal,
     input = '',
@@ -323,13 +428,33 @@ export class Providers {
       env.CODEX_HOME = this.home
     } else if (kind === 'codex' && process.env.CODEX_HOME && path.isAbsolute(process.env.CODEX_HOME))
       env.CODEX_HOME = process.env.CODEX_HOME
-    const program = google ? await this.googleBinary(signal) : this.binary
+    else if (
+      kind === 'claude' &&
+      process.env.CLAUDE_CONFIG_DIR &&
+      path.isAbsolute(process.env.CLAUDE_CONFIG_DIR)
+    )
+      env.CLAUDE_CONFIG_DIR = process.env.CLAUDE_CONFIG_DIR
+    const program = google
+      ? await this.googleBinary(signal)
+      : kind === 'claude'
+        ? this.findClaude()
+        : this.binary
     fs.mkdirSync(this.sandbox, { recursive: true, mode: 0o700 })
     return this.run({ program, args, cwd: this.sandbox, env, signal, input, timeout })
   }
   async status(name: Direct, signal: AbortSignal = new AbortController().signal): Promise<State> {
     if (name === 'gemini') return this.key ? 'connected' : 'signed-out'
+    if (name === 'ollama') return ollamaState(await ollamaModels(this.send, signal))
 
+    if (name === 'claude') {
+      if (!this.findClaude()) return 'missing'
+      try {
+        const r = await this.tool(name, ['auth', 'status'], signal, '', 12000)
+        return r.code === 0 ? 'connected' : r.code === 1 ? 'signed-out' : 'unknown'
+      } catch {
+        return 'unknown'
+      }
+    }
     if (name !== 'antigravity' && !fs.existsSync(this.binary)) return 'missing'
     const agy = name === 'antigravity'
     try {
@@ -352,10 +477,24 @@ export class Providers {
     }
   }
   async inspect(): Promise<Connections> {
-    const [chatgpt, codex, antigravity, gemini] = await Promise.all(
-      (['chatgpt', 'codex', 'antigravity', 'gemini'] as const).map((p) => this.status(p)),
-    )
-    return { chatgpt, codex, antigravity, gemini, googleSetupAvailable }
+    const [chatgpt, codex, antigravity, claude, gemini, models] = await Promise.all([
+      this.status('chatgpt'),
+      this.status('codex'),
+      this.status('antigravity'),
+      this.status('claude'),
+      this.status('gemini'),
+      ollamaModels(this.send),
+    ])
+    return {
+      chatgpt,
+      codex,
+      antigravity,
+      claude,
+      gemini,
+      ollama: ollamaState(models),
+      ollamaModels: models ?? [],
+      googleSetupAvailable,
+    }
   }
   async login(name: 'chatgpt' | 'antigravity', logout: boolean) {
     return this.runOnce(async (signal) => {
@@ -369,6 +508,7 @@ export class Providers {
   async ask(name: Direct, prompt: string, model: string = agyModel) {
     return this.runOnce(async (signal) => {
       if (name === 'gemini') return gemini(prompt, this.key, signal, this.model)
+      if (name === 'ollama') return ollama(prompt, model, signal, this.send)
       const status = await this.status(name, signal)
       if (signal.aborted) throw Error('Request canceled.')
       if (status !== 'connected')
@@ -377,6 +517,7 @@ export class Providers {
             ? 'Use a ChatGPT sign-in. OpenTeamHQ does not use Codex API key billing.'
             : 'Check your sign-in in AI connections first.',
         )
+      if (name === 'claude') return claudeText(await this.tool(name, claudeArgs, signal, prompt, 180000))
       if (name === 'antigravity') {
         const input = JSON.stringify({ event: 'user', message: { content: prompt } }) + '\n'
         if (!/^gemini-[a-z0-9][a-z0-9.-]{1,70}$/i.test(model))

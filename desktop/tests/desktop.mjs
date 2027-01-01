@@ -98,6 +98,8 @@ const launch = async () => {
     // No external address is reachable from the registration tests.
     globalThis.setupRequests = []
     globalThis.fetch = async (url, options) => {
+      // Ollama status checks stay on this computer. Treat it as not running.
+      if (String(url).startsWith('http://127.0.0.1:11434/')) throw Error('not running')
       globalThis.setupRequests.push({ url, method: options.method, body: options.body })
       return new Response(null, {
         status: options.method === 'HEAD' ? 204 : 201,
@@ -412,6 +414,9 @@ try {
   await win.getByText('The evidence is weak').waitFor()
   fs.writeFileSync(log, fs.readFileSync(log, 'utf8').replace('estimate', 'verifiable'))
   await win.getByText('The evidence is weak').waitFor({ state: 'detached' })
+  // The gap notice follows the change after a pause. Let it show first, or it can
+  // replace the notice of the next export.
+  await win.locator('.toast').filter({ hasText: '0 new, 1 closed' }).waitFor()
   await nav('Handover')
   await win.getByText(/^No backup\./).waitFor()
   await check('handover')

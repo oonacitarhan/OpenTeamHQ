@@ -73,6 +73,8 @@ const urls = {
   agy: 'https://antigravity.google/docs/getting-started/?tab=cli',
   google: 'https://ai.google.dev/gemini-api/docs/api-key',
   openai: 'https://learn.chatgpt.com/docs/auth',
+  ollama: 'https://ollama.com/download',
+  claude: 'https://code.claude.com/docs/en/authentication',
 } as const
 const types: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -395,10 +397,14 @@ function register() {
     const prompt = promptFor(d, w, requestSchema.parse(request.options))
     if (request.preview !== prompt)
       throw Error('The context changed. Reload the folder and check the preview again.')
-    if (provider === 'webChat' || provider === 'webGem') {
+    if (provider === 'webChat' || provider === 'webGem' || provider === 'webCopilot') {
       clipboard.writeText(prompt)
       await shell.openExternal(
-        provider === 'webChat' ? 'https://chatgpt.com/' : 'https://gemini.google.com/app',
+        {
+          webChat: 'https://chatgpt.com/',
+          webGem: 'https://gemini.google.com/app',
+          webCopilot: 'https://copilot.microsoft.com/',
+        }[provider],
       )
       return ''
     }
