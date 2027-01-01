@@ -1,5 +1,9 @@
+import { NativeSelect } from '@/kit/native-select'
+import { Textarea } from '@/kit/textarea'
+import { Input } from '@/kit/input'
 import { t as uiText } from './i18n'
 import { useState } from 'react'
+import { Command } from 'cmdk'
 import { TeamFields, teamFor } from './welcome'
 import { errorMessage, language } from './i18n'
 import { validNumber } from '../../../registry/client.mjs'
@@ -8,6 +12,7 @@ import {
   ArrowRight,
   Check,
   ClipboardCopy,
+  CornerDownLeft,
   Download,
   File,
   FileText,
@@ -205,35 +210,31 @@ function SearchDialog() {
     .filter((r) => normal(r.title + ' ' + r.label + ' ' + r.extra).includes(normal(text)))
     .slice(0, 40)
   return (
-    <Dialog title={uiText('Search workspace')}>
-      <div className="dialog-body">
+    <Dialog title={uiText('Search workspace')} className="search">
+      <Command className="dialog-body" shouldFilter={false} loop label={uiText('Search workspace')}>
         <div className="filter-input">
           <Search />
-          <input
-            aria-label={uiText('Search workspace')}
+          <Command.Input
             autoFocus
             value={text}
-            onChange={(e) => setText(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') results[0]?.open()
-            }}
+            onValueChange={setText}
             placeholder={uiText('Draft, sponsor, grant or evidence ID')}
           />
         </div>
-        <div className="options search-results">
+        <Command.List className="search-results" label={uiText('Search workspace')}>
           {results.map((r) => (
-            <button key={r.id} onClick={r.open}>
+            <Command.Item key={r.id} value={r.id} onSelect={r.open}>
               <r.Icon />
               <span>
                 <strong>{r.title}</strong>
                 <small>{r.label}</small>
               </span>
-              <ArrowRight />
-            </button>
+              <CornerDownLeft />
+            </Command.Item>
           ))}
-          {!results.length && <p>{uiText('No matches. Try a shorter term.')}</p>}
-        </div>
-      </div>
+        </Command.List>
+        {!results.length && <p className="hint">{uiText('No matches. Try a shorter term.')}</p>}
+      </Command>
     </Dialog>
   )
 }
@@ -258,7 +259,7 @@ function Operator() {
             )}
           </p>
           <Field label={uiText('Working as')}>
-            <input
+            <Input
               autoFocus
               placeholder={uiText('PR lead')}
               autoComplete="off"
@@ -408,7 +409,7 @@ function ExportDialog() {
             </p>
             {problem && <Alert>{errorMessage(problem)}</Alert>}
             {copyForTeam && (
-              <textarea
+              <Textarea
                 className="review-text"
                 aria-label={uiText('Copy for the team')}
                 readOnly
@@ -558,7 +559,7 @@ function StatusDialog({ state }: { state: Draft['state'] }) {
             {reviewing && (
               <>
                 <Field label={uiText('Reviewer role or first name and subteam')}>
-                  <input
+                  <Input
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     maxLength={80}
@@ -653,7 +654,7 @@ export function Popups() {
             label={uiText('Why does this not apply?')}
             hint={uiText('The reason stays with this draft. You can include it in the next AI review.')}
           >
-            <textarea
+            <Textarea
               rows={4}
               autoFocus
               value={note}
@@ -689,7 +690,7 @@ export function Popups() {
             </p>
           )}
           <Field label={uiText('Comment')}>
-            <textarea
+            <Textarea
               autoFocus
               maxLength={3000}
               value={note}
@@ -698,11 +699,15 @@ export function Popups() {
             />
           </Field>
           <Field label={uiText('Priority')}>
-            <select value={severity} onChange={(e) => severitySet(e.target.value as typeof severity)}>
+            <NativeSelect
+              className="w-full"
+              value={severity}
+              onChange={(e) => severitySet(e.target.value as typeof severity)}
+            >
               <option value="check">{uiText('Check')}</option>
               <option value="tip">{uiText('Suggestion')}</option>
               <option value="blocker">{uiText('Blocker')}</option>
-            </select>
+            </NativeSelect>
           </Field>
         </div>
         <Footer>

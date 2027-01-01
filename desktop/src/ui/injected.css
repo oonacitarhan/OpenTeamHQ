@@ -1,0 +1,98 @@
+/* CodeMirror and Sonner add their own styles outside every layer, so these rules must sit there too. */
+
+.writer .cm-editor {
+  color: #303038;
+  font:
+    400 1.105rem/1.72 Plex,
+    Arial,
+    sans-serif;
+  letter-spacing: 0.002em;
+  min-height: 210px;
+  background: transparent;
+}
+.writer .cm-editor.cm-focused {
+  outline: 0;
+}
+.writer .cm-editor:focus-visible {
+  outline: 0;
+}
+.writer .cm-scroller {
+  font: inherit;
+  overflow: visible;
+}
+.writer .cm-content {
+  padding: 0;
+  caret-color: var(--wine);
+}
+.writer .cm-line {
+  padding: 0;
+  line-height: inherit;
+  overflow-wrap: anywhere;
+}
+.writer .cm-placeholder {
+  color: var(--quiet);
+}
+
+[data-sonner-toaster] {
+  --width: 400px;
+}
+.toast {
+  background: #303037;
+  color: white;
+  box-shadow: var(--float);
+  font-size: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  inset-inline: 0;
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  font-family: Plex, Arial, sans-serif;
+  padding: 12px 16px;
+  border-radius: 7px;
+  overflow-wrap: anywhere;
+}
+.toast.error {
+  background: #812f3b;
+}
+.toast [data-icon] {
+  display: flex;
+}
+.toast [data-content] {
+  flex: 1;
+  min-width: 0;
+}
+.toast-action {
+  flex: none;
+  padding: 4px 8px;
+  font-size: var(--small);
+  font-weight: 600;
+  background: #ffffff1f;
+}
+.toast-action:hover {
+  background: #ffffff33;
+}
+.toast-action:focus-visible {
+  outline-color: white;
+}
+/* Keep the writing area usable at classroom laptop sizes. */
+.writer .cm-editor {
+  font-size: var(--lead);
+  line-height: 1.58;
+}
+@media (max-width: 1320px) {
+  .writer .cm-editor {
+    font-size: var(--lead);
+  }
+}
+@media (max-height: 870px) {
+  .writer .cm-editor {
+    line-height: 1.51;
+  }
+}
+@media (max-width: 1110px) {
+  .writer .cm-editor {
+    font-size: var(--lead);
+  }
+}

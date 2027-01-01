@@ -1,3 +1,6 @@
+import { NativeSelect } from '@/kit/native-select'
+import { Textarea } from '@/kit/textarea'
+import { Input } from '@/kit/input'
 import { t as uiText } from './i18n'
 import { useState, type FormEvent } from 'react'
 import { LockKeyhole, Save } from 'lucide-react'
@@ -122,7 +125,11 @@ export function RowDialog({
   const { w, flush, update, show, tell, clean, panelDirty } = useDesk()
   const meta = tables[table]
   const current = w.data[table].find((r) => r[meta.key] === id)
-  const [values, setValues] = useState<Row>(() => current || emptyRow(table, w.data[table]))
+  const [values, setValues] = useState<Row>(() => {
+    if (current) return current
+    const row = emptyRow(table, w.data[table])
+    return row.owner_role ? { ...row, owner_role: uiText(row.owner_role) } : row
+  })
   const task = useTask()
   const [confirmation, setConfirmation] = useState(
     () => values.notes?.match(/^(pledged|delivered)\b/i)?.[1].toLowerCase() || '',
@@ -217,7 +224,7 @@ export function RowDialog({
                     disabled={!!locked}
                     onChange={(checked) => set(key, String(checked))}
                   >
-                    <span className="inline">
+                    <span className="icon-text">
                       <LockKeyhole />
                       {uiText('Do not contact')}
                     </span>
@@ -228,7 +235,8 @@ export function RowDialog({
                 return (
                   <div className="wide" key={key}>
                     <Field label={uiText('Confirmation status')}>
-                      <select
+                      <NativeSelect
+                        className="w-full"
                         value={confirmation}
                         onChange={(e) => {
                           setConfirmation(e.target.value)
@@ -239,7 +247,7 @@ export function RowDialog({
                         <option value="">{uiText('Choose a status')}</option>
                         <option value="pledged">{uiText('Pledged')}</option>
                         <option value="delivered">{uiText('Delivered')}</option>
-                      </select>
+                      </NativeSelect>
                     </Field>
                     <Field
                       label={
@@ -253,7 +261,7 @@ export function RowDialog({
                           : undefined
                       }
                     >
-                      <textarea
+                      <Textarea
                         rows={3}
                         value={description}
                         onChange={(e) => {
@@ -304,7 +312,11 @@ export function RowDialog({
                   hint={hint ? uiText(hint) : undefined}
                 >
                   {select[key] ? (
-                    <select value={values[key] ?? ''} onChange={(e) => set(key, e.target.value)}>
+                    <NativeSelect
+                      className="w-full"
+                      value={values[key] ?? ''}
+                      onChange={(e) => set(key, e.target.value)}
+                    >
                       {!select[key].includes(values[key] ?? '') && (
                         <option value={values[key] ?? ''}>{values[key] || uiText('Not set')}</option>
                       )}
@@ -317,16 +329,16 @@ export function RowDialog({
                               : uiText(byName(t))}
                         </option>
                       ))}
-                    </select>
+                    </NativeSelect>
                   ) : long ? (
-                    <textarea
+                    <Textarea
                       rows={3}
                       value={values[key] ?? ''}
                       onChange={(e) => set(key, e.target.value)}
                       maxLength={20000}
                     />
                   ) : (
-                    <input
+                    <Input
                       type={date ? 'date' : 'text'}
                       autoFocus={key === meta.title}
                       readOnly={!!locked && key === 'organization'}

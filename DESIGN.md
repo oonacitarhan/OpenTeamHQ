@@ -6,13 +6,13 @@ colors:
   dark: "#5b222c"
   accent: "#853743"
   tint: "#f3e8e9"
-  nav-current: "#efe5e8"
+  nav-current: "#e9e9ed"
   blocker: "#ffe5e7"
   check: "#fff0c8"
   tip: "#e1ecff"
   green: "#226047"
   warn: "#a1343d"
-  ink: "#28282e"
+  ink: "#1f1f25"
   draft: "#303038"
   dim: "#595a64"
   quiet: "#65656e"
@@ -38,18 +38,18 @@ typography:
     letterSpacing: "-0.032em"
   section:
     fontFamily: "Plex, Arial, sans-serif"
-    fontSize: "1.235rem"
+    fontSize: "1.2rem"
     fontWeight: 600
     lineHeight: 1.3
     letterSpacing: "-0.018em"
   finding:
     fontFamily: "Plex, Arial, sans-serif"
-    fontSize: "1.035rem"
+    fontSize: "1rem"
     fontWeight: 600
     lineHeight: 1.35
   draft:
     fontFamily: "Plex, Arial, sans-serif"
-    fontSize: "1.08rem"
+    fontSize: "1.067rem"
     fontWeight: 400
     lineHeight: 1.58
     letterSpacing: "0.002em"
@@ -60,30 +60,29 @@ typography:
     lineHeight: 1.45
   navigation:
     fontFamily: "Plex, Arial, sans-serif"
-    fontSize: "0.975rem"
+    fontSize: "0.933rem"
     fontWeight: 400
     lineHeight: 1.35
   button:
     fontFamily: "Plex, Arial, sans-serif"
-    fontSize: "0.935rem"
+    fontSize: "0.933rem"
     fontWeight: 600
     lineHeight: 1.2
   input:
     fontFamily: "Plex, Arial, sans-serif"
-    fontSize: "0.96rem"
+    fontSize: "0.933rem"
     fontWeight: 400
     lineHeight: 1.35
   hint:
     fontFamily: "Plex, Arial, sans-serif"
-    fontSize: "0.875rem"
+    fontSize: "0.867rem"
     fontWeight: 400
     lineHeight: 1.45
 rounded:
   mark: "3px"
   tag: "6px"
-  control: "7px"
-  preview: "10px"
-  finding: "12px"
+  control: "10px"
+  finding: "14px"
   dialog: "16px"
 spacing:
   tight: "4px"
@@ -139,7 +138,7 @@ components:
     padding: "8px 11px"
   navigation-item-current:
     backgroundColor: "{colors.nav-current}"
-    textColor: "{colors.wine}"
+    textColor: "{colors.ink}"
   draft-status:
     rounded: "{rounded.tag}"
     padding: "5px 9px"
@@ -176,7 +175,7 @@ The same restraint carries into team records. Short labels, aligned dates and th
 
 - A centered document with an independently scrolling review panel.
 - Numbered comments linked to exact passages through color, underlining and quoted text.
-- Compact controls and flat tables with visible owners, dates and sources.
+- Compact controls, with tables, lists and summary counts in bordered cards, and visible owners, dates and sources.
 - Separate identities for OpenTeamHQ, the active team and the fictional demo.
 
 ## Colors
@@ -185,7 +184,7 @@ IMC burgundy anchors the controls. Pale highlights carry editorial meaning again
 
 ### Primary
 
-**IMC burgundy** marks primary actions, the current page, the active review tab and the text caret. Dark burgundy appears on primary button hover. Focus burgundy outlines keyboard targets. The selected navigation row has a rose background, while quiet actions reveal a lighter tint on hover.
+**IMC burgundy** marks primary actions, the current page, the active review tab and the text caret. Dark burgundy appears on primary button hover. Focus burgundy outlines keyboard targets. The selected navigation row is gray with a semibold label.
 
 ### Secondary
 
@@ -203,6 +202,7 @@ The bundled IBM Plex Sans files register as Plex, with Arial and sans-serif fall
 
 ### Hierarchy
 
+- **One scale.** Interface text uses the size variables in `style.css` (12, 13, 14, 15, 16, 18 and 20px at the desktop root). Add no sizes in between. Only page titles, the draft title and the welcome screen sit outside it.
 - **Draft title** scales with the window. Its button inherits the heading’s close tracking and uses a shorter line height (1.15). Titles wrap within the available width.
 - **Page and section headings** introduce records, notes and settings. Use the smaller comment title for an issue that can expand in place.
 - **Draft text** has more leading than the interface body. The desktop root (15px) sets the scale for both. Keep field labels and reviewer notes subordinate to the writing.
@@ -217,8 +217,8 @@ The desktop window contains a navigation column and a work area. The editor divi
 | Window width | Navigation | Document side padding | Review panel |
 | --- | --- | --- | --- |
 | Above 1320px | 246px | clamp(32px, 4.1vw, 78px) | clamp(335px, 26.4vw, 415px) |
-| 1111–1320px | 222px | 34px | 322px |
-| Up to 1110px | 66px with review open, otherwise 207px | 25px | 300px |
+| 1111–1320px | 230px | 34px | 322px |
+| Up to 1110px | Icons only with review open, otherwise 230px | 22px | 300px |
 
 At the narrow breakpoint, navigation becomes an icon column while review is open. The root size falls to 14.5px. At 960px and below, the top bar omits the save label. When navigation is hidden or reduced to icons, the demo indicator moves to the top bar.
 
@@ -228,13 +228,13 @@ Within each group, keep icons close to their labels and use a larger gap between
 
 ## Elevation & Depth
 
-The document, side panels, records and comments sit flat. A fine divider (1px) separates adjacent surfaces. The active Open or Closed segment has a small shadow. Menus and notifications share a softer shadow. Modal dialogs have the deepest shadow, a dim backdrop and a scrollable body between a fixed heading and actions.
+The work area is an inset sheet with a light shadow beside the sidebar. Inside it, the document, panels, record cards and comments sit flat. A fine divider (1px) separates adjacent surfaces. The active Open or Closed segment has a small shadow. Menus and notifications share a softer shadow. Modal dialogs have the deepest shadow, a dim backdrop and a scrollable body between a fixed heading and actions.
 
 **The Selection Rule.** Show the active comment with a border tinted to its severity and a stronger underline in the document. Keep the card in the same plane as its neighbors.
 
 ## Shapes
 
-Use small corners for inline marks, counts and status controls. Inputs and buttons share the control radius. Review cards have a broader curve, with the largest corners reserved for dialogs. The operator avatar, status dots and comment numbers are circular. Table rows and tab underlines have square ends. Standard line icons (17px, stroke 1.8) use the surrounding text color or a quieter gray.
+Use small corners for inline marks, counts and status controls. Inputs and buttons share the control radius. Review cards have a broader curve, with the largest corners reserved for dialogs. Status dots and comment numbers are circular. Tables and lists sit in rounded cards; tab underlines have square ends. Standard line icons (17px, stroke 1.8) use the surrounding text color or a quieter gray.
 
 ## Components
 
@@ -242,7 +242,7 @@ Use small corners for inline marks, counts and status controls. Inputs and butto
 
 The OpenTeamHQ icon and wordmark identify the app. The workspace switcher below them shows the team name and number. For Team 4191 and the settings attribution, use the [padded compact badge](desktop/assets/brand/imc.svg). The approved reconstruction preserves the full canvas (660 × 576) and its clear space (110 units on each side). Fit it inside the switcher (39px square) or show it at attribution size (120px wide). Other teams use their own name and initials. The fictional Northstar Robotics workspace reads “Demo workspace” or “Demo” when space is tight.
 
-The current destination combines a tinted row with a semibold label and burgundy icon. Review, Sources and History use an underline (2px) for the active tab. The Open and Closed controls display counts in a separate segmented control.
+The current destination combines a gray row with a semibold label. Every destination has an icon, which stays with a tooltip when the sidebar shrinks. Review, Sources and History use an underline (2px) for the active tab. The Open and Closed controls display counts in a separate segmented control.
 
 ### Buttons and fields
 
@@ -250,7 +250,11 @@ Primary buttons use white text on burgundy. Outlined buttons keep actions such a
 
 Labeled fields use a white fill and a fine border. Email headers share horizontal dividers and let longer values wrap. Give the subject semibold weight. Standard keyboard focus uses a burgundy outline (2px with a 2px offset). Inside a comment, move the outline inward to clear the clipped edge.
 
-Controls change color over 160ms. Highlight changes take 180ms. Dialogs fade in over 170ms from a short vertical offset (6px). Respect reduced motion by removing transitions and animations.
+Controls change color over 160ms and shrink slightly (0.97) while pressed. Highlight changes and an opening comment take 180ms. Dialogs fade in over 170ms from a short vertical offset (6px). Menus grow from their button over 140ms and close in 90ms. Search opens from the keyboard, so it appears without motion. Respect reduced motion by removing transitions and animations.
+
+The controls come from shadcn/ui (the Base UI edition) and live in `src/ui/kit`. Add one with `npx shadcn@latest add <name>` before writing it by hand. `kit.css` maps its color, type and radius tokens to this system and sets the layer order: base, app, components, utilities, fit. App styles go in `app`; a rule that must override the kit goes in `fit`. Rules for CodeMirror and Sonner stay outside the layers in `injected.css`, because both add unlayered styles.
+
+Sonner handles notifications, cmdk search, Base UI menus and NumberFlow counts that change.
 
 ### Anchored comments
 
@@ -260,7 +264,7 @@ Show the original and suggested wording together before Apply. Resolve and Dismi
 
 ### Records and review dialogs
 
-Use a shaded header, thin row dividers and a semibold record name. Put the stage in words beside its dot. A held sponsor has a lock and a visible contact hold. The weekly view groups rows by urgency. Keep the source file and count below the records table.
+Use a card with a shaded header, thin row dividers, a row icon and a semibold record name. Put the stage in a badge, in words beside its dot. A held sponsor has a lock and a visible contact hold. The weekly view opens with four summary cards (overdue, today, coming up, mentor review) and groups its rows by urgency. AI connections and settings use one card per topic. Keep the source file and count below the records table.
 
 The review dialog shows the wording and evidence above the reviewer field and confirmation. The separate AI dialog shows a selectable prompt preview, its exclusions and the sharing confirmation. Long content scrolls within the dialog.
 

@@ -21,7 +21,7 @@
   font-size: 15px;
   line-height: 1.45;
   color: #28282e;
-  --ink: #28282e;
+  --ink: #1f1f25;
   --quiet: #65656e;
   --dim: #595a64;
   --line: #e3e2e5;
@@ -36,6 +36,13 @@
   --blue: #2e5d91;
   --amber: #82510b;
   --warn: #a1343d;
+  /* One type scale: 12, 13, 14, 15 (1rem), 16, 18 and 20px at the desktop root. */
+  --tiny: 0.8rem;
+  --small: 0.867rem;
+  --text: 0.933rem;
+  --lead: 1.067rem;
+  --section: 1.2rem;
+  --brand: 1.333rem;
   --nav: 246px;
   --rail: clamp(335px, 26.4vw, 415px);
   --pad: clamp(32px, 4.1vw, 78px);
@@ -99,7 +106,11 @@ button {
   transition:
     background var(--anim),
     color var(--anim),
-    border-color var(--anim);
+    border-color var(--anim),
+    transform var(--anim);
+}
+:is(.btn, .icon-btn):active:enabled {
+  transform: scale(0.97);
 }
 button:disabled,
 fieldset:disabled {
@@ -136,7 +147,7 @@ svg.lucide[width='32'] {
 small,
 .hint {
   color: var(--quiet);
-  font-size: 0.875rem;
+  font-size: var(--small);
   line-height: 1.45;
 }
 strong,
@@ -153,23 +164,30 @@ h1 {
   line-height: 1.2;
 }
 h2 {
-  font-size: 1.235rem;
+  font-size: var(--section);
   letter-spacing: -0.018em;
   line-height: 1.3;
 }
 h3 {
-  font-size: 1.04rem;
+  font-size: 1rem;
   line-height: 1.3;
 }
 p,
 small,
 blockquote,
-td,
 .preview-copy {
   overflow-wrap: anywhere;
 }
+/* Unlike anywhere, this keeps short words whole when a table gets narrow. */
+td {
+  overflow-wrap: break-word;
+}
+td.short {
+  white-space: nowrap;
+}
 p {
   line-height: 1.55;
+  text-wrap: pretty;
 }
 hr {
   background: var(--line);
@@ -199,7 +217,7 @@ select {
   min-width: 0;
   max-width: 100%;
   transition: border-color var(--anim);
-  font-size: 0.96rem;
+  font-size: var(--text);
 }
 input:not([type='checkbox']):hover,
 select:hover,
@@ -208,12 +226,15 @@ textarea:hover {
 }
 select {
   cursor: pointer;
-  padding-right: 8px;
-  min-height: 38px;
+  text-overflow: ellipsis;
 }
 input::placeholder,
 textarea::placeholder {
   color: #71717b;
+}
+input::-webkit-calendar-picker-indicator {
+  opacity: 0.6;
+  cursor: pointer;
 }
 input[type='checkbox'] {
   width: 16px;
@@ -235,7 +256,7 @@ textarea {
 .icon-btn,
 .from-action {
   justify-content: center;
-  font-size: 0.935rem;
+  font-size: var(--text);
   font-weight: 600;
   line-height: 1.2;
   flex-shrink: 0;
@@ -292,7 +313,7 @@ textarea {
 }
 .row,
 .section-head,
-.inline,
+.icon-text,
 .state,
 .hint {
   display: flex;
@@ -356,211 +377,32 @@ textarea {
 .dot.replied {
   background: #4679ad;
 }
-.shell {
-  display: grid;
-  grid-template-columns: var(--nav) minmax(0, 1fr);
-}
-.shell.wide-mode {
-  grid-template-columns: minmax(0, 1fr);
-}
-.sidebar {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  border-right: 1px solid var(--line);
-  background: #f6f6f8;
-}
-.hidden-nav {
-  display: none;
-}
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 0 22px;
-  height: 69px;
-  color: #212129;
-  font-size: 1.32rem;
-  font-weight: 700;
-  letter-spacing: -0.035em;
-  flex: none;
-}
-.brand img {
-  width: 32px;
-  height: 32px;
-}
-.side-body {
-  padding: 0 14px 20px;
-  flex: 1;
-  overflow-y: auto;
-  min-height: 0;
-}
-.team-chooser {
-  width: 100%;
-  padding: 10px;
-  background: white;
-  border: 1px solid #e1e1e5;
-  gap: 10px;
-  font-size: 0.94rem;
-  border-radius: 10px;
-}
-.team-chooser:hover {
-  border-color: #bdbcc4;
-}
-.team-chooser .two-lines {
-  flex: 1;
-}
-.team-chooser small {
-  font-size: 0.805rem;
-}
-.team-chooser > svg {
-  color: var(--quiet);
-}
-.team-symbol,
-.avatar {
-  width: 31px;
-  height: 31px;
-  background: #e1e8f5;
-  color: #3e577e;
-  border-radius: 7px;
-  display: inline-grid;
-  place-content: center;
-  flex: none;
-  font-size: 0.84rem;
-  font-weight: 700;
-}
-.sidebar .compose {
-  width: 100%;
-  justify-content: flex-start;
-  margin: 18px 0 14px;
-  min-height: 39px;
-  padding-inline: 11px;
-}
-.compose kbd {
-  margin-left: auto;
-  color: #f3dbde;
-  font: 400 0.8rem Plex;
-}
-.sidebar nav,
-.recent,
-.side-bottom,
 .note-layout nav {
   display: flex;
   flex-direction: column;
   gap: 3px;
 }
-.sidebar nav button,
-.recent button,
-.side-bottom > button,
 .note-layout nav button {
   font-weight: 400;
-  font-size: 0.975rem;
+  font-size: var(--text);
   min-height: 37px;
   padding: 8px 11px;
   gap: 11px;
   color: #45454e;
 }
-.sidebar nav svg,
-.recent svg,
-.side-bottom svg,
 .note-layout nav svg {
   color: #61616c;
 }
-.sidebar nav button:hover,
-.recent button:hover,
-.side-bottom button:hover,
 .note-layout nav button:hover {
   background: #eaeaec;
 }
-.sidebar [aria-current='page'],
-.sidebar [aria-current='page']:hover,
 .note-layout nav button.current {
-  background: #efe5e8;
-  color: var(--wine);
+  background: var(--sidebar-accent);
+  color: var(--ink);
   font-weight: 600;
 }
-.sidebar [aria-current='page'] svg,
-.note-layout nav .current svg {
-  color: var(--wine);
-}
-.nav-count,
-.side-bottom button > svg:last-child:not(:first-child),
-.side-bottom .dot {
-  margin-left: auto;
-}
-.nav-count {
-  font-size: 0.88rem;
-}
-.recent {
-  margin-top: 20px;
-  border-top: 1px solid var(--line);
-  padding-top: 22px;
-  gap: 2px;
-}
-.recent h2 {
-  font-size: 0.845rem;
-  color: var(--quiet);
-  letter-spacing: 0;
-  margin: 0 0 5px 11px;
-}
-.recent button {
-  min-height: 33px;
-  font-size: 0.895rem;
-  gap: 9px;
-  color: var(--dim);
-  padding-block: 7px;
-}
-.recent button span {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.recent button svg {
-  width: 15px;
-  height: 15px;
-}
-.recent button.recent-on {
-  color: #292932;
-  font-weight: 600;
-}
-.side-bottom {
-  padding: 8px 14px 12px;
-}
-.side-bottom > button.your-team {
-  color: var(--wine);
-  font-size: 0.91rem;
-  font-weight: 600;
-}
-.side-bottom .your-team svg {
-  color: var(--wine);
-}
-.side-account {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-top: 1px solid var(--line);
-  padding: 12px 2px 0 6px;
-  margin-top: 8px;
-  gap: 5px;
-}
-.side-account > button:first-child {
-  padding: 3px 6px 3px 2px;
-  min-width: 0;
-  font-size: 0.93rem;
-  font-weight: 600;
-}
-.side-account button span:nth-child(2) {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.avatar {
-  width: 29px;
-  height: 29px;
-  border-radius: 50%;
-  background: #e9dcde;
-  color: var(--wine);
-}
+/* The Turkish labels are longer. They stay on one line at every width. */
+/* A badge on the icon, so the label keeps the full width. */
 .work {
   display: flex;
   flex-direction: column;
@@ -589,7 +431,7 @@ textarea {
 }
 .crumb {
   font-weight: 600;
-  font-size: 0.97rem;
+  font-size: var(--text);
   min-width: 0;
 }
 .crumb > button {
@@ -606,7 +448,7 @@ textarea {
 }
 .saved {
   color: var(--quiet);
-  font-size: 0.855rem;
+  font-size: var(--small);
   gap: 5px;
   padding-right: 5px;
 }
@@ -701,7 +543,7 @@ textarea {
 }
 .metadata > .menu-wrap > .btn,
 .metadata > button {
-  font-size: 0.9rem;
+  font-size: var(--text);
   gap: 6px;
   font-weight: 400;
 }
@@ -736,13 +578,13 @@ textarea {
   align-items: center;
   gap: 6px;
   min-height: 37px;
-  font-size: 0.965rem;
+  font-size: var(--text);
 }
 .mail-row label {
   width: 62px;
   flex: none;
   color: var(--quiet);
-  font-size: 0.925rem;
+  font-size: var(--text);
 }
 .mail-row input:not([type='checkbox']) {
   border: 0;
@@ -761,7 +603,7 @@ textarea {
 }
 .from-action {
   font-weight: 400;
-  font-size: 0.845rem;
+  font-size: var(--small);
   color: var(--quiet);
   gap: 4px;
   padding: 4px 5px;
@@ -771,38 +613,6 @@ textarea {
   cursor: text;
   min-height: 210px;
   position: relative;
-}
-.writer .cm-editor {
-  color: #303038;
-  font:
-    400 1.105rem/1.72 Plex,
-    Arial,
-    sans-serif;
-  letter-spacing: 0.002em;
-  min-height: 210px;
-  background: transparent;
-}
-.writer .cm-editor.cm-focused {
-  outline: 0;
-}
-.writer .cm-editor:focus-visible {
-  outline: 0;
-}
-.writer .cm-scroller {
-  font: inherit;
-  overflow: visible;
-}
-.writer .cm-content {
-  padding: 0;
-  caret-color: var(--wine);
-}
-.writer .cm-line {
-  padding: 0;
-  line-height: inherit;
-  overflow-wrap: anywhere;
-}
-.writer .cm-placeholder {
-  color: var(--quiet);
 }
 .writer .pin {
   border-radius: 3px;
@@ -844,7 +654,7 @@ textarea {
   margin-top: 23px;
 }
 .attachments > .btn {
-  font-size: 0.91rem;
+  font-size: var(--text);
   font-weight: 400;
   padding-left: 2px;
   color: var(--quiet);
@@ -854,7 +664,7 @@ textarea {
   padding: 6px 9px;
   border-radius: 6px;
   gap: 6px;
-  font-size: 0.88rem;
+  font-size: var(--small);
   overflow-wrap: anywhere;
 }
 .attachment .icon-btn {
@@ -871,11 +681,11 @@ textarea {
 }
 .editor-foot {
   color: var(--quiet);
-  font-size: 0.865rem;
+  font-size: var(--small);
 }
 .editor-foot .btn {
   margin-left: auto;
-  font-size: 0.91rem;
+  font-size: var(--text);
   color: var(--dim);
   padding-right: 4px;
 }
@@ -893,7 +703,7 @@ textarea {
   flex: none;
 }
 .tabs > button:not(.icon-btn) {
-  font-size: 0.975rem;
+  font-size: var(--text);
   position: relative;
   align-self: stretch;
   border-radius: 0;
@@ -912,8 +722,8 @@ textarea {
   height: 2px;
   background: var(--wine);
 }
-.tabs > button span {
-  font-size: 0.78rem;
+.tabs > button number-flow-react {
+  font-size: var(--tiny);
   color: var(--wine);
   background: #f0dfe2;
   border-radius: 6px;
@@ -942,14 +752,14 @@ textarea {
   display: flex;
   padding: 3px;
   background: #ebebee;
-  border-radius: 8px;
+  border-radius: 7px;
   gap: 2px;
 }
 .switcher > button {
   color: var(--dim);
   border-radius: 6px;
   padding: 5px 10px;
-  font-size: 0.87rem;
+  font-size: var(--small);
   gap: 6px;
 }
 .switcher > button[aria-pressed='true'] {
@@ -964,6 +774,9 @@ textarea {
 .issues-scroll {
   padding: 5px 18px 22px;
   scroll-padding: 10px 0;
+}
+.issues-scroll > .hint {
+  margin-bottom: 12px;
 }
 .finding {
   background: white;
@@ -993,13 +806,13 @@ textarea {
   outline-offset: -3px;
 }
 .finding-focus strong {
-  font-size: 1.035rem;
+  font-size: 1rem;
   line-height: 1.35;
 }
 .finding-meta {
   width: 100%;
   gap: 7px;
-  font-size: 0.865rem;
+  font-size: var(--small);
   margin-bottom: 3px;
 }
 .pin-number {
@@ -1018,14 +831,14 @@ textarea {
 }
 .finding-meta .source {
   color: var(--quiet);
-  font-size: 0.805rem;
+  font-size: var(--tiny);
   margin-left: auto;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .snippet {
-  font-size: 0.935rem;
+  font-size: var(--text);
   line-height: 1.48;
   color: var(--quiet);
   display: -webkit-box;
@@ -1039,19 +852,28 @@ textarea {
 .finding-content {
   padding: 0 16px 13px;
   overflow-wrap: anywhere;
+  transition:
+    opacity 180ms ease-out,
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+@starting-style {
+  .finding-content {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
 }
 .finding-content p,
 .sources p,
 .history-item p,
 .history-panel p {
-  font-size: 0.933rem;
+  font-size: var(--text);
   line-height: 1.51;
   color: var(--dim);
 }
 .replacement {
   gap: 8px;
   flex-wrap: wrap;
-  font-size: 0.938rem;
+  font-size: var(--text);
   margin-top: 13px;
   padding: 10px 11px;
   background: #f6f6f8;
@@ -1084,7 +906,7 @@ ins {
   flex-wrap: wrap;
 }
 .finding-actions > .btn {
-  font-size: 0.862rem;
+  font-size: var(--small);
   min-height: 30px;
   padding: 6px 8px;
   gap: 4px;
@@ -1103,7 +925,7 @@ ins {
 .reply,
 .reply-form {
   margin-top: 9px;
-  font-size: 0.9rem;
+  font-size: var(--text);
 }
 .reply-form input {
   width: 100%;
@@ -1155,7 +977,7 @@ ins {
   color: var(--wine);
 }
 .record-link > span {
-  font-size: 0.9rem;
+  font-size: var(--text);
   color: var(--quiet);
   line-height: 1.55;
 }
@@ -1163,12 +985,12 @@ ins {
   margin-top: 12px;
 }
 .history-item > .btn {
-  font-size: 0.9rem;
+  font-size: var(--text);
 }
 .history-item blockquote,
 blockquote {
   background: var(--pale);
-  font-size: 0.94rem;
+  font-size: var(--text);
   color: var(--dim);
   padding: 10px 13px;
   max-width: 100%;

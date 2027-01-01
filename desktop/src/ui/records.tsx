@@ -1,3 +1,7 @@
+import { Card, CardAction, CardDescription, CardHeader, CardTitle } from '@/kit/card'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/kit/table'
+import { NativeSelect } from '@/kit/native-select'
+import { Textarea } from '@/kit/textarea'
 import { errorMessage, fieldLabels, local, locale } from './i18n'
 import { t as uiText } from './i18n'
 import { useEffect, useRef, useState } from 'react'
@@ -18,6 +22,9 @@ import {
   Search,
   UserRound,
   UsersRound,
+  AlertCircle,
+  CalendarDays,
+  Clock,
 } from 'lucide-react'
 import {
   byName,
@@ -36,11 +43,11 @@ import {
   tables,
   type Note,
   type Row,
-  type Table,
+  type Table as TableName,
 } from '../shared/model'
 import { fundingTotals, normal } from '../shared/records'
 import { onHold, review } from '../shared/review'
-import { upcoming } from '../shared/handoff'
+import { appActions, upcoming } from '../shared/handoff'
 import { handoverMap, type Work } from '../shared/handover'
 import {
   Alert,
@@ -54,6 +61,8 @@ import {
   timeLabel,
   Toggle,
   useTask,
+  Count,
+  Status,
 } from './common'
 import { useDesk } from './desk'
 
@@ -78,7 +87,7 @@ export function DraftList() {
             <FolderOpen />
             {uiText('Open review file')}
           </Button>
-          <Button skin="primary" onClick={() => show({ type: 'new' })}>
+          <Button skin="line" onClick={() => show({ type: 'new' })}>
             <Plus />
             {uiText('New draft')}
           </Button>
@@ -110,7 +119,7 @@ export function DraftList() {
         <>
           <div className="toolbar">
             <FilterBox label={uiText('Search drafts')} />
-            <select
+            <NativeSelect
               aria-label={uiText('Filter drafts')}
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
@@ -121,27 +130,27 @@ export function DraftList() {
                   {uiText(s)}
                 </option>
               ))}
-            </select>
+            </NativeSelect>
           </div>
           {list.length ? (
-            <div className="table-scroll">
-              <table>
-                <thead>
-                  <tr>
-                    <th>{uiText('Title')}</th>
-                    <th>{uiText('Status')}</th>
-                    <th>{uiText('Owner')}</th>
-                    <th>{uiText('Target')}</th>
-                    <th>{uiText('Comments')}</th>
-                    <th>{uiText('Last edit')}</th>
-                  </tr>
-                </thead>
-                <tbody>
+            <Card className="table-scroll p-0">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>{uiText('Title')}</TableHead>
+                    <TableHead>{uiText('Status')}</TableHead>
+                    <TableHead>{uiText('Owner')}</TableHead>
+                    <TableHead>{uiText('Target')}</TableHead>
+                    <TableHead>{uiText('Comments')}</TableHead>
+                    <TableHead>{uiText('Last edit')}</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {list.map((d) => {
                     const Icon = icons[d.kind]
                     return (
-                      <tr key={d.id} onClick={() => go('editor', d.id)}>
-                        <td>
+                      <TableRow key={d.id} onClick={() => go('editor', d.id)}>
+                        <TableCell>
                           <button className="row-main">
                             <Icon />
                             <span>
@@ -149,23 +158,20 @@ export function DraftList() {
                               <small>{uiText(kinds[d.kind])}</small>
                             </span>
                           </button>
-                        </td>
-                        <td>
-                          <span className="state">
-                            <span className={'dot ' + d.state} />
-                            {uiText(states[d.state])}
-                          </span>
-                        </td>
-                        <td>{d.owner}</td>
-                        <td>{dateLabel(d.due)}</td>
-                        <td>{review(d, w).open.length}</td>
-                        <td>{timeLabel(d.updated)}</td>
-                      </tr>
+                        </TableCell>
+                        <TableCell>
+                          <Status tone={d.state}>{uiText(states[d.state])}</Status>
+                        </TableCell>
+                        <TableCell>{d.owner}</TableCell>
+                        <TableCell className="short">{dateLabel(d.due)}</TableCell>
+                        <TableCell>{review(d, w).open.length}</TableCell>
+                        <TableCell className="short">{timeLabel(d.updated)}</TableCell>
+                      </TableRow>
                     )
                   })}
-                </tbody>
-              </table>
-            </div>
+                </TableBody>
+              </Table>
+            </Card>
           ) : (
             <Empty icon={Search} title={uiText('No matching drafts')}>
               {uiText('Try another phrase or status.')}
@@ -204,21 +210,21 @@ export function DraftList() {
     </section>
   )
 }
-const headers: Record<Table, string[]> = {
+const headers: Record<TableName, string[]> = {
   sponsors: ['Organization', 'Stage', 'Owner', 'Next action', 'Target'],
   events: ['Activity', 'Category', 'People', 'Hours', 'Evidence', 'Date'],
   grants: ['Grant', 'Status', 'Owner', 'Range', 'Deadline'],
   ledger: ['Reference', 'Funding type', 'Status', 'Amount', 'Season', 'Date'],
   handover: ['Role', 'Person', 'Leaving after', 'Backup', 'Handover date'],
 }
-const options: Record<Table, readonly string[]> = {
+const options: Record<TableName, readonly string[]> = {
   sponsors: [...stages, 'on hold'],
   events: [...categories, ...impactRules.retiredDefinitions],
   grants: grantStates,
   ledger: ['cash', 'grant', 'in_kind_fmv'],
   handover: ['leaving', 'no backup'],
 }
-const detail: Record<Table, string> = {
+const detail: Record<TableName, string> = {
   sponsors:
     'Check the owner and the latest conversation before drafting. A form receipt does not confirm support.',
   grants:
@@ -229,7 +235,7 @@ const detail: Record<Table, string> = {
   handover:
     'See which work needs a new owner before someone graduates. This page lists work, not performance.',
 }
-function rowValues(t: Table, r: Row) {
+function rowValues(t: TableName, r: Row) {
   switch (t) {
     case 'sponsors':
       return [
@@ -275,13 +281,13 @@ function rowValues(t: Table, r: Row) {
       ]
   }
 }
-function matches(t: Table, r: Row, key: string) {
+function matches(t: TableName, r: Row, key: string) {
   if (!key) return true
   if (key === 'on hold') return isHeld(r)
   if (t === 'handover') return !key || (key === 'leaving' ? !!r.leaving_season : !r.backup)
   return r[{ sponsors: 'stage', events: 'first_category', grants: 'status', ledger: 'type' }[t]] === key
 }
-export function Repair({ table }: { table: Table }) {
+export function Repair({ table }: { table: TableName }) {
   const { w, update, tell, flush } = useDesk()
   const { message, clashes } = w.broken[table]!
   const [dropped, setDropped] = useState<number[]>([])
@@ -377,17 +383,22 @@ function HandoverWork() {
               </Alert>
             )}
             {!r.work.length && <p>{uiText('No open work is linked to this role.')}</p>}
-            {r.work.map((x) => {
-              const Icon = x.type === 'loops' ? ListChecks : pageIcons[x.type]
-              return (
-                <button className="agenda-item" key={x.type + x.id} onClick={() => open(x)}>
-                  <Icon />
-                  <span>{x.title || uiText('Untitled draft')}</span>
-                  <span>{uiText(x.type === 'loops' ? 'Open loops' : pages[x.type])}</span>
-                  <ChevronRight />
-                </button>
-              )
-            })}
+            {r.work.length > 0 && (
+              <Card className="gap-0 p-0">
+                {r.work.map((x) => {
+                  const Icon = x.type === 'loops' ? ListChecks : pageIcons[x.type]
+                  return (
+                    <button className="agenda-item" key={x.type + x.id} onClick={() => open(x)}>
+                      <Icon />
+                      <span>{x.title || uiText('Untitled draft')}</span>
+                      <span>{uiText(x.type === 'loops' ? 'Open loops' : pages[x.type])}</span>
+                      <span />
+                      <ChevronRight />
+                    </button>
+                  )
+                })}
+              </Card>
+            )}
           </section>
         ))}
       {unlisted.length > 0 && (
@@ -398,7 +409,7 @@ function HandoverWork() {
     </>
   )
 }
-export function Records({ table: t }: { table: Table }) {
+export function Records({ table: t }: { table: TableName }) {
   const { w, show, query, filter, setFilter, run, output, go } = useDesk()
   const [sort, setSort] = useState({ index: -1, order: 1 })
   const meta = tables[t]
@@ -406,7 +417,7 @@ export function Records({ table: t }: { table: Table }) {
     (r) => matches(t, r, filter) && normal(Object.values(r).join(' ')).includes(normal(query)),
   )
   const Icon = pageIcons[t]
-  const dates: Record<Table, string> = {
+  const dates: Record<TableName, string> = {
     sponsors: 'next_action_date',
     grants: 'deadline',
     events: 'date',
@@ -457,7 +468,7 @@ export function Records({ table: t }: { table: Table }) {
         <FilterBox
           label={local('Search ' + meta.label.toLowerCase(), uiText(meta.label) + ' içinde ara')}
         />
-        <select
+        <NativeSelect
           aria-label={uiText('Filter records')}
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
@@ -477,7 +488,7 @@ export function Records({ table: t }: { table: Table }) {
               {uiText(byName(s))}
             </option>
           ))}
-        </select>
+        </NativeSelect>
         {t === 'events' && (
           <Button skin="quiet" onClick={() => go('brief', '', 'matrix')}>
             {uiText('Evidence matrix')}
@@ -492,12 +503,12 @@ export function Records({ table: t }: { table: Table }) {
         )}
       </div>
       {rows.length ? (
-        <div className="table-scroll">
-          <table>
-            <thead>
-              <tr>
+        <Card className="table-scroll p-0">
+          <Table>
+            <TableHeader>
+              <TableRow>
                 {headers[t].map((h, i) => (
-                  <th
+                  <TableHead
                     key={uiText(h)}
                     aria-sort={
                       sort.index === i ? (sort.order === 1 ? 'ascending' : 'descending') : 'none'
@@ -509,12 +520,12 @@ export function Records({ table: t }: { table: Table }) {
                       {uiText(h)}
                       {sort.index === i && (sort.order === 1 ? ' ↑' : ' ↓')}
                     </button>
-                  </th>
+                  </TableHead>
                 ))}
-                <th aria-label={uiText('Actions')} />
-              </tr>
-            </thead>
-            <tbody>
+                <TableHead aria-label={uiText('Actions')} />
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {rows.map((r) => {
                 const [sub, ...values] = rowValues(t, r),
                   held = t === 'sponsors' && noContact(r)
@@ -526,8 +537,8 @@ export function Records({ table: t }: { table: Table }) {
                   !['declined', 'submitted', 'awarded'].includes(r.status || r.stage)
                 const open = () => show({ type: 'row', table: t, id: r[meta.key] })
                 return (
-                  <tr key={r[meta.key]} onClick={broken ? undefined : open}>
-                    <td>
+                  <TableRow key={r[meta.key]} onClick={broken ? undefined : open}>
+                    <TableCell>
                       <button className="row-main" disabled={broken}>
                         {held ? <LockKeyhole /> : <Icon />}
                         <span>
@@ -535,20 +546,24 @@ export function Records({ table: t }: { table: Table }) {
                           <small>{sub}</small>
                         </span>
                       </button>
-                    </td>
+                    </TableCell>
                     {values.map((v, i) => (
-                      <td key={i} className={overdue && i === values.length - 1 ? 'overdue' : ''}>
+                      <TableCell
+                        key={i}
+                        className={
+                          (overdue && i === values.length - 1 ? 'overdue' : '') +
+                          // Dates, IDs and amounts read as one unit. Sponsors need the room for the next action.
+                          (t !== 'sponsors' && /\d/.test(v) && v.length < 14 ? ' short' : '')
+                        }
+                      >
                         {i === 0 && t !== 'events' && t !== 'ledger' && t !== 'handover' ? (
-                          <span className={'state ' + (held ? 'hold' : '')}>
-                            <span className={'dot ' + (held ? 'hold' : r.stage || r.status)} />
-                            {v}
-                          </span>
+                          <Status tone={held ? 'hold' : r.stage || r.status}>{v}</Status>
                         ) : (
                           v || '—'
                         )}
-                      </td>
+                      </TableCell>
                     ))}
-                    <td className="actions-cell">
+                    <TableCell className="actions-cell">
                       {held || t === 'ledger' || t === 'handover' ? (
                         <ChevronRight />
                       ) : (
@@ -570,13 +585,13 @@ export function Records({ table: t }: { table: Table }) {
                           {uiText('Draft')}
                         </Button>
                       )}
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 )
               })}
-            </tbody>
-          </table>
-        </div>
+            </TableBody>
+          </Table>
+        </Card>
       ) : (
         <Empty
           icon={Icon}
@@ -608,30 +623,30 @@ export function Records({ table: t }: { table: Table }) {
       {t === 'ledger' && !!totals.length && (
         <>
           <h2>{uiText('Totals in original currencies')}</h2>
-          <div className="table-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>{uiText('Season')}</th>
-                  <th>{uiText('Status')}</th>
-                  <th>{uiText('Type')}</th>
-                  <th>{uiText('Total')}</th>
-                </tr>
-              </thead>
-              <tbody>
+          <Card className="table-scroll p-0">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{uiText('Season')}</TableHead>
+                  <TableHead>{uiText('Status')}</TableHead>
+                  <TableHead>{uiText('Type')}</TableHead>
+                  <TableHead>{uiText('Total')}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {totals.map((s, i) => (
-                  <tr key={i}>
-                    <td>{s.season}</td>
-                    <td>{byName(s.status)}</td>
-                    <td>{byName(s.type)}</td>
-                    <td>
+                  <TableRow key={i}>
+                    <TableCell>{s.season}</TableCell>
+                    <TableCell>{uiText(byName(s.status))}</TableCell>
+                    <TableCell>{uiText(byName(s.type))}</TableCell>
+                    <TableCell>
                       {s.amount.toLocaleString(locale(), { minimumFractionDigits: 2 })} {s.currency}
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
-          </div>
+              </TableBody>
+            </Table>
+          </Card>
           <p>
             {uiText(
               'Totals reflect this filter. Each entry needs a pledge or delivery status and a confirmation reference to count.',
@@ -675,6 +690,28 @@ export function Week() {
         {dateLabel(day(7), true)}
         {uiText('. Grant deadlines come from your records. Other dates are team targets.')}
       </p>
+      <div className="stats">
+        {(
+          [
+            ['Overdue', AlertCircle, due.filter((t) => t.date < day())],
+            ['Today', CalendarDays, due.filter((t) => t.date === day())],
+            ['Coming up', Clock, due.filter((t) => t.date > day())],
+            ['For mentor review', ClipboardCheck, pending],
+          ] as const
+        ).map(([label, Icon, rows]) => (
+          <Card key={label}>
+            <CardHeader>
+              <CardDescription>{uiText(label)}</CardDescription>
+              <CardTitle>
+                <Count value={rows.length} />
+              </CardTitle>
+              <CardAction>
+                <Icon className={label === 'Overdue' && rows.length ? 'overdue' : ''} />
+              </CardAction>
+            </CardHeader>
+          </Card>
+        ))}
+      </div>
       <div className="agenda">
         {(
           [
@@ -686,32 +723,36 @@ export function Week() {
           rows.length ? (
             <section key={uiText(label)}>
               <h2>{uiText(label)}</h2>
-              {rows.map((item) => {
-                const Icon = pageIcons[item.type]
-                return (
-                  <button
-                    className="agenda-item"
-                    key={item.type + item.id}
-                    onClick={() =>
-                      item.type === 'drafts'
-                        ? go('editor', item.id)
-                        : show({ type: 'row', table: item.type, id: item.id })
-                    }
-                  >
-                    <Icon />
-                    <span className="two-lines">
-                      <strong>{item.action === 'Ask again' ? uiText(item.action) : item.action}</strong>
-                      <small>{item.title}</small>
-                    </span>
-                    <span className="row">
-                      <UserRound />
-                      {item.owner}
-                    </span>
-                    <span className={item.date < day() ? 'overdue' : ''}>{dateLabel(item.date)}</span>
-                    <ChevronRight />
-                  </button>
-                )
-              })}
+              <Card className="gap-0 p-0">
+                {rows.map((item) => {
+                  const Icon = pageIcons[item.type]
+                  return (
+                    <button
+                      className="agenda-item"
+                      key={item.type + item.id}
+                      onClick={() =>
+                        item.type === 'drafts'
+                          ? go('editor', item.id)
+                          : show({ type: 'row', table: item.type, id: item.id })
+                      }
+                    >
+                      <Icon />
+                      <span className="two-lines">
+                        <strong>
+                          {appActions.includes(item.action) ? uiText(item.action) : item.action}
+                        </strong>
+                        <small>{item.title}</small>
+                      </span>
+                      <span className="row">
+                        <UserRound />
+                        {item.owner}
+                      </span>
+                      <span className={item.date < day() ? 'overdue' : ''}>{dateLabel(item.date)}</span>
+                      <ChevronRight />
+                    </button>
+                  )
+                })}
+              </Card>
             </section>
           ) : null,
         )}
@@ -722,15 +763,19 @@ export function Week() {
         )}
       </div>
       <h2>{uiText('For mentor review')}</h2>
-      {pending.map((d) => (
-        <button className="agenda-item" key={d.id} onClick={() => go('editor', d.id)}>
-          <ClipboardCheck />
-          <span>{d.title}</span>
-          <span>{d.owner}</span>
-          <span>{dateLabel(d.due)}</span>
-          <ChevronRight />
-        </button>
-      ))}
+      {pending.length > 0 && (
+        <Card className="gap-0 p-0">
+          {pending.map((d) => (
+            <button className="agenda-item" key={d.id} onClick={() => go('editor', d.id)}>
+              <ClipboardCheck />
+              <span>{d.title}</span>
+              <span>{d.owner}</span>
+              <span>{dateLabel(d.due)}</span>
+              <ChevronRight />
+            </button>
+          ))}
+        </Card>
+      )}
       {!pending.length && <p>{uiText('No drafts waiting for a mentor.')}</p>}
     </section>
   )
@@ -792,7 +837,7 @@ export function TeamBrief() {
             knowledge/{notes[note].file}
             {dirty ? ' ' + uiText('· Unsaved') : ''}
           </small>
-          <textarea
+          <Textarea
             ref={input}
             value={value}
             maxLength={500000}

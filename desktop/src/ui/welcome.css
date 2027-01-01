@@ -111,8 +111,7 @@
   align-items: center;
 }
 .language-picker button {
-  font-weight: 500;
-  font-size: 0.95rem;
+  font-size: var(--text);
   border-radius: 7px;
   padding: 5px 12px;
   color: var(--dim);
@@ -149,7 +148,6 @@
   flex-wrap: wrap;
 }
 .start-links .btn {
-  font-weight: 500;
   color: var(--wine);
   padding-inline: 5px;
 }
@@ -159,7 +157,7 @@
   align-items: center;
   gap: 8px;
   color: var(--dim);
-  font-size: 0.94rem;
+  font-size: var(--text);
   margin: 12px 0 0;
 }
 .start-pane .number-warning {

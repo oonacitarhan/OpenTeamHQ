@@ -14,11 +14,10 @@
 }
 .policy-links {
   color: var(--quiet);
-  font-size: 0.96rem;
+  font-size: var(--text);
 }
 .policy-links button {
   color: var(--wine);
-  font-weight: 500;
   text-decoration: underline;
   text-decoration-color: #bf9297;
   text-underline-offset: 3px;
@@ -42,7 +41,7 @@ article.policy-copy p:first-child {
 }
 article.policy-copy h3 {
   margin-top: 24px;
-  font-size: 1.08rem;
+  font-size: var(--lead);
 }
 .policy-copy .policy-item {
   padding-inline-start: 16px;
@@ -82,7 +81,7 @@ article.policy-copy h3 {
   gap: 13px;
   padding: 13px 15px;
   border: 1px solid var(--edge);
-  border-radius: 9px;
+  border-radius: 7px;
   cursor: pointer;
 }
 .listing-options label + label {
@@ -108,7 +107,7 @@ article.policy-copy h3 {
   margin-top: 3px;
   color: var(--dim);
   line-height: 1.4;
-  font-size: 0.92rem;
+  font-size: var(--text);
 }
 .team-status {
   display: flex;
@@ -128,8 +127,12 @@ article.policy-copy h3 {
 .team-status p {
   margin: 4px 0 0;
 }
+.listing-settings h2 + p {
+  color: var(--dim);
+  margin: 10px 0;
+}
 .listing-settings .listing-note {
   color: var(--quiet);
-  font-size: 0.94rem;
+  font-size: var(--text);
   margin-bottom: 8px;
 }

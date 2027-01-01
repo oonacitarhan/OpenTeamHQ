@@ -13,7 +13,6 @@ import type { ReportState } from '../../../registry/choices.mjs'
 import type { ListingChoice } from '../shared/bridge'
 import { Alert, Button, Dialog, useTask } from './common'
 import { useDesk } from './desk'
-import './sharing.css'
 
 // Render bundled notices as text. Neither reading a notice nor entering a number opens a website.
 const notices = { 'Data privacy': privacy, 'User agreement': agreement }

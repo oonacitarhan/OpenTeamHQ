@@ -1,3 +1,5 @@
+import { NativeSelect } from '@/kit/native-select'
+import { Input } from '@/kit/input'
 import { local, locale, t as uiText } from './i18n'
 import { useEffect, useState } from 'react'
 import { diffWordsWithSpace } from 'diff'
@@ -28,8 +30,14 @@ import {
   Undo2,
   UserRound,
   X,
+  Archive,
+  ArchiveRestore,
+  FolderOpen,
+  Pencil,
+  UserRoundX,
 } from 'lucide-react'
 import {
+  byName,
   characterCount,
   findSponsor,
   impactRules,
@@ -47,10 +55,12 @@ import {
   ActionMenu,
   Alert,
   Button,
+  Count,
   dateLabel,
   Empty,
   Field,
   IconButton,
+  MenuItem,
   timeLabel,
   Toggle,
 } from './common'
@@ -200,7 +210,7 @@ function Finding({
                 discuss()
               }}
             >
-              <input
+              <Input
                 value={reply}
                 onChange={(e) => setReply(e.target.value)}
                 placeholder={uiText('Add a team note')}
@@ -266,11 +276,11 @@ function ReviewList({ d, jump }: { d: Draft; jump: (id: string) => void }) {
         <div className="switcher">
           <button aria-pressed={!closed} onClick={() => setClosed(false)}>
             {uiText('Open') + ' '}
-            <span>{open.length}</span>
+            <Count value={open.length} />
           </button>
           <button aria-pressed={closed} onClick={() => setClosed(true)}>
             {uiText('Closed') + ' '}
-            <span>{d.decisions.length + stale.length}</span>
+            <Count value={d.decisions.length + stale.length} />
           </button>
         </div>
         {!closed && (
@@ -405,7 +415,7 @@ function Sources({ d }: { d: Draft }) {
           onClick={() => show({ type: 'row', table: 'sponsors', id: sponsor.sponsor_id })}
         >
           <small>
-            {sponsor.sponsor_id} · {sponsor.stage}
+            {sponsor.sponsor_id} · {uiText(byName(sponsor.stage))}
           </small>
           <strong>{sponsor.organization}</strong>
           <span>{sponsor.warm_angle || sponsor.next_action}</span>
@@ -417,7 +427,7 @@ function Sources({ d }: { d: Draft }) {
           onClick={() => show({ type: 'row', table: 'grants', id: grant.grant_id })}
         >
           <small>
-            {grant.grant_id} · {grant.status}
+            {grant.grant_id} · {uiText(byName(grant.status))}
           </small>
           <strong>{grant.grant_name}</strong>
           <span>{grant.requirements_summary}</span>
@@ -443,7 +453,7 @@ function Sources({ d }: { d: Draft }) {
         </button>
       ))}
       <h3>{uiText('Activity evidence')}</h3>
-      <input
+      <Input
         placeholder={uiText('Find activity or evidence ID')}
         aria-label={uiText('Find evidence')}
         value={search}
@@ -621,22 +631,32 @@ export function EditorScreen() {
                 </button>
               </h1>
               <ActionMenu title={<Ellipsis />} className="more" label={uiText('Draft actions')}>
-                <Button onClick={meta}>{uiText('Edit details')}</Button>
-                <Button onClick={() => run(openReview)}>{uiText('Open review file')}</Button>
+                <MenuItem onClick={meta}>
+                  <Pencil />
+                  {uiText('Edit details')}
+                </MenuItem>
+                <MenuItem onClick={() => run(openReview)}>
+                  <FolderOpen />
+                  {uiText('Open review file')}
+                </MenuItem>
                 {w.sharedIds.includes(d.id) && (
-                  <Button onClick={() => run(() => shareDraft(false))}>{uiText('Stop sharing')}</Button>
+                  <MenuItem onClick={() => run(() => shareDraft(false))}>
+                    <UserRoundX />
+                    {uiText('Stop sharing')}
+                  </MenuItem>
                 )}
-                <Button onClick={() => change({}, 'Saved version')}>
+                <MenuItem onClick={() => change({}, 'Saved version')}>
                   <FileClock />
                   {uiText('Save version')}
-                </Button>
-                <Button
+                </MenuItem>
+                <MenuItem
                   onClick={() =>
                     show({ type: 'status', state: d.state === 'archived' ? 'editing' : 'archived' })
                   }
                 >
+                  {d.state === 'archived' ? <ArchiveRestore /> : <Archive />}
                   {d.state === 'archived' ? uiText('Return to drafts') : uiText('Archive draft')}
-                </Button>
+                </MenuItem>
               </ActionMenu>
               {collapsed && (
                 <IconButton label={uiText('Show review')} onClick={() => setCollapsed(false)}>
@@ -653,15 +673,15 @@ export function EditorScreen() {
                     {uiText(states[d.state])}
                   </>
                 }
-                className="states"
+                align="start"
               >
                 {(Object.keys(states) as Draft['state'][])
                   .filter((s) => s !== d.state)
                   .map((s) => (
-                    <Button key={s} disabled={hold} onClick={() => show({ type: 'status', state: s })}>
+                    <MenuItem key={s} disabled={hold} onClick={() => show({ type: 'status', state: s })}>
                       <span className={'dot ' + s} />
                       {uiText(states[s])}
-                    </Button>
+                    </MenuItem>
                   ))}
               </ActionMenu>
               <button onClick={meta}>
@@ -673,7 +693,8 @@ export function EditorScreen() {
                 {d.due
                   ? uiText('Due') +
                     ' ' +
-                    dateLabel(d.due).replace(/^(Today|Tomorrow|Yesterday)$/, (v) => v.toLowerCase())
+                    // Today, tomorrow and yesterday are the only labels without a digit.
+                    dateLabel(d.due).replace(/^\D+$/, (v) => v.toLocaleLowerCase(locale()))
                   : uiText('Set date')}
               </button>
               {sponsor && (
@@ -747,7 +768,8 @@ export function EditorScreen() {
                   }),
                 )}
               >
-                <select
+                <NativeSelect
+                  className="w-full"
                   value={d.question ?? ''}
                   disabled={locked}
                   onChange={(e) => change({ question: e.target.value || undefined })}
@@ -758,7 +780,7 @@ export function EditorScreen() {
                       {local(q.en, q.tr)}
                     </option>
                   ))}
-                </select>
+                </NativeSelect>
               </Field>
             )}
             {d.kind === 'impact' && (
@@ -814,7 +836,7 @@ export function EditorScreen() {
             {(Object.keys(tabs) as Tab[]).map((t) => (
               <button key={t} aria-pressed={tab === t} onClick={() => setTab(t)}>
                 {uiText(tabs[t])}
-                {t === 'review' && !!open.length && <span>{open.length}</span>}
+                {t === 'review' && !!open.length && <Count value={open.length} />}
               </button>
             ))}
             <IconButton label={uiText('Hide review')} onClick={() => setCollapsed(true)}>

@@ -1,10 +1,14 @@
 /* Tables, planning and workspace notes */
 .surface {
   flex: 1;
-  padding: 40px clamp(24px, 4vw, 78px) 60px;
+  padding: 40px var(--pad) 60px;
   overflow: auto;
   min-width: 0;
   min-height: 0;
+}
+/* A button's height, so the title sits at the same place on pages without one. */
+.surface > :is(.section-head, .settings-title) {
+  min-height: 37px;
 }
 .surface .description {
   color: var(--quiet);
@@ -61,7 +65,7 @@ table {
   width: 100%;
   white-space: normal;
   text-align: left;
-  font-size: 0.95rem;
+  font-size: var(--text);
 }
 thead {
   background: #f6f6f8;
@@ -75,7 +79,7 @@ th {
 }
 th {
   color: var(--dim);
-  font-size: 0.874rem;
+  font-size: var(--small);
   padding-block: 12px;
   white-space: nowrap;
 }
@@ -118,7 +122,7 @@ tr:hover .row-main {
   margin-top: 2px;
 }
 .state {
-  font-size: 0.9rem;
+  font-size: var(--text);
   white-space: nowrap;
   gap: 7px;
   color: var(--dim);
@@ -131,15 +135,19 @@ tr:hover .row-main {
   min-width: 62px;
 }
 .actions-cell button {
-  font-size: 0.88rem;
+  font-size: var(--small);
   gap: 5px;
+}
+.actions-cell > svg {
+  display: block;
+  margin-left: auto;
 }
 .actions-cell svg {
   width: 15px;
   height: 15px;
 }
 .records-foot {
-  font-size: 0.845rem;
+  font-size: var(--small);
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
@@ -158,7 +166,7 @@ tr:hover .row-main {
 .start-prompt {
   margin-top: 38px;
   border: 1px solid var(--line);
-  border-radius: 15px;
+  border-radius: 16px;
   padding: 32px;
   max-width: 700px;
   background: var(--faint);
@@ -170,7 +178,6 @@ tr:hover .row-main {
 }
 .agenda {
   margin-top: 30px;
-  max-width: 1080px;
 }
 .agenda > section {
   margin: 28px 0;
@@ -180,13 +187,17 @@ tr:hover .row-main {
 }
 .agenda-item {
   display: grid;
-  grid-template-columns: 24px minmax(160px, 1fr) minmax(120px, 21%) 90px 19px;
-  gap: 15px;
+  /* Icon and title line up with .row-main in the tables. */
+  grid-template-columns: 17px minmax(160px, 1fr) minmax(120px, 21%) 90px 17px;
+  gap: 12px;
   width: 100%;
-  padding: 14px 10px;
+  padding: 14px 12px;
   border-bottom: 1px solid var(--line);
   border-radius: 0;
-  font-size: 0.96rem;
+  font-size: var(--text);
+}
+.agenda-item strong {
+  font-size: 1rem;
 }
 .agenda-item:hover {
   background: var(--pale);
@@ -199,7 +210,7 @@ tr:hover .row-main {
   overflow-wrap: anywhere;
 }
 .agenda-item .row {
-  font-size: 0.91rem;
+  font-size: var(--text);
   color: var(--dim);
   flex-wrap: nowrap;
   overflow-wrap: anywhere;
@@ -231,13 +242,6 @@ tr:hover .row-main {
   min-height: 300px;
   height: calc(100vh - 300px);
 }
-.settings,
-.connections,
-.week {
-  width: 100%;
-  max-width: 1070px;
-  margin-inline: auto;
-}
 .settings .row {
   margin: 16px 0;
 }
@@ -247,7 +251,7 @@ tr:hover .row-main {
   padding: 12px 15px;
   background: var(--pale);
   border-radius: 6px;
-  font-size: 0.86rem;
+  font-size: var(--small);
   color: var(--dim);
 }
 .settings .about {
@@ -265,11 +269,13 @@ tr:hover .row-main {
 }
 .provider-list {
   margin-top: 17px;
-  border-top: 1px solid var(--line);
 }
 .provider {
-  padding: 22px 0;
-  border-bottom: 1px solid var(--line);
+  gap: 0;
+  padding: 18px 20px;
+}
+.provider > .row {
+  margin-top: auto;
 }
 .provider p {
   margin: 7px 0 12px;
@@ -277,7 +283,7 @@ tr:hover .row-main {
   max-width: 72ch;
 }
 .provider h2 {
-  font-size: 1.113rem;
+  font-size: var(--lead);
 }
 .provider .state {
   gap: 7px;
@@ -285,7 +291,7 @@ tr:hover .row-main {
 .provider .good {
   color: var(--green);
   font-weight: 600;
-  font-size: 0.92rem;
+  font-size: var(--text);
 }
 .api-form {
   background: var(--pale);
@@ -310,7 +316,7 @@ tr:hover .row-main {
   color: var(--wine);
 }
 .empty > p {
-  font-size: 0.95rem;
+  font-size: var(--text);
   max-width: 48ch;
   color: var(--quiet);
 }
@@ -321,32 +327,52 @@ tr:hover .row-main {
   position: relative;
   flex: none;
 }
+.menu-position {
+  z-index: 4;
+}
 .menu {
-  position: absolute;
-  right: 0;
-  top: calc(100% + 6px);
-  width: 205px;
-  max-height: 265px;
-  overflow-y: auto;
-  border-radius: 11px;
+  min-width: 190px;
+  border-radius: 12px;
   background: white;
   padding: 6px;
-  z-index: 4;
   box-shadow: var(--float);
-  color: var(--ink);
+  outline: 0;
+  transform-origin: var(--transform-origin);
+  transition:
+    opacity 140ms ease-out,
+    transform 140ms cubic-bezier(0.16, 1, 0.3, 1);
 }
-.menu .btn {
-  width: 100%;
-  justify-content: flex-start;
-  font-weight: 400;
-  padding: 9px;
+.menu[data-starting-style],
+.menu[data-ending-style] {
+  opacity: 0;
+  transform: scale(0.96);
 }
-.states .menu {
-  left: 0;
-  right: auto;
-  width: 178px;
+.menu[data-ending-style] {
+  transition-duration: 90ms;
+}
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 36px;
+  padding: 8px 10px;
+  border-radius: 7px;
+  font-size: var(--text);
+  cursor: pointer;
+  outline: 0;
+}
+.menu-item > svg {
+  color: var(--quiet);
+}
+.menu-item[data-highlighted] {
+  background: #efeff1;
+}
+.menu-item[data-disabled] {
+  opacity: 0.53;
+  cursor: default;
 }
 dialog {
+  margin: auto;
   border: none;
   padding: 0;
   color: var(--ink);
@@ -368,14 +394,23 @@ dialog form {
 dialog[open] {
   animation: open-dialog 170ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
+dialog[open]::backdrop {
+  animation: fade-in 170ms ease-out both;
+}
+/* Search opens from the keyboard many times a day, so it appears at once. */
+dialog.search[open],
+dialog.search[open]::backdrop {
+  animation: none;
+}
 @keyframes open-dialog {
   from {
-    opacity: 0.75;
-    transform: translateY(6px);
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
   }
 }
 dialog.small {
@@ -404,7 +439,7 @@ dialog.wide {
   border-bottom: 1px solid var(--line);
 }
 .dialog-head h2 {
-  font-size: 1.33rem;
+  font-size: var(--brand);
   letter-spacing: -0.023em;
 }
 .dialog-foot {
@@ -419,7 +454,7 @@ dialog.wide {
   padding: 22px 25px 25px;
 }
 .dialog-body > p {
-  font-size: 0.98rem;
+  font-size: 1rem;
   color: var(--dim);
   margin-bottom: 18px;
 }
@@ -431,6 +466,9 @@ dialog.wide {
 }
 .dialog-body > h3 {
   margin-bottom: 7px;
+}
+.dialog-body fieldset + .hint {
+  margin-top: 16px;
 }
 .dialog-body > hr {
   margin: 20px 0;
@@ -454,8 +492,8 @@ dialog.wide {
   min-width: 0;
 }
 .field > span,
-.toggle > span > .inline {
-  font-size: 0.93rem;
+.toggle > span > .icon-text {
+  font-size: var(--text);
   font-weight: 600;
 }
 .field select,
@@ -476,7 +514,7 @@ dialog.wide {
 .toggle {
   display: flex;
   align-items: flex-start;
-  font-size: 0.96rem;
+  font-size: var(--text);
   cursor: pointer;
   gap: 10px;
   line-height: 1.5;
@@ -496,9 +534,9 @@ dialog.wide {
   align-items: flex-start;
   gap: 10px;
   line-height: 1.46;
-  font-size: 0.95rem;
+  font-size: var(--text);
   padding: 12px 15px;
-  border-radius: 8px;
+  border-radius: 7px;
   margin: 12px 0;
   user-select: text;
   overflow-wrap: anywhere;
@@ -578,7 +616,7 @@ dialog.wide {
 .preview-copy,
 .review-sample {
   background: var(--pale);
-  border-radius: 10px;
+  border-radius: 12px;
   padding: 15px 16px;
   gap: 4px;
 }
@@ -598,7 +636,7 @@ dialog.wide {
   padding: 12px 2px;
   border: 1px solid var(--line);
   font-weight: 600;
-  font-size: 0.86rem;
+  font-size: var(--small);
   text-align: center;
 }
 .kind-choices button svg {
@@ -606,7 +644,7 @@ dialog.wide {
   height: 19px;
 }
 .relation {
-  font-size: 0.94rem;
+  font-size: var(--text);
   color: var(--dim);
   margin-block: 0;
 }
@@ -621,14 +659,14 @@ dialog.wide {
   color: var(--ink);
 }
 .preview-copy {
-  font-size: 0.98rem;
+  font-size: 1rem;
   line-height: 1.6;
   white-space: pre-wrap;
   gap: 12px;
   padding: 19px;
 }
 .preview-copy h3 {
-  font-size: 1.17rem;
+  font-size: var(--section);
 }
 .preview-copy + .field {
   margin-top: 15px;
@@ -644,16 +682,54 @@ dialog.wide {
 .import-row > select {
   max-width: 280px;
 }
+/* A fixed height keeps the field still while the results change. */
+.search .dialog-body {
+  display: flex;
+  flex-direction: column;
+  height: min(520px, calc(100dvh - 130px));
+  padding-bottom: 12px;
+}
+.search .filter-input {
+  flex: none;
+}
 .search-results {
-  margin-top: 14px;
-  gap: 2px;
+  margin-top: 12px;
+  overflow-y: auto;
+  scroll-padding: 4px;
 }
-.search-results > button {
-  border: 0;
-  padding: 10px 8px;
+.search-results [cmdk-item] {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 9px 12px;
+  border-radius: 7px;
+  cursor: pointer;
 }
-.search-results > button:first-child {
-  background: var(--pale);
+.search-results [cmdk-item][data-selected='true'] {
+  background: #efeff1;
+}
+.search-results [cmdk-item] > span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.search-results small {
+  display: block;
+  color: var(--dim);
+}
+.search-results svg {
+  color: var(--quiet);
+}
+.search-results [cmdk-item] > svg:last-child {
+  width: 15px;
+  height: 15px;
+  opacity: 0;
+}
+.search-results [data-selected='true'] > svg:last-child {
+  opacity: 1;
+}
+.search .hint {
+  margin: 12px;
 }
 .dialog-body > .filter-input {
   max-width: none;
@@ -697,7 +773,7 @@ dialog.wide {
   overflow: auto;
   margin: 0;
   background: #f6f6f8;
-  border-radius: 9px;
+  border-radius: 7px;
   padding: 14px;
   color: #41414a;
 }
@@ -729,34 +805,6 @@ dialog.wide {
   padding: 1px 0;
   border-radius: 3px;
 }
-.toast-area {
-  position: fixed;
-  bottom: 72px;
-  max-width: min(520px, 80%);
-  left: 50%;
-  transform: translateX(-50%);
-  pointer-events: none;
-  z-index: 10;
-}
-.toast {
-  background: #303037;
-  color: white;
-  box-shadow: var(--float);
-  font-size: 0.94rem;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 17px;
-  border-radius: 9px;
-  pointer-events: auto;
-  user-select: text;
-}
-.toast.error {
-  background: #812f3b;
-}
-.toast .icon-btn {
-  color: white;
-}
 .boot {
   display: flex;
   align-items: center;
@@ -778,15 +826,46 @@ dialog.wide {
     transform: rotate(360deg);
   }
 }
+.agenda-item:last-child,
+.agenda-item:has(+ .gap-detail) {
+  border-bottom: 0;
+}
+.agenda > section:has(.gap-detail) {
+  margin: 14px 0;
+}
 .gap-detail {
-  padding: 10px 12px 18px 49px;
+  padding: 10px 12px 18px 41px;
 }
 .gap-detail .btn {
-  margin-left: -12px;
+  margin-left: -10px;
 }
 .repair {
   margin: 0 0 12px;
   padding: 8px 12px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 7px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 24px;
+}
+.panel {
+  gap: 12px;
+  padding: 22px 24px;
+  margin-top: 16px;
+  align-items: flex-start;
+}
+.panel > * {
+  margin: 0;
+}
+.panel > .path {
+  align-self: stretch;
+}
+.provider-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
 }

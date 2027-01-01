@@ -1,3 +1,7 @@
+import { Card } from '@/kit/card'
+import { NativeSelect } from '@/kit/native-select'
+import { Textarea } from '@/kit/textarea'
+import { Input } from '@/kit/input'
 import { t as uiText } from './i18n'
 import { useEffect, useRef, useState } from 'react'
 import {
@@ -25,7 +29,7 @@ import {
   type RequestOptions,
 } from '../shared/assistant'
 import { describeError, useDesk } from './desk'
-import { Alert, Button, Dialog, Field, Toggle, useTask } from './common'
+import { Alert, Button, Dialog, Field, Toggle, useTask, Status } from './common'
 import { Diff } from './editor'
 import type { State } from '../main/providers'
 
@@ -53,10 +57,9 @@ const copy: Record<Direct, string> = {
 }
 function StateLabel({ state }: { state?: State }) {
   return (
-    <span className="state">
-      <span className={'dot ' + (state === 'connected' ? 'green' : '')} />
+    <Status tone={state === 'connected' ? 'green' : ''}>
       {state ? uiText(labels[state]) : uiText('Checking…')}
-    </span>
+    </Status>
   )
 }
 export function ConnectionsPage() {
@@ -147,7 +150,7 @@ export function ConnectionsPage() {
           const state = connections?.[p]
           const online = state === 'connected'
           return (
-            <section key={p} className="provider">
+            <Card key={p} className="provider">
               <div className="section-head">
                 <h2>{uiText(providerLabels[p])}</h2>
                 <StateLabel state={state} />
@@ -156,7 +159,7 @@ export function ConnectionsPage() {
               <div className="row">
                 {task.busy && active === p ? (
                   <>
-                    <span className="inline" role="status">
+                    <span className="icon-text" role="status">
                       <LoaderCircle className="spin" />
                       {downloading ? uiText('Downloading') + ' ' + percent + '%' : uiText('Connecting…')}
                     </span>
@@ -168,7 +171,7 @@ export function ConnectionsPage() {
                   <>
                     {online &&
                       (provider === p ? (
-                        <span className="inline good">
+                        <span className="icon-text good">
                           <Check />
                           {uiText('Selected')}
                         </span>
@@ -202,7 +205,7 @@ export function ConnectionsPage() {
                               {setup ? uiText('Cancel setup') : uiText('Set up Gemini')}
                             </Button>
                           )}
-                          <Button onClick={() => run(() => window.hq.link('agy'))}>
+                          <Button skin="line" onClick={() => run(() => window.hq.link('agy'))}>
                             {uiText('Google setup guide')}
                             <ArrowUpRight />
                           </Button>
@@ -264,7 +267,7 @@ export function ConnectionsPage() {
                 >
                   <div className="fields">
                     <Field label={uiText('API key')}>
-                      <input
+                      <Input
                         type="password"
                         value={key}
                         onChange={(e) => setKey(e.target.value)}
@@ -274,7 +277,7 @@ export function ConnectionsPage() {
                       />
                     </Field>
                     <Field label={uiText('Model ID')}>
-                      <input value={model} onChange={(e) => setModel(e.target.value)} maxLength={60} />
+                      <Input value={model} onChange={(e) => setModel(e.target.value)} maxLength={60} />
                     </Field>
                   </div>
                   <Toggle checked={consent} onChange={consentSet}>
@@ -293,7 +296,7 @@ export function ConnectionsPage() {
                   </div>
                 </form>
               )}
-            </section>
+            </Card>
           )
         })}
       </div>
@@ -543,7 +546,7 @@ export function AssistantDialog() {
                   uiText(', then paste the complete JSON reply below.')}
             </p>
             <Field label={uiText('Review reply')}>
-              <textarea
+              <Textarea
                 rows={12}
                 value={raw}
                 onChange={(e) => setRaw(e.target.value)}
@@ -567,7 +570,8 @@ export function AssistantDialog() {
             <div className="ai-grid">
               <div className="ai-choices">
                 <Field label={uiText('Provider')}>
-                  <select
+                  <NativeSelect
+                    className="w-full"
                     disabled={task.busy}
                     value={provider}
                     onChange={(e) => {
@@ -582,7 +586,7 @@ export function AssistantDialog() {
                         {uiText(label)}
                       </option>
                     ))}
-                  </select>
+                  </NativeSelect>
                 </Field>
                 {!available && !task.busy && (
                   <Button skin="quiet" onClick={() => go('ai')}>
@@ -596,7 +600,7 @@ export function AssistantDialog() {
                     label={uiText('Gemini model')}
                     hint={uiText('Use a Gemini slug listed by agy models.')}
                   >
-                    <input
+                    <Input
                       maxLength={77}
                       disabled={task.busy}
                       value={model}
@@ -626,7 +630,8 @@ export function AssistantDialog() {
                   </Field>
                 )}
                 <Field label={uiText('What do you need?')}>
-                  <select
+                  <NativeSelect
+                    className="w-full"
                     disabled={task.busy}
                     value={options.mode}
                     onChange={(e) => patch({ mode: e.target.value as RequestOptions['mode'] })}
@@ -636,7 +641,7 @@ export function AssistantDialog() {
                     {d.kind !== 'impact' && (
                       <option value="draft">{uiText('Suggest a draft for comparison')}</option>
                     )}
-                  </select>
+                  </NativeSelect>
                 </Field>
                 <Field
                   label={
@@ -647,7 +652,7 @@ export function AssistantDialog() {
                         : uiText('Your question')
                   }
                 >
-                  <textarea
+                  <Textarea
                     disabled={task.busy}
                     rows={3}
                     value={options.instructions}
@@ -726,7 +731,7 @@ export function AssistantDialog() {
               </Toggle>
             )}
             {task.busy && (
-              <p className="inline" role="status">
+              <p className="icon-text" role="status">
                 <LoaderCircle className="spin" />
                 {uiText('Waiting for') + ' '}
                 {uiText(providerLabels[provider])} · {elapsed}

@@ -1,0 +1,154 @@
+/* shadcn/ui (Base UI edition) in OpenTeamHQ's colors. Components live in ./kit. */
+@layer theme, base, app, components, utilities, fit;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/preflight.css' layer(base);
+@import 'tailwindcss/utilities.css' layer(utilities) source('./');
+
+:root {
+  --radius: 0.667rem;
+  --background: #ffffff;
+  --foreground: #1f1f25;
+  --card: #ffffff;
+  --card-foreground: #1f1f25;
+  --popover: #ffffff;
+  --popover-foreground: #1f1f25;
+  --primary: #722f37;
+  --primary-foreground: #ffffff;
+  --secondary: #f1f1f4;
+  --secondary-foreground: #1f1f25;
+  --muted: #f4f4f6;
+  --muted-foreground: #62626b;
+  --accent-surface: #f1f1f4;
+  --destructive: #a1343d;
+  --border: #e4e4e8;
+  --input: #d7d6dc;
+  --ring: #a8646e;
+  --sidebar: #f6f6f8;
+  --sidebar-foreground: #3b3b44;
+  --sidebar-primary: #722f37;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e9e9ed;
+  --sidebar-accent-foreground: #1f1f25;
+  --sidebar-border: #e4e4e8;
+  --sidebar-ring: #a8646e;
+}
+@theme inline {
+  --font-sans: Plex, Arial, sans-serif;
+  /* The bundled Plex has no 500, which would fall back to regular. */
+  --font-weight-medium: 600;
+  --text-xs: var(--tiny);
+  --text-sm: var(--text);
+  --text-lg: var(--section);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-4xl: calc(var(--radius) * 2.6);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent-surface);
+  --color-accent-foreground: var(--foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+}
+@utility no-scrollbar {
+  scrollbar-width: none;
+}
+/* Where this app needs something other than the kit's default. */
+@layer fit {
+  .table-scroll {
+    overflow: hidden;
+    border-radius: var(--radius-xl);
+  }
+  .filter-input input {
+    height: 100%;
+    min-height: 0;
+    padding-block: 0;
+    background: none;
+  }
+  .stats [data-slot='card-header'] {
+    height: 100%;
+    grid-template-rows: 1fr auto;
+  }
+  .stats [data-slot='card-title'] {
+    font-size: 1.9rem;
+    line-height: 1.1;
+  }
+  [data-slot='table-cell'] {
+    padding: 12px 14px;
+    white-space: normal;
+  }
+  [data-slot='table-head'] {
+    padding-inline: 14px;
+    background: var(--muted);
+    color: var(--muted-foreground);
+    font-size: var(--small);
+  }
+  [data-slot='table-cell'].short {
+    white-space: nowrap;
+  }
+  /* One height for fields, filters and the buttons beside them. */
+  input[data-slot='input'],
+  select[data-slot='native-select'],
+  .filter-input {
+    height: 2.25rem;
+  }
+  /* The kit's lighter gray misses 4.5:1 on the sidebar. */
+  [data-slot='sidebar-group-label'] {
+    color: var(--muted-foreground);
+  }
+  /* Without opacity, so a button is readable the moment it is enabled again. */
+  [data-slot='button'] {
+    transition-property: color, background-color, border-color, box-shadow, translate;
+  }
+  textarea[data-slot='textarea'] {
+    field-sizing: fixed;
+  }
+  @media (max-width: 1110px) {
+    [data-slot='table-cell'],
+    [data-slot='table-head'] {
+      padding-inline: 9px;
+    }
+  }
+  /* Recent drafts show only as many rows as fit whole. */
+  @media (max-height: 800px) {
+    .recent li:nth-child(n + 5) {
+      display: none;
+    }
+  }
+  @media (max-height: 765px) {
+    .recent li:nth-child(n + 3) {
+      display: none;
+    }
+  }
+  @media (max-height: 705px) {
+    .recent {
+      display: none;
+    }
+  }
+}

@@ -1,10 +1,17 @@
 import { t as uiText } from './i18n'
+import { Menu } from '@base-ui/react/menu'
+import { Alert as KitAlert, AlertDescription } from '@/kit/alert'
+import { Badge } from '@/kit/badge'
+import { Button as KitButton } from '@/kit/button'
+import * as Kit from '@/kit/empty'
+import NumberFlow from '@number-flow/react'
+import { Toaster } from 'sonner'
 import { locale } from './i18n'
 import {
   cloneElement,
   isValidElement,
   useId,
-  useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type ReactNode,
@@ -94,6 +101,19 @@ export function timeLabel(iso: string) {
     minute: '2-digit',
   })
 }
+const mac = navigator.platform.startsWith('Mac')
+/** Shortcuts are written as "Ctrl K" in the translations. A Mac shows ⌘K. */
+export const shortcut = (text: string) => (mac ? text.replace('Ctrl ', '⌘') : text)
+export function Count({ value, className }: { value: number; className?: string }) {
+  return <NumberFlow value={value} className={className} locales={locale()} />
+}
+const variants = {
+  plain: 'ghost',
+  line: 'outline',
+  primary: 'default',
+  quiet: 'link',
+  muted: 'secondary',
+} as const
 export function Button({
   className = '',
   skin = 'plain',
@@ -102,7 +122,15 @@ export function Button({
 }: ButtonHTMLAttributes<HTMLButtonElement> & {
   skin?: 'plain' | 'line' | 'primary' | 'quiet' | 'muted'
 }) {
-  return <button className={'btn ' + skin + ' ' + className} type={type} {...props} />
+  return (
+    <KitButton
+      variant={variants[skin]}
+      size="lg"
+      className={'btn ' + skin + ' ' + className}
+      type={type}
+      {...props}
+    />
+  )
 }
 export function IconButton({
   label,
@@ -110,9 +138,17 @@ export function IconButton({
   ...attrs
 }: ButtonHTMLAttributes<HTMLButtonElement> & { label: string }) {
   return (
-    <button type="button" className="icon-btn" title={label} aria-label={label} {...attrs}>
+    <KitButton
+      type="button"
+      variant="ghost"
+      size="icon"
+      className="icon-btn"
+      title={label}
+      aria-label={label}
+      {...attrs}
+    >
       {children}
-    </button>
+    </KitButton>
   )
 }
 export function Field({
@@ -170,18 +206,22 @@ export function Empty({
   children,
   action,
 }: {
-  icon: ComponentType<{ size: number }>
+  icon: ComponentType
   title: string
   children: ReactNode
   action?: ReactNode
 }) {
   return (
-    <div className="empty">
-      <Icon size={32} />
-      <h3>{title}</h3>
-      <p>{children}</p>
-      {action}
-    </div>
+    <Kit.Empty className="border py-12">
+      <Kit.EmptyHeader>
+        <Kit.EmptyMedia variant="icon">
+          <Icon />
+        </Kit.EmptyMedia>
+        <Kit.EmptyTitle>{title}</Kit.EmptyTitle>
+        <Kit.EmptyDescription>{children}</Kit.EmptyDescription>
+      </Kit.EmptyHeader>
+      {action && <Kit.EmptyContent>{action}</Kit.EmptyContent>}
+    </Kit.Empty>
   )
 }
 export function FilterBox({ label }: { label: string }) {
@@ -206,52 +246,49 @@ export function FilterBox({ label }: { label: string }) {
 export function ActionMenu({
   title,
   children,
-  label = 'More actions',
+  label,
   className = '',
+  align = 'end',
 }: {
   title: ReactNode
   children: ReactNode
-  label?: string
+  label: string
   className?: string
+  align?: 'start' | 'end'
 }) {
-  const [visible, setVisible] = useState(false)
-  const ref = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    const click = (e: MouseEvent) => {
-      if (!ref.current?.contains(e.target as Node)) setVisible(false)
-    }
-    const key = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setVisible(false)
-    }
-    if (visible) {
-      window.addEventListener('mousedown', click)
-      window.addEventListener('keydown', key)
-    }
-    return () => {
-      window.removeEventListener('mousedown', click)
-      window.removeEventListener('keydown', key)
-    }
-  }, [visible])
   return (
-    <div className={'menu-wrap ' + className} ref={ref}>
-      <Button aria-expanded={visible} aria-label={uiText(label)} onClick={() => setVisible(!visible)}>
-        {title}
-        <ChevronDown size={13} />
-      </Button>
-      {visible && (
-        <div className="menu" onClick={() => setVisible(false)}>
-          {children}
-        </div>
-      )}
+    <div className={'menu-wrap ' + className}>
+      <Menu.Root modal={false}>
+        <Menu.Trigger render={<Button aria-label={label} />}>
+          {title}
+          <ChevronDown size={13} />
+        </Menu.Trigger>
+        <Menu.Portal>
+          <Menu.Positioner className="menu-position" align={align} sideOffset={6}>
+            <Menu.Popup className="menu">{children}</Menu.Popup>
+          </Menu.Positioner>
+        </Menu.Portal>
+      </Menu.Root>
     </div>
   )
 }
+export function MenuItem(props: { onClick: () => void; disabled?: boolean; children: ReactNode }) {
+  return <Menu.Item className="menu-item" {...props} />
+}
 export function Alert({ children }: { children: ReactNode }) {
   return (
-    <div className="alert" role="alert">
+    <KitAlert variant="destructive" className="alert border-destructive/20 bg-destructive/5">
       <AlertCircle />
-      <div>{children}</div>
-    </div>
+      <AlertDescription>{children}</AlertDescription>
+    </KitAlert>
+  )
+}
+export function Status({ tone, children }: { tone: string; children: ReactNode }) {
+  return (
+    <Badge variant="outline" className="h-6 gap-1.5 bg-background">
+      <span className={'dot ' + tone} />
+      {children}
+    </Badge>
   )
 }
 export function useTask() {
@@ -275,20 +312,25 @@ export function Dialog({
   title,
   children,
   width = 'medium',
+  className = '',
   close,
   locked = false,
 }: {
   title: string
   children: ReactNode
   width?: 'small' | 'medium' | 'large' | 'wide'
+  className?: string
   close?: () => void
   locked?: boolean
 }) {
   const { show } = useDesk()
   const ref = useRef<HTMLDialogElement>(null)
-  useEffect(() => {
+  // A closed dialog cannot hold focus, so autoFocus fields mount after it opens.
+  const [open, setOpen] = useState(false)
+  useLayoutEffect(() => {
     const el = ref.current!
     el.showModal()
+    setOpen(true)
     return () => el.close()
   }, [])
   const dismiss = () => {
@@ -299,7 +341,7 @@ export function Dialog({
   }
   return (
     <dialog
-      className={'dialog ' + width}
+      className={'dialog ' + width + ' ' + className}
       ref={ref}
       onCancel={(e) => {
         e.preventDefault()
@@ -307,15 +349,19 @@ export function Dialog({
       }}
       aria-label={title}
     >
-      <div className="dialog-head">
-        <h2>{title}</h2>
-        {!locked && (
-          <IconButton label={uiText('Close')} onClick={dismiss}>
-            <X />
-          </IconButton>
-        )}
-      </div>
-      {children}
+      {open && (
+        <>
+          <div className="dialog-head">
+            <h2>{title}</h2>
+            {!locked && (
+              <IconButton label={uiText('Close')} onClick={dismiss}>
+                <X />
+              </IconButton>
+            )}
+          </div>
+          {children}
+        </>
+      )}
     </dialog>
   )
 }
@@ -329,23 +375,18 @@ export function Footer({ children, cancel }: { children: ReactNode; cancel?: () 
   )
 }
 export function Feedback() {
-  const { error, setError, notice } = useDesk()
   return (
-    <div className="toast-area" aria-live="polite">
-      {error ? (
-        <div className="toast error">
-          <AlertCircle />
-          <span>{error}</span>
-          <IconButton label={uiText('Dismiss error')} onClick={() => setError('')}>
-            <X />
-          </IconButton>
-        </div>
-      ) : notice ? (
-        <div className="toast">
-          <Check />
-          {notice}
-        </div>
-      ) : null}
-    </div>
+    <Toaster
+      position="bottom-center"
+      offset={{ bottom: 72 }}
+      // Sonner's default Alt T would take focus from the draft when a Turkish keyboard types ₺.
+      hotkey={[]}
+      containerAriaLabel={uiText('Notifications')}
+      icons={{ success: <Check />, error: <AlertCircle /> }}
+      toastOptions={{
+        unstyled: true,
+        classNames: { toast: 'toast', error: 'error', actionButton: 'toast-action' },
+      }}
+    />
   )
 }
